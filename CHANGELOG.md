@@ -13,6 +13,8 @@ Add each change under **Unreleased** as you make it. When you release, rename th
 ## [Unreleased]
 
 ### Added
+- Memory keys (MC, M+, M−, MR) in Scientific mode, with an M on the display while memory holds a number. Memory is kept between visits.
+- A decimal comma setting, which shows 1.234,5 instead of 1,234.5. Copied answers use the comma too.
 - A fallback copy of the site on GitHub Pages, https://sjsaha2022.github.io/ringcalc/, published automatically when the app changes and its tests pass.
 - Tests that check the app only uses relative paths.
 - A strict Content Security Policy: only the page's own scripts and styles can run, so injected code is blocked. `npm run csp` updates it, and the tests fail if it's out of date.
@@ -22,6 +24,9 @@ Add each change under **Unreleased** as you make it. When you release, rename th
 - The page names https://ringcalc.amplify.app as its main address, so search engines treat the GitHub Pages copy as a mirror.
 - Amplify deploys run the tests first, and a failing test stops the deploy.
 - Pushing to `main` deploys production on Amplify automatically; other branches and pull requests deploy to preview.
+
+### Fixed
+- Commas in big numbers on the display were cut off at the bottom, so 1,234 could look like 1.234.
 
 ## [1.1.0] - 2026-12-03
 

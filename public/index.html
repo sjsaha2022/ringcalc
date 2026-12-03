@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <!-- Content Security Policy: only this page's own scripts and styles may run. Written by tools/csp.mjs (npm run csp) -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-Mq5wMOoCydV+zkETYrtDFc1cBzonCK1Dzc/7frMl9CI=' 'sha256-aTlMc9POqX/aeiio9EXRyNYca0d+Fi2ICRHPEHARDFM='; style-src 'sha256-FRO3eeIv5h5Lou5nRXATlwpxUJbytS0Bi/W/pfAKtgQ='; img-src 'self' data:; font-src 'self'; connect-src 'self'; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-Mq5wMOoCydV+zkETYrtDFc1cBzonCK1Dzc/7frMl9CI=' 'sha256-PCN53TWyqIFiitatP2Z84SOi/DaPu0SUJChqwsv6lBQ='; style-src 'sha256-h+5oonrbJ6u0QZZi6y4BtvmMlC7E1Dw/ikaoH/BIuEY='; img-src 'self' data:; font-src 'self'; connect-src 'self'; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
 <title>ringcalc</title>
 <meta name="description" content="A fast, simple calculator that works offline. Keyboard friendly, remembers your history, comes in fun themes and installs to your home screen.">
 <meta name="theme-color" content="#0b0d1a">
@@ -210,6 +210,9 @@
   #expr {
     width: 100%; font-size: 76px; font-weight: 300; line-height: 1.05; letter-spacing: -.025em;
     white-space: nowrap; overflow: hidden;
+    /* Room below the line so commas aren't cut off (they hang below the digits); the
+       negative margin keeps the layout where it was */
+    padding-bottom: .2em; margin-bottom: -.2em;
     text-shadow: 0 0 calc(var(--glow) * 16px) color-mix(in srgb, var(--ink) calc(var(--glow) * 60%), transparent);
   }
   #expr.wrap { white-space: normal; word-break: break-all; }
@@ -305,11 +308,12 @@
     transition: grid-template-rows .38s var(--ease), opacity .25s;
   }
   [data-mode="sci"] .sci-wrap { grid-template-rows: 1fr; opacity: 1; }
-  .sci-keys {
-    min-height: 0; overflow: hidden;
-    display: grid; grid-template-columns: repeat(6, 1fr); gap: 8px;
-  }
-  [data-mode="sci"] .sci-keys { padding-bottom: 12px; }
+  .sci-inner { min-height: 0; overflow: hidden; }
+  [data-mode="sci"] .sci-inner { padding-bottom: 12px; }
+  .sci-keys { display: grid; grid-template-columns: repeat(6, 1fr); gap: 8px; }
+  /* Memory gets its own row of four, so it reads as one group */
+  .mem-keys { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-top: 8px; }
+  .tag.mem { left: 52px; color: var(--op); }
   /* A fourth, quieter tone: between the digits and the function keys */
   .key.sk {
     aspect-ratio: auto; height: clamp(34px, 5.4vh, 46px);
@@ -372,7 +376,7 @@
     .key.zero, [data-mode="sci"] .keys .key.zero { padding-left: calc((100% - 8px) / 4 - .3em); }
     [data-mode="sci"] .keys .key { font-size: 28px; }
     .key.sk, [data-mode="sci"] .key.sk { height: clamp(28px, 9vh, 40px); font-size: 15px; }
-    [data-mode="sci"] .sci-keys { padding-bottom: 0; }
+    [data-mode="sci"] .sci-inner { padding-bottom: 0; }
   }
 
   /* ================= Sheets: frosted panels that slide up from the bottom ================= */
@@ -528,6 +532,7 @@
 
       <div class="display" id="display" title="Swipe sideways to delete · click to copy">
         <div class="tag" id="angleTag" aria-hidden="true">DEG</div>
+        <div class="tag mem" id="memTag" aria-hidden="true" hidden>M</div>
         <div id="prev"><bdi id="prevText"></bdi></div>
         <div id="expr" aria-hidden="true">0</div>
         <div id="preview" aria-hidden="true"></div>
@@ -535,7 +540,15 @@
       <div class="sr" id="announce" aria-live="polite"></div>
 
       <div id="pad">
-      <div class="sci-wrap" id="sciWrap"><div class="sci-keys" id="sciKeys" aria-label="Scientific functions"></div></div>
+      <div class="sci-wrap" id="sciWrap"><div class="sci-inner">
+        <div class="sci-keys" id="sciKeys" aria-label="Scientific functions"></div>
+        <div class="mem-keys" role="group" aria-label="Memory">
+          <button class="key sk" data-k="mc" aria-label="Memory clear">MC</button>
+          <button class="key sk" data-k="m+" aria-label="Add to memory">M+</button>
+          <button class="key sk" data-k="m-" aria-label="Subtract from memory">M−</button>
+          <button class="key sk" data-k="mr" aria-label="Memory recall">MR</button>
+        </div>
+      </div></div>
       <div class="keys" id="keys">
         <button class="key fn" id="clearKey" data-k="clear" aria-label="All clear">AC</button>
         <button class="key fn" data-k="neg" aria-label="Plus minus">±</button>
@@ -592,6 +605,10 @@
       <li><label class="row setting" for="romanSwitch">
         <span><span class="title">Roman answers</span><span class="sub">Shows answers from 1 to 3,999 as Roman numerals too, e.g. 2026 = MMXXVI</span></span>
         <input type="checkbox" class="switch" id="romanSwitch" role="switch">
+      </label></li>
+      <li><label class="row setting" for="commaSwitch">
+        <span><span class="title">Decimal comma</span><span class="sub">Shows 1.234,5 instead of 1,234.5, as in much of Europe and Latin America</span></span>
+        <input type="checkbox" class="switch" id="commaSwitch" role="switch">
       </label></li>
     </ul>
   </div>
@@ -706,7 +723,9 @@
   let justEvaluated = false; // the display shows a result; a digit starts afresh
   let prevTokens = null, prevLegacy = ''; // the sum above the answer (old history entries are text)
   let numerals = NUMERALS[0], roman = false;
+  let comma = false; // decimal comma: 1.234,5 instead of 1,234.5
   let lastAnswer = null;
+  let memory = null; // the stored number, or null when memory is empty
   let mode = 'basic', angle = 'deg', second = false;
 
   const BASIC_OPS = ['+', '-', '×', '÷'];
@@ -846,9 +865,14 @@
   // ---------- Formatting ----------
   const digitCount = s => s.replace(/[^0-9]/g, '').length;
 
+  // The decimal sign and digit grouping shown. With the decimal comma setting, sets that use
+  // "." and "," swap them; sets with their own signs (Arabic) keep them.
+  const decSign = () => (comma && numerals.dec === '.' ? ',' : numerals.dec);
+  const grpSign = () => (comma && numerals.grp === ',' ? '.' : numerals.grp);
+
   // Shows 0-9, "." and "," in the chosen digit set
-  const L = str => numerals.id === 'latn' ? str
-    : str.replace(/[0-9.,]/g, c => (c === '.' ? numerals.dec : c === ',' ? numerals.grp : numerals.digits[c]));
+  const L = str => numerals.id === 'latn' && !comma ? str
+    : str.replace(/[0-9.,]/g, c => (c === '.' ? decSign() : c === ',' ? grpSign() : numerals.digits[c]));
 
   function group(int) {
     if (!numerals.indian || int.length <= 3) return int.replace(/\B(?=(\d{3})+(?!\d))/g, ',');
@@ -932,6 +956,11 @@
       if (!r.error) previewEl.textContent = '= ' + fmtNum(r.value);
       else if (r.error !== SYNTAX) { previewEl.textContent = r.error; previewEl.classList.add('err'); }
     }
+
+    // M on the display while memory holds a number
+    const memTag = $('memTag');
+    memTag.hidden = memory === null;
+    if (memory !== null) memTag.title = 'Memory: ' + fmtNum(memory);
 
     // Highlight the pending operator key
     const l = last();
@@ -1069,6 +1098,31 @@
     displayEl.classList.remove('slide'); void displayEl.offsetWidth; displayEl.classList.add('slide');
   }
 
+  // ---------- Memory (kept in this browser) ----------
+  const MEMORY_KEY = 'calculator-memory';
+  try { const v = JSON.parse(localStorage.getItem(MEMORY_KEY)); if (typeof v === 'number' && Number.isFinite(v)) memory = v; } catch (e) {}
+  function saveMemory() { try { localStorage.setItem(MEMORY_KEY, JSON.stringify(memory)); } catch (e) {} }
+
+  // M+ and M− work out the sum on screen first, as = does, then add or subtract the answer.
+  // Returns an error message to show, if the sum can't be worked out.
+  function memoryAdd(sign) {
+    if (!tokens.length) { nudge(); return; }
+    const error = equals();
+    if (error) return error;
+    if (!tokens.length) { nudge(); return; } // = had nothing to work out, e.g. a lone "("
+    justEvaluated = true; // the next digit starts a new sum
+    const total = round((memory || 0) + sign * Number(tokens[0].v));
+    if (!Number.isFinite(total)) return 'Number too large';
+    memory = total === 0 ? null : total; // like most calculators, M goes out at zero
+    saveMemory();
+    const msg = memory === null ? 'Memory is 0' : 'Memory ' + fmtNum(memory);
+    hud(msg); announce(msg);
+  }
+  function memoryClear() {
+    if (memory === null) return;
+    memory = null; saveMemory(); hud('Memory cleared'); announce('Memory cleared');
+  }
+
   function nudge() {
     displayEl.classList.remove('shake');
     void displayEl.offsetWidth; // restart the animation
@@ -1097,6 +1151,10 @@
     else if (k === 'back') backspace();
     else if (k === 'clear') clearAll();
     else if (k === 'neg') negate();
+    else if (k === 'm+') error = memoryAdd(1);
+    else if (k === 'm-') error = memoryAdd(-1);
+    else if (k === 'mr') insertNumber(memory === null ? null : String(memory));
+    else if (k === 'mc') memoryClear();
     render();
     if (error) { previewEl.textContent = error; previewEl.classList.add('err'); nudge(); announce(error); }
   }
@@ -1212,7 +1270,7 @@
   function copyResult() {
     const r = evaluate(tokens);
     if (r.error) { hud(r.error === SYNTAX ? 'Nothing to copy yet' : r.error); return; }
-    const text = String(r.value);
+    const text = comma ? String(r.value).replace('.', ',') : String(r.value); // digits stay 0-9 so it pastes anywhere
     if (navigator.clipboard) navigator.clipboard.writeText(text).then(() => hud('Copied ' + fmtNum(r.value)), () => hud("Couldn't copy"));
     else hud("Couldn't copy");
   }
@@ -1324,15 +1382,15 @@
   // ---------- Numerals (choice kept in this browser) ----------
   try {
     const s = JSON.parse(localStorage.getItem(NUMERALS_KEY));
-    if (s) { numerals = NUMERALS.find(n => n.id === s.id) || NUMERALS[0]; roman = !!s.roman; }
+    if (s) { numerals = NUMERALS.find(n => n.id === s.id) || NUMERALS[0]; roman = !!s.roman; comma = !!s.comma; }
   } catch (e) {}
-  const saveNumerals = () => { try { localStorage.setItem(NUMERALS_KEY, JSON.stringify({ id: numerals.id, roman })); } catch (e) {} };
+  const saveNumerals = () => { try { localStorage.setItem(NUMERALS_KEY, JSON.stringify({ id: numerals.id, roman, comma })); } catch (e) {} };
 
   function applyNumerals(id) {
     numerals = NUMERALS.find(n => n.id === id) || NUMERALS[0];
     document.querySelectorAll('#keys .key').forEach(b => {
       if (/^[0-9]$/.test(b.dataset.k)) b.textContent = numerals.digits[b.dataset.k];
-      else if (b.dataset.k === '.') b.textContent = numerals.dec;
+      else if (b.dataset.k === '.') b.textContent = decSign();
     });
     document.querySelectorAll('#numList .row').forEach(b => b.setAttribute('aria-checked', String(b.dataset.num === numerals.id)));
     saveNumerals();
@@ -1354,6 +1412,8 @@
 
   $('romanSwitch').checked = roman;
   $('romanSwitch').addEventListener('change', e => { roman = e.target.checked; saveNumerals(); render(); });
+  $('commaSwitch').checked = comma;
+  $('commaSwitch').addEventListener('change', e => { comma = e.target.checked; applyNumerals(numerals.id); });
 
   applyNumerals(numerals.id);
   applyTheme(theme, false);
@@ -1365,7 +1425,8 @@
   window.calc = {
     press, setMode, applyTheme, applyNumerals, themes: THEMES.map(t => t.id),
     setRoman: on => { roman = !!on; render(); },
-    state: () => ({ tokens: JSON.parse(JSON.stringify(tokens)), justEvaluated, mode, angle, second }),
+    setComma: on => { comma = !!on; applyNumerals(numerals.id); },
+    state: () => ({ tokens: JSON.parse(JSON.stringify(tokens)), justEvaluated, mode, angle, second, memory }),
   };
 
   // ---------- Offline support ----------

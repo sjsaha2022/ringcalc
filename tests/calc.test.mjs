@@ -159,3 +159,70 @@ describe('saved in the browser', () => {
     assert.deepEqual(JSON.parse(c.storage.get('calculator-mode')), { mode: 'sci', angle: 'rad' });
   });
 });
+
+describe('decimal comma', () => {
+  const show = (s, id) => {
+    const c = makeCalc();
+    if (id) c.raw.applyNumerals(id);
+    c.raw.setComma(true);
+    return c.type(s).display;
+  };
+  test('swaps the decimal point and grouping', () => assert.equal(show('1234.5='), '1.234,5'));
+  test('applies to the live answer too', () => {
+    const c = makeCalc();
+    c.raw.setComma(true);
+    assert.equal(c.type('1000.5+1').preview, '= 1.001,5');
+  });
+  test('works with Indian grouping', () => assert.equal(show('1234567.25=', 'deva'), '१२.३४.५६७,२५'));
+  test('leaves Arabic separators alone', () => assert.equal(show('1234.5=', 'arab'), '١٬٢٣٤٫٥'));
+  test('Chinese keeps thin-space grouping', () => assert.equal(show('1234.5=', 'hanidec'), '一 二三四,五'));
+  test('e notation uses the comma too', () => assert.equal(show('1234567890123×1000000000000='), '1,23456789e24'));
+  test('only the display changes, not the maths', () => assert.equal(show('0.1+0.2='), '0,3'));
+  test('the setting is remembered', () => {
+    const c = makeCalc();
+    c.raw.setComma(true);
+    assert.equal(JSON.parse(c.storage.get('calculator-numerals')).comma, true);
+  });
+});
+
+describe('memory', () => {
+  const sciCalc = () => { const c = makeCalc(); c.raw.setMode('sci'); return c; };
+
+  test('M+ stores the answer, MR recalls it', () => {
+    const c = sciCalc().type('2+3').keys('m+', 'clear', '1', '0', '+', 'mr', '=');
+    assert.equal(c.display, '15');
+  });
+  test('M+ works out the sum first, like =', () => {
+    const c = sciCalc().type('2+3').keys('m+');
+    assert.equal(c.display, '5');
+    assert.equal(c.state.memory, 5);
+  });
+  test('M+ and M− add up', () => {
+    const c = sciCalc().type('10').keys('m+').type('4').keys('m-').type('1').keys('m+');
+    assert.equal(c.state.memory, 7);
+  });
+  test('a digit after M+ starts a new number', () => {
+    assert.equal(sciCalc().type('5').keys('m+').type('3').display, '3');
+  });
+  test('MR after a number multiplies, like Ans', () => {
+    assert.equal(sciCalc().type('4').keys('m+', 'clear').type('3').keys('mr', '=').display, '12');
+  });
+  test('memory going back to zero empties it', () => {
+    assert.equal(sciCalc().type('5').keys('m+', 'm-').state.memory, null);
+  });
+  test('MC empties memory', () => assert.equal(sciCalc().type('5').keys('m+', 'mc').state.memory, null));
+  test('MR with nothing stored does nothing', () => assert.equal(sciCalc().keys('mr').display, '0'));
+  test('M+ on a sum with an error stores nothing', () => {
+    const c = sciCalc().type('5÷0').keys('m+');
+    assert.equal(c.state.memory, null);
+    assert.equal(c.preview, "Can't divide by 0");
+  });
+  test('M+ on a lone bracket stores nothing', () => assert.equal(sciCalc().keys('(', 'm+').state.memory, null));
+  test('memory adds without float errors', () => {
+    assert.equal(sciCalc().type('0.1').keys('m+').type('0.2').keys('m+').state.memory, 0.3);
+  });
+  test('memory is remembered', () => {
+    const c = sciCalc().type('42').keys('m+');
+    assert.equal(c.storage.get('calculator-memory'), '42');
+  });
+});
