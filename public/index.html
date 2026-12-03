@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <!-- Content Security Policy: only this page's own scripts and styles may run. Written by tools/csp.mjs (npm run csp) -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-Mq5wMOoCydV+zkETYrtDFc1cBzonCK1Dzc/7frMl9CI=' 'sha256-fkRVCWyYzW1hJkoLAwf0BK34XibO1UYonBdBjue+2rg='; style-src 'sha256-h+5oonrbJ6u0QZZi6y4BtvmMlC7E1Dw/ikaoH/BIuEY='; img-src 'self' data:; font-src 'self'; connect-src 'self'; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-Mq5wMOoCydV+zkETYrtDFc1cBzonCK1Dzc/7frMl9CI=' 'sha256-fkRVCWyYzW1hJkoLAwf0BK34XibO1UYonBdBjue+2rg='; style-src 'sha256-Ie5pMzGKh5Hby6ydL29IenST6amC1ZYJ+tYKhkosabg='; img-src 'self' data:; font-src 'self'; connect-src 'self'; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
 <title>ringcalc</title>
 <meta name="description" content="A fast, simple calculator that works offline. Keyboard friendly, remembers your history, comes in fun themes and installs to your home screen.">
 <meta name="theme-color" content="#0b0d1a">
@@ -257,6 +257,9 @@
   .key svg { width: 34%; height: 34%; }
   .key.fn { background: var(--k-fn); color: var(--k-fn-ink); font-size: 26px; font-weight: 500; }
   .key.op, .key.eq { font-size: 38px; font-weight: 500; }
+  /* Operators are drawn, not typed: a font puts + − × ÷ = on its maths axis, below the
+     middle of the line, so as text they sat a few pixels low in every key */
+  .key.op svg, .key.eq svg { width: .62em; height: .62em; }
   .key.op {
     background: var(--op); color: var(--op-ink);
     box-shadow: var(--k-shadow), 0 0 calc(var(--glow) * 18px) color-mix(in srgb, var(--op) 70%, transparent);
@@ -553,22 +556,22 @@
         <button class="key fn" id="clearKey" data-k="clear" aria-label="All clear">AC</button>
         <button class="key fn" data-k="neg" aria-label="Plus minus">±</button>
         <button class="key fn" data-k="%" aria-label="Percent">%</button>
-        <button class="key op" data-k="÷" aria-label="Divide">÷</button>
+        <button class="key op" data-k="÷" aria-label="Divide"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M5 12h14"/><circle cx="12" cy="6" r="1"/><circle cx="12" cy="18" r="1"/></svg></button>
         <button class="key" data-k="7">7</button>
         <button class="key" data-k="8">8</button>
         <button class="key" data-k="9">9</button>
-        <button class="key op" data-k="×" aria-label="Multiply">×</button>
+        <button class="key op" data-k="×" aria-label="Multiply"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M7 7l10 10M17 7 7 17"/></svg></button>
         <button class="key" data-k="4">4</button>
         <button class="key" data-k="5">5</button>
         <button class="key" data-k="6">6</button>
-        <button class="key op" data-k="-" aria-label="Minus">−</button>
+        <button class="key op" data-k="-" aria-label="Minus"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M5 12h14"/></svg></button>
         <button class="key" data-k="1">1</button>
         <button class="key" data-k="2">2</button>
         <button class="key" data-k="3">3</button>
-        <button class="key op" data-k="+" aria-label="Plus">+</button>
+        <button class="key op" data-k="+" aria-label="Plus"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button>
         <button class="key zero" data-k="0">0</button>
         <button class="key" data-k="." aria-label="Decimal point">.</button>
-        <button class="key eq" data-k="=" aria-label="Equals">=</button>
+        <button class="key eq" data-k="=" aria-label="Equals"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M5 8.5h14M5 15.5h14"/></svg></button>
       </div>
       </div>
     </div>

@@ -28,6 +28,7 @@ Add each change under **Unreleased** as you make it. When you release, rename th
 
 ### Fixed
 - Commas in big numbers on the display were cut off at the bottom, so 1,234 could look like 1.234.
+- The + − × ÷ and = keys sat a few pixels below the middle of their buttons. They are now drawn as icons, centred exactly whatever the font.
 
 ## [1.1.0] - 2026-12-03
 
