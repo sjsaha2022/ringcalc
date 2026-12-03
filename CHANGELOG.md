@@ -19,6 +19,7 @@ Add each change under **Unreleased** as you make it. When you release, rename th
 - A pull request template with a checklist.
 - A code of conduct (Contributor Covenant 2.1).
 - A security policy, with private vulnerability reporting through GitHub.
+- Dependabot, to keep the GitHub Actions the tests use up to date.
 
 ## [1.0.0] - 2026-12-03
 
