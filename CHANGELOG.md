@@ -15,6 +15,7 @@ Add each change under **Unreleased** as you make it. When you release, rename th
 ### Added
 - Memory keys (MC, M+, M−, MR) in Scientific mode, with an M on the display while memory holds a number. Memory is kept between visits.
 - A decimal comma setting, which shows 1.234,5 instead of 1,234.5. Copied answers use the comma too.
+- A lakhs and crores setting, which groups Western digits as 12,34,567 instead of 1,234,567. Indian scripts already grouped this way.
 - A fallback copy of the site on GitHub Pages, https://sjsaha2022.github.io/ringcalc/, published automatically when the app changes and its tests pass.
 - Tests that check the app only uses relative paths.
 - A strict Content Security Policy: only the page's own scripts and styles can run, so injected code is blocked. `npm run csp` updates it, and the tests fail if it's out of date.

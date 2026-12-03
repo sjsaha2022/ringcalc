@@ -226,3 +226,33 @@ describe('memory', () => {
     assert.equal(c.storage.get('calculator-memory'), '42');
   });
 });
+
+describe('lakhs and crores', () => {
+  const show = (s, setup) => {
+    const c = makeCalc();
+    c.raw.setLakh(true);
+    if (setup) setup(c.raw);
+    return c.type(s).display;
+  };
+  test('off by default: groups in thousands', () => assert.equal(typed('1234567='), '1,234,567'));
+  test('groups Western digits in lakhs', () => assert.equal(show('1234567='), '12,34,567'));
+  test('a crore', () => assert.equal(show('100000000='), '10,00,00,000'));
+  test('small numbers are unchanged', () => assert.equal(show('12345='), '12,345'));
+  test('decimals and negatives', () => assert.equal(show('-1234567.89='), `${MINUS}12,34,567.89`));
+  test('works with the decimal comma', () => assert.equal(show('1234567.5=', r => r.setComma(true)), '12.34.567,5'));
+  test('applies to the live answer', () => {
+    const c = makeCalc();
+    c.raw.setLakh(true);
+    assert.equal(c.type('1000000+234567').preview, '= 12,34,567');
+  });
+  test('Indian scripts group in lakhs either way', () => {
+    const c = makeCalc();
+    c.raw.applyNumerals('deva');
+    assert.equal(c.type('1234567=').display, '१२,३४,५६७');
+  });
+  test('the setting is remembered', () => {
+    const c = makeCalc();
+    c.raw.setLakh(true);
+    assert.equal(JSON.parse(c.storage.get('calculator-numerals')).lakh, true);
+  });
+});

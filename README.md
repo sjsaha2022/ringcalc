@@ -17,7 +17,7 @@ A fast, simple calculator that runs in the browser, works offline and installs t
 - **Clear errors.** It says "Can't divide by 0", "Not defined" or "Number too large" instead of showing `NaN`.
 - **History.** It keeps your last 30 sums.
 - **Seven themes:** Midnight, Sunset, Neon Arcade, Deep Ocean, Forest, Candy and Paper.
-- **17 digit sets**, including Devanagari, Bengali, Eastern Arabic, Persian, Thai and Chinese, each with its usual grouping (for example lakh grouping: १२,३४,५६७). You can also show whole-number answers as Roman numerals, or use a **decimal comma** (1.234,5) as in much of Europe and Latin America.
+- **17 digit sets**, including Devanagari, Bengali, Eastern Arabic, Persian, Thai and Chinese, each with its usual grouping (for example lakh grouping: १२,३४,५६७). You can also show whole-number answers as Roman numerals, use a **decimal comma** (1.234,5) as in much of Europe and Latin America, or group Western digits in **lakhs and crores** (12,34,567).
 - **Made for phones.** Swipe the display to delete, hold ⌫ to clear everything, and turn the phone sideways for a two-column layout.
 - **Keyboard support.** Type sums directly. `Enter` gives the answer, `Esc` clears, `H` opens history, `T` changes theme and `M` switches mode. In Scientific mode, `( ) ^ ! p e` work too.
 - **Private.** Nothing leaves your device; your settings and history are kept in your own browser.
