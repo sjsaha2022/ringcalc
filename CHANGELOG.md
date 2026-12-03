@@ -12,6 +12,10 @@ Add each change under **Unreleased** as you make it. When you release, rename th
 
 ## [Unreleased]
 
+## [1.2.0] - 2026-12-03
+
+Numbers made for India and the rest of the world, layouts made for every screen, and a round of maths and display fixes. 173 automated tests, up from 75.
+
 ### Added
 - Memory keys (MC, M+, M−, MR) in Scientific mode, with an M on the display while memory holds a number. Memory is kept between visits.
 - A decimal comma setting, which shows 1.234,5 instead of 1,234.5. Copied answers use the comma too.
@@ -76,6 +80,7 @@ The first release, live at https://ringcalc.amplify.app.
 - **75 automated tests**, run by GitHub Actions on Node 20 and 22.
 - **Project files:** an MIT licence and a README with status badges.
 
-[Unreleased]: https://github.com/sjsaha2022/ringcalc/compare/v1.1.0...HEAD
+[Unreleased]: https://github.com/sjsaha2022/ringcalc/compare/v1.2.0...HEAD
+[1.2.0]: https://github.com/sjsaha2022/ringcalc/compare/v1.1.0...v1.2.0
 [1.1.0]: https://github.com/sjsaha2022/ringcalc/compare/v1.0.0...v1.1.0
 [1.0.0]: https://github.com/sjsaha2022/ringcalc/releases/tag/v1.0.0
