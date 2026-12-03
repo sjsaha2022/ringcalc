@@ -1,7 +1,7 @@
 // ringcalc service worker: lets the installed app open offline.
 // Network first, so every deploy is picked up straight away; the cached copy is
 // only used when the network fails.
-const CACHE = 'calculator-v13';
+const CACHE = 'calculator-v14';
 // Paths are relative to this file, so the app works at a site's root (Amplify)
 // or in a folder (GitHub Pages serves it at /ringcalc/)
 const CORE = ['./', 'index.html', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png',

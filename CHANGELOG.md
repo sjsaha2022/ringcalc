@@ -36,6 +36,7 @@ Add each change under **Unreleased** as you make it. When you release, rename th
 - Pressing minus after xʸ replaced the power instead of starting a negative one, so 2^−2 worked out as 2 − 2.
 - −8^(1÷3) said "Not defined" instead of giving −2.
 - In Scientific mode on iPhones, and on short or zoomed screens, the top of the display could be cut off: the number shrank to fit the width but not the height. It now fits both, and refits whenever the display changes size, such as when the scientific keys slide open.
+- In the Paper theme on iPhones, the bottom of the big number was cut off, so 0 looked like ∩. The line had a fixed height that suited Inter but not Iowan Old Style, the serif font iPhones use for Paper. The line now takes its height from the font, and is never squeezed when space is short.
 
 ## [1.1.0] - 2026-12-03
 
