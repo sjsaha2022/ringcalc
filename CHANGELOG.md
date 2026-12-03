@@ -15,10 +15,12 @@ Add each change under **Unreleased** as you make it. When you release, rename th
 ### Added
 - A fallback copy of the site on GitHub Pages, https://sjsaha2022.github.io/ringcalc/, published automatically when the app changes and its tests pass.
 - Tests that check the app only uses relative paths.
+- A strict Content Security Policy: only the page's own scripts and styles can run, so injected code is blocked. `npm run csp` updates it, and the tests fail if it's out of date.
 
 ### Changed
 - The service worker and manifest use relative paths, so the app works in a folder as well as at a site's root.
 - The page names https://ringcalc.amplify.app as its main address, so search engines treat the GitHub Pages copy as a mirror.
+- Amplify deploys run the tests first, and a failing test stops the deploy.
 
 ## [1.1.0] - 2026-12-03
 

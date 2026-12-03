@@ -23,7 +23,7 @@ A fast, simple calculator that runs in the browser, works offline and installs t
 
 ## How it's built
 
-There's no framework, no build step and no dependencies. The whole app is one HTML file with its CSS and JavaScript inline. The maths uses a small parser of its own; it never runs `eval`.
+There's no framework, no build step and no dependencies. The whole app is one HTML file with its CSS and JavaScript inline. The maths uses a small parser of its own; it never runs `eval`. A strict Content Security Policy lets only the page's own scripts and styles run; after editing them, run `npm run csp`.
 
 ```
 public/              the site, served as-is

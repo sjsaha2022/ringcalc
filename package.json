@@ -6,7 +6,8 @@
   "license": "MIT",
   "scripts": {
     "test": "node --test tests/*.test.mjs",
-    "start": "python3 -m http.server 5175 --directory public"
+    "start": "python3 -m http.server 5175 --directory public",
+    "csp": "node tools/csp.mjs"
   },
   "engines": {
     "node": ">=20"

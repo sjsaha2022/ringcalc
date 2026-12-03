@@ -39,6 +39,7 @@ The whole app is `public/index.html`: its CSS, its markup and one script. The RE
 - **Maths changes need tests.** Add cases to `tests/calc.test.mjs` that press the keys a person would, and check what the display shows. Include the edge cases: zero, negatives, very large numbers and errors.
 - **Keep it accessible.** Every button needs a clear label, it must work from the keyboard, and text needs enough contrast in every theme, light ones included.
 - **Check it on a phone-sized screen**, upright and sideways, in at least one light and one dark theme.
+- **If you edit the `<script>` or `<style>` blocks in `index.html`**, run `npm run csp` to update the Content Security Policy. The page only runs code whose fingerprint is in the policy, and `npm test` fails until it's updated.
 - **If you change a file the app caches**, change `CACHE` in `public/sw.js`, so installed copies update.
 
 ### Style

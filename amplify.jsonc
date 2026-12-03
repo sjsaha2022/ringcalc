@@ -1,5 +1,6 @@
 {
-  // Static site: public/ is served as-is, no build step and no backend.
+  // Static site: public/ is served as-is, with no backend. The "build" only runs the
+  // tests, so a failing test stops the deploy.
   "name": "ringcalc",
   "env": {
     "production": {},
@@ -7,7 +8,7 @@
   },
   "deploy": {
     "install": "true",
-    "build": "true",
+    "build": "npm test",
     "output_directory": "public"
   }
 }

@@ -15,6 +15,7 @@ Fixes #<!-- issue number, if there is one -->
 - [ ] Visual changes are checked on a phone-sized screen, upright and sideways, in a light and a dark theme.
 - [ ] Buttons have clear labels and everything works from the keyboard.
 - [ ] If a cached file changed, `CACHE` in `public/sw.js` is updated.
+- [ ] If the `<script>` or `<style>` blocks changed, `npm run csp` has been run.
 - [ ] There's a line about this change under **Unreleased** in `CHANGELOG.md`.
 - [ ] No new dependencies, build step or `eval`.
 
