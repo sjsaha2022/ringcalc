@@ -1,0 +1,77 @@
+# ringcalc
+
+A fast, simple calculator that runs in the browser, works offline and installs to your phone's home screen.
+
+**Live:** https://ringcalc.amplify.app
+
+![ringcalc share image](public/og.png)
+
+## Features
+
+- **Basic and Scientific modes.** Basic is the default. Scientific adds brackets, powers and roots, trig in degrees or radians, logs, factorials, π, e, Ans and Rand.
+- **Sums you can read.** It shows the whole sum as you type, with a live answer underneath. Order of operations is followed, brackets close themselves, and `50 + 10%` gives 55.
+- **Clear errors.** It says "Can't divide by 0", "Not defined" or "Number too large" instead of showing `NaN`.
+- **History.** It keeps your last 30 sums.
+- **Seven themes:** Midnight, Sunset, Neon Arcade, Deep Ocean, Forest, Candy and Paper.
+- **17 digit sets**, including Devanagari, Bengali, Eastern Arabic, Persian, Thai and Chinese, each with its usual grouping (for example lakh grouping: १२,३४,५६७). You can also show whole-number answers as Roman numerals.
+- **Made for phones.** Swipe the display to delete, hold ⌫ to clear everything, and turn the phone sideways for a two-column layout.
+- **Keyboard support.** Type sums directly. `Enter` gives the answer, `Esc` clears, `H` opens history, `T` changes theme and `M` switches mode. In Scientific mode, `( ) ^ ! p e` work too.
+- **Private.** Nothing leaves your device; your settings and history are kept in your own browser.
+
+## How it's built
+
+There's no framework, no build step and no dependencies. The whole app is one HTML file with its CSS and JavaScript inline. The maths uses a small parser of its own; it never runs `eval`.
+
+```
+public/              the site, served as-is
+  index.html         the app
+  sw.js              service worker: network first, cache as the offline fallback
+  manifest.webmanifest
+  fonts/             Inter (SIL Open Font License, see Inter-LICENSE.txt)
+  og.png, icon-*.png made by tools/make_images.py
+tests/               test suite (Node's built-in test runner)
+tools/make_images.py draws the share image and app icons
+amplify.jsonc        AWS Amplify Gen 3 deploy settings
+```
+
+## Run it locally
+
+```bash
+npm start
+```
+
+Then open http://localhost:5175. Any static file server pointed at `public/` works too.
+
+## Tests
+
+```bash
+npm test
+```
+
+The test suite needs Node 20 or later and nothing else. It runs the app's own script from `public/index.html` against a small fake page and presses keys the way a person would. It covers sums, percent, errors, editing, scientific functions, digit sets, Roman numerals and what's saved in the browser.
+
+Run the tests before every deploy.
+
+## Deploy
+
+The site is hosted on AWS Amplify Gen 3. Run these from the project folder:
+
+```bash
+aws amplifygen3 deploy                  # preview environment
+```
+
+```bash
+aws amplifygen3 deploy -e production    # https://ringcalc.amplify.app
+```
+
+Deploys upload `public/` only. `.amplifyignore` and `.gitignore` keep the tests, tools and secrets out.
+
+The link-preview tags in `index.html` use the full production address, so update them if the domain changes. When you change any file the app caches, change `CACHE` in `public/sw.js` as well, so installed copies update.
+
+## Regenerate the images
+
+```bash
+uv run --with pillow python -I tools/make_images.py public
+```
+
+This redraws `og.png` and the app icons.
