@@ -1,0 +1,161 @@
+// Run with: npm test   (or: node --test tests/)
+import { test, describe } from 'node:test';
+import assert from 'node:assert/strict';
+import { makeCalc } from './harness.mjs';
+
+const MINUS = '−'; // the display uses a real minus sign, not a hyphen
+
+// Types a sum one character per key, e.g. "12+3×4=", and returns what the display shows
+const typed = s => makeCalc().type(s).display;
+// Presses keys given as a space-separated list, e.g. "fn:sin 3 0 =", in scientific mode
+const sci = (keys, setup) => {
+  const c = makeCalc();
+  c.raw.setMode('sci');
+  if (setup) setup(c);
+  return c.keys(keys.split(' '));
+};
+
+describe('basic sums', () => {
+  const cases = [
+    ['12+3×4=', '24'],          // × before +
+    ['10-4-3=', '3'],           // left to right
+    ['8÷4÷2=', '1'],
+    ['0.1+0.2=', '0.3'],        // no 0.30000000000000004
+    ['0.1×3=', '0.3'],
+    ['1÷3=', '0.333333333333'], // 12 significant digits
+    ['2÷3=', '0.666666666667'],
+    ['.5+.5=', '1'],            // a leading point means 0.
+    ['1234567=', '1,234,567'],
+    ['1234×1000=', '1,234,000'],
+  ];
+  for (const [input, want] of cases) test(input, () => assert.equal(typed(input), want));
+
+  test('a leading minus makes a negative number', () => assert.equal(typed('-5+2='), `${MINUS}3`));
+  test('changing the operator replaces it: 5 + × 3 = 15', () => assert.equal(typed('5+×3='), '15'));
+  test('a trailing operator is dropped on =', () => assert.equal(typed('5+='), '5'));
+  test('a second decimal point is ignored', () => assert.equal(typed('1..5'), '1.5'));
+  test('numbers stop at 15 digits', () => assert.equal(typed('1'.repeat(16)), '111,111,111,111,111'));
+});
+
+describe('percent', () => {
+  test('50 + 10% = 55 (adds 10% of 50)', () => assert.equal(typed('50+10%='), '55'));
+  test('50 − 10% = 45', () => assert.equal(typed('50-10%='), '45'));
+  test('200 × 10% = 20', () => assert.equal(typed('200×10%='), '20'));
+  test('10% on its own is 0.1', () => assert.equal(typed('10%='), '0.1'));
+});
+
+describe('errors', () => {
+  test('dividing by zero says so, and keeps the sum', () => {
+    const c = makeCalc().type('5÷0=');
+    assert.equal(c.preview, "Can't divide by 0");
+    assert.ok(c.previewIsError);
+    assert.equal(c.display, '5 ÷ 0');
+  });
+  test('the error shows while typing, before =', () => {
+    assert.equal(makeCalc().type('5÷0').preview, "Can't divide by 0");
+  });
+  test('huge numbers switch to e notation', () => {
+    assert.equal(typed('999999999999999×999999999999999='), '1e30');
+  });
+});
+
+describe('editing', () => {
+  test('± flips the sign of the number being typed', () => {
+    assert.equal(makeCalc().keys('5', 'neg', '×', '2', '=').display, `${MINUS}10`);
+  });
+  test('backspace removes the last digit', () => assert.equal(makeCalc().type('123').keys('back').display, '12'));
+  test('backspace after a result clears everything', () => {
+    assert.equal(makeCalc().type('2+3=').keys('back').display, '0');
+  });
+  test('AC clears everything', () => assert.equal(makeCalc().type('2+3').keys('clear').display, '0'));
+  test('an operator after a result carries on from it', () => assert.equal(typed('2+3=×4='), '20'));
+  test('a digit after a result starts a new sum', () => assert.equal(typed('2+3=7'), '7'));
+  test('the live answer shows while typing', () => assert.equal(makeCalc().type('12+3').preview, '= 15'));
+  test('no live answer for a single number', () => assert.equal(makeCalc().type('12+').preview, ''));
+});
+
+describe('scientific', () => {
+  const cases = [
+    ['fn:sin 3 0 =', '0.5'],
+    ['fn:sin 1 8 0 =', '0'],         // not 1.2e-16
+    ['fn:cos 6 0 =', '0.5'],
+    ['fn:tan 4 5 =', '1'],
+    ['fn:asin 1 =', '90'],
+    ['fn:sqrt 1 6 =', '4'],
+    ['fn:cbrt - 8 =', `${MINUS}2`],
+    ['2 op:^ 3 op:^ 2 =', '512'],    // right to left: 2^9
+    ['8 op:yroot 3 =', '2'],
+    ['- 8 op:yroot 3 =', `${MINUS}2`],
+    ['5 post:! =', '120'],
+    ['7 post:² =', '49'],
+    ['3 post:³ =', '27'],
+    ['4 post:⁻¹ =', '0.25'],
+    ['2 + 3 post:² =', '11'],        // the square binds tighter than +
+    ['2 const:π =', '6.28318530718'],
+    ['3 ( 4 + 1 ) =', '15'],         // side by side means multiply
+    ['( 2 + 3 × 4 =', '14'],         // open brackets close themselves
+    ['fn:ln const:e =', '1'],
+    ['fn:log 1 0 0 0 =', '3'],
+    ['fn:exp 0 =', '1'],
+    ['fn:pow10 3 =', '1,000'],
+    ['1 7 0 post:! =', '7.25741562e306'],
+  ];
+  for (const [keys, want] of cases) test(keys, () => assert.equal(sci(keys).display, want));
+
+  const errors = [
+    ['fn:tan 9 0 =', 'Not defined'],
+    ['fn:asin 2 =', 'Not defined'],
+    ['fn:sqrt - 4 =', 'Not defined'],
+    ['fn:log 0 =', 'Not defined'],
+    ['3 . 5 post:! =', 'Not defined'],
+    ['1 7 1 post:! =', 'Number too large'],
+    ['1 0 op:^ 4 0 0 =', 'Number too large'],
+    ['0 post:⁻¹ =', "Can't divide by 0"],
+  ];
+  for (const [keys, want] of errors) test(`${keys} → ${want}`, () => assert.equal(sci(keys).preview, want));
+
+  test('radians: sin π = 0', () => assert.equal(sci('angle fn:sin const:π =').display, '0'));
+  test('radians: sin(π/2) = 1', () => assert.equal(sci('angle fn:sin const:π ÷ 2 =').display, '1'));
+  test('Ans reuses the last answer', () => assert.equal(sci('2 + 3 = clear ans + 1 =').display, '6'));
+  test('an unclosed bracket shows as a ghost', () => assert.equal(sci('( 2 + 3').display, '(2 + 3)'));
+});
+
+describe('numerals', () => {
+  const show = (id, s) => {
+    const c = makeCalc();
+    c.raw.applyNumerals(id);
+    return c.type(s).display;
+  };
+  test('Devanagari uses lakh grouping', () => assert.equal(show('deva', '1234567='), '१२,३४,५६७'));
+  test('Bengali with a decimal', () => assert.equal(show('beng', '12345.5='), '১২,৩৪৫.৫'));
+  test('Eastern Arabic uses its own separators', () => assert.equal(show('arab', '1234.5='), '١٬٢٣٤٫٥'));
+  test('Thai keeps Western grouping', () => assert.equal(show('thai', '1234567='), '๑,๒๓๔,๕๖๗'));
+  test('Chinese groups with thin spaces', () => assert.equal(show('hanidec', '1234567='), '一\u2009二三四\u2009五六七'));
+  test('digit sets only change the display, not the maths', () => {
+    assert.equal(show('deva', '12+3×4='), '२४');
+  });
+  test('Roman numerals show under a whole-number answer', () => {
+    const c = makeCalc();
+    c.raw.setRoman(true);
+    assert.equal(c.type('1990+34=').preview, 'MMXXIV');
+  });
+  test('no Roman numeral above 3,999', () => {
+    const c = makeCalc();
+    c.raw.setRoman(true);
+    assert.equal(c.type('2000+2000=').preview, '');
+  });
+});
+
+describe('saved in the browser', () => {
+  test('each answer goes into history', () => {
+    const c = makeCalc().type('12+3×4=');
+    const history = JSON.parse(c.storage.get('calculator-history'));
+    assert.equal(history[0].result, '24');
+  });
+  test('the mode and angle are remembered', () => {
+    const c = makeCalc();
+    c.raw.setMode('sci');
+    c.keys('angle');
+    assert.deepEqual(JSON.parse(c.storage.get('calculator-mode')), { mode: 'sci', angle: 'rad' });
+  });
+});

@@ -1,0 +1,1374 @@
+<!doctype html>
+<html lang="en" data-theme="midnight">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Calculator</title>
+<meta name="description" content="A fast, simple calculator that works offline. Keyboard friendly, remembers your history, comes in fun themes and installs to your home screen.">
+<meta name="theme-color" content="#0b0d1a">
+<!-- Link previews (WhatsApp, X, Discord, Slack, iMessage, Facebook) -->
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Calculator">
+<meta property="og:title" content="Calculator: fast, simple, offline">
+<meta property="og:description" content="A free browser calculator with history, keyboard support and fun themes. Installs to your home screen.">
+<!-- Link previews need full addresses: these point at the production site -->
+<meta property="og:url" content="https://ringcalc.amplify.app/">
+<meta property="og:image" content="https://ringcalc.amplify.app/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Calculator: a dark keypad with glowing rings">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Calculator: fast, simple, offline">
+<meta name="twitter:description" content="A free browser calculator with history, keyboard support and fun themes.">
+<meta name="twitter:image" content="https://ringcalc.amplify.app/og.png">
+<!-- Install to home screen -->
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Calculator">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='13' fill='none' stroke='%237c6cff' stroke-width='3'/%3E%3Cpath d='M11 16h10M16 11v10' stroke='%2342e2b8' stroke-width='3' stroke-linecap='round'/%3E%3C/svg%3E">
+<script>
+  // Apply the saved theme and mode before the page paints, so neither flashes the default
+  try { const t = localStorage.getItem('calculator-theme'); if (t) document.documentElement.dataset.theme = t; } catch (e) {}
+  try { const m = JSON.parse(localStorage.getItem('calculator-mode')); document.documentElement.dataset.mode = m && m.mode === 'sci' ? 'sci' : 'basic'; } catch (e) {}
+</script>
+<link rel="preload" href="fonts/inter-latin.woff2" as="font" type="font/woff2" crossorigin>
+<style>
+  /* ================= Font ================= */
+  /* Inter (SIL Open Font License, see fonts/Inter-LICENSE.txt), bundled so the app looks
+     the same on Windows, Android and Linux and still works offline. Apple devices use
+     their own San Francisco font instead, which comes first in --font below. */
+  @font-face {
+    font-family: "Inter"; font-style: normal; font-weight: 100 900; font-display: swap;
+    src: url("fonts/inter-latin.woff2") format("woff2");
+    unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+2074, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+  }
+  @font-face {
+    font-family: "Inter"; font-style: normal; font-weight: 100 900; font-display: swap;
+    src: url("fonts/inter-greek.woff2") format("woff2");
+    unicode-range: U+0370-0377, U+037A-037F, U+0384-038A, U+038C, U+038E-03A1, U+03A3-03FF; /* π */
+  }
+
+  /* ================= Themes: every colour on the page comes from these ================= */
+  /* Shared defaults, reset on every themed element (the page and each picker tile) */
+  :root, [data-theme] {
+    --font: -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", Roboto, sans-serif;
+    --glow: 0;
+    --kr: 999px; --k-shadow: none;              /* key corners and shadow */
+    --bezel: color-mix(in srgb, var(--bg) 45%, #000);
+    color-scheme: dark;
+  }
+  :root, [data-theme="midnight"] {
+    --bg: #0b0d1a; --bg2: #151834; --shell: #10132a;
+    --ink: #eef0ff; --muted: #9aa0c7;
+    --op: #7c6cff; --op-ink: #ffffff; --eq: #42e2b8; --eq-ink: #0b0d1a; --clear: #ff5d73;
+    --k-num: #22254a; --k-fn: #3b4078; --k-fn-ink: #eef0ff;
+    --f1: #7c6cff; --f2: #42e2b8;
+  }
+  [data-theme="sunset"] {
+    --bg: #1a0b16; --bg2: #43142f; --shell: #220d1c;
+    --ink: #fff1ea; --muted: #d9a3b0;
+    --op: #ff8a5c; --op-ink: #ffffff; --eq: #ffc857; --eq-ink: #2a0f14; --clear: #ff4d8d;
+    --k-num: #3a1730; --k-fn: #62284a; --k-fn-ink: #fff1ea;
+    --f1: #ff4d8d; --f2: #ffd166;
+  }
+  [data-theme="neon"] {
+    --bg: #05010d; --bg2: #1c0638; --shell: #0a0418;
+    --ink: #f5f0ff; --muted: #a58fd6;
+    --op: #ff2bd6; --op-ink: #ffffff; --eq: #00f0ff; --eq-ink: #05010d; --clear: #ff2b5e;
+    --k-num: #160a2b; --k-fn: #2c1352; --k-fn-ink: #f5f0ff;
+    --f1: #ff2bd6; --f2: #00f0ff;
+    --glow: 1;
+  }
+  [data-theme="ocean"] {
+    --bg: #021320; --bg2: #06395a; --shell: #04192b;
+    --ink: #e6fbff; --muted: #86b7c9;
+    --op: #1fa8ff; --op-ink: #ffffff; --eq: #2ef2c9; --eq-ink: #021320; --clear: #ff8a7a;
+    --k-num: #0b2d45; --k-fn: #154e70; --k-fn-ink: #e6fbff;
+    --f1: #0077ff; --f2: #2ef2c9;
+  }
+  [data-theme="forest"] {
+    --bg: #08120b; --bg2: #1b3a24; --shell: #0d1c12;
+    --ink: #eef7e6; --muted: #9cb89a;
+    --op: #8fd14f; --op-ink: #0b1a0e; --eq: #ffd166; --eq-ink: #1a1405; --clear: #ff8c61;
+    --k-num: #16301f; --k-fn: #275033; --k-fn-ink: #eef7e6;
+    --f1: #3c8d2f; --f2: #ffd166;
+  }
+  [data-theme="candy"] {
+    --bg: #ffd6ec; --bg2: #fff4fa; --shell: #fff7fb;
+    --ink: #4a1d3f; --muted: #a0729a;
+    --op: #e0399a; --op-ink: #ffffff; --eq: #8b6cff; --eq-ink: #ffffff; --clear: #ff4f6d;
+    --k-num: #ffffff; --k-fn: #ffd3ea; --k-fn-ink: #4a1d3f;
+    --f1: #ff8fd0; --f2: #8fd3ff;
+    --k-shadow: 0 2px 6px rgba(160, 40, 110, .14);
+    --bezel: #f4c6df;
+    color-scheme: light;
+  }
+  [data-theme="paper"] {
+    --bg: #e7e0d0; --bg2: #f6f2e8; --shell: #fbf8f1;
+    --ink: #2b2a26; --muted: #857f70;
+    --op: #c2410c; --op-ink: #ffffff; --eq: #2b2a26; --eq-ink: #fbf8f1; --clear: #b91c1c;
+    --k-num: #fffdf7; --k-fn: #e9e2d1; --k-fn-ink: #2b2a26;
+    --f1: #a39c8a; --f2: #c2410c;
+    --font: "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif;
+    --k-shadow: 0 1px 3px rgba(43, 42, 38, .16);
+    --bezel: #d8d0bf;
+    color-scheme: light;
+  }
+
+  /* Shared materials, derived from each theme */
+  :root, [data-theme] {
+    --hair: color-mix(in srgb, var(--ink) 12%, transparent);      /* hairline separators */
+    --fill: color-mix(in srgb, var(--ink) 7%, transparent);       /* grouped list background */
+    --material: color-mix(in srgb, var(--shell) 72%, transparent); /* frosted sheets */
+    --ease: cubic-bezier(.32, .72, 0, 1);                         /* sheet motion */
+    --sys: var(--font); /* a theme with its own font (Paper) keeps it everywhere */
+  }
+
+  /* ================= Page ================= */
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; }
+  body {
+    background:
+      radial-gradient(60% 50% at 50% 0%, color-mix(in srgb, var(--f1) 16%, transparent), transparent 70%),
+      radial-gradient(ellipse at center top, var(--bg2) 0%, var(--bg) 70%);
+    background-color: var(--bg);
+    color: var(--ink);
+    font-family: var(--font);
+    touch-action: manipulation;
+    -webkit-user-select: none; user-select: none;
+    -webkit-tap-highlight-color: transparent;
+    display: flex; justify-content: center; align-items: center;
+  }
+  .app {
+    width: 100%; max-width: 440px;
+    height: 100vh; height: 100dvh; max-height: 880px;
+    padding: 24px 16px;
+    display: flex;
+  }
+
+  /* ================= Device: a quiet bezel with a light-catching edge ================= */
+  .shell {
+    position: relative; flex: 1; display: flex; min-width: 0;
+    padding: 9px; border-radius: 52px;
+    background: var(--bezel);
+    box-shadow:
+      0 40px 90px -30px color-mix(in srgb, var(--f1) 45%, transparent),
+      0 30px 60px -20px rgba(0,0,0,.55),
+      inset 0 0 0 1px color-mix(in srgb, #fff 6%, transparent);
+  }
+  /* A hairline that catches light top-left and picks up the theme colour bottom-right */
+  .shell::after {
+    content: ""; position: absolute; inset: 0; border-radius: inherit; padding: 1.5px; pointer-events: none;
+    background: linear-gradient(150deg,
+      color-mix(in srgb, #fff 55%, var(--f1)) 0%, transparent 28%,
+      transparent 62%, color-mix(in srgb, var(--f2) 80%, transparent) 100%);
+    -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+    -webkit-mask-composite: xor; mask-composite: exclude;
+  }
+  .face {
+    position: relative; overflow: hidden;
+    flex: 1; display: flex; flex-direction: column; min-width: 0;
+    background:
+      radial-gradient(120% 60% at 50% 0%, color-mix(in srgb, var(--bg2) 70%, transparent), transparent 70%),
+      var(--shell);
+    border-radius: 43px;
+    padding: 10px 18px 22px;
+  }
+
+  /* ================= Toolbar: tinted glyphs, no boxes ================= */
+  .bar { display: flex; align-items: center; justify-content: space-between; min-height: 44px; }
+  .glyph {
+    width: 44px; height: 44px; padding: 0; border: 0; border-radius: 50%; cursor: pointer;
+    display: grid; place-items: center; background: transparent; color: var(--op);
+    transition: background-color .2s, transform .15s;
+  }
+  .glyph svg { width: 24px; height: 24px; }
+  .glyph:hover { background: var(--fill); }
+  .glyph:active { transform: scale(.9); }
+  .glyph:focus-visible { outline: 2px solid var(--op); outline-offset: 0; }
+
+  /* ================= Display: numbers on the face, nothing around them ================= */
+  .display {
+    flex: 1; min-height: 120px; min-width: 0; overflow: hidden;
+    display: flex; flex-direction: column; justify-content: flex-end; align-items: flex-end;
+    padding: 0 6px 14px; text-align: right;
+    font-family: var(--sys); font-variant-numeric: tabular-nums;
+    cursor: default; touch-action: pan-y;
+  }
+  #prev {
+    font-size: 20px; color: var(--muted); min-height: 26px; max-width: 100%;
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis; direction: rtl;
+  }
+  #prev bdi { direction: ltr; }
+  #expr {
+    width: 100%; font-size: 76px; font-weight: 300; line-height: 1.05; letter-spacing: -.025em;
+    white-space: nowrap; overflow: hidden;
+    text-shadow: 0 0 calc(var(--glow) * 16px) color-mix(in srgb, var(--ink) calc(var(--glow) * 60%), transparent);
+  }
+  #expr.wrap { white-space: normal; word-break: break-all; }
+  #expr .op { color: var(--op); font-weight: 400; }
+  #expr .fnc { color: var(--op); }
+  #expr .ghost { color: var(--muted); opacity: .45; } /* brackets that will close for you */
+  .display { position: relative; }
+  .tag {
+    position: absolute; left: 6px; top: 2px;
+    font: 600 12px var(--sys); letter-spacing: .08em; color: var(--muted);
+    padding: 3px 7px; border-radius: 6px; background: var(--fill);
+  }
+  :root:not([data-mode="sci"]) .tag { display: none; }
+  #preview { font-size: 24px; font-weight: 400; color: var(--muted); min-height: 32px; margin-top: 4px; }
+  #preview.err { color: var(--clear); }
+  .display.slide #expr { animation: slide .18s var(--ease); }
+  @keyframes slide { from { transform: translateX(14px); opacity: .5; } }
+  .shake { animation: shake .3s; }
+  @keyframes shake { 25% { transform: translateX(-6px); } 50% { transform: translateX(6px); } 75% { transform: translateX(-3px); } }
+
+  /* ================= Keypad (unchanged design) ================= */
+  .keys { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; }
+  .key {
+    position: relative; overflow: hidden;
+    display: flex; align-items: center; justify-content: center;
+    font: inherit; font-family: var(--sys);
+    font-size: 32px; font-weight: 400; letter-spacing: -.01em; color: var(--ink);
+    background: var(--k-num); border: 0; border-radius: var(--kr);
+    aspect-ratio: 1; min-height: 0; cursor: pointer; padding: 0;
+    box-shadow: var(--k-shadow), inset 0 1px 0 color-mix(in srgb, #fff 9%, transparent);
+    /* Releasing a key fades its highlight out slowly; pressing lights it instantly */
+    transition: filter .45s ease-out, background-color .25s, color .25s;
+  }
+  /* A soft top-lit sheen gives each key a little depth without borders */
+  .key::before {
+    content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none;
+    background: linear-gradient(180deg, rgba(255,255,255,.07), rgba(255,255,255,0) 55%);
+  }
+  .key:active, .key.press { filter: brightness(1.45); transition: none; }
+  @media (hover: hover) { .key:hover { filter: brightness(1.12); } .key:active { filter: brightness(1.45); } }
+  .key:focus-visible { outline: 3px solid var(--eq); outline-offset: 3px; }
+  .key svg { width: 34%; height: 34%; }
+  .key.fn { background: var(--k-fn); color: var(--k-fn-ink); font-size: 26px; font-weight: 500; }
+  .key.op, .key.eq { font-size: 38px; font-weight: 500; }
+  .key.op {
+    background: var(--op); color: var(--op-ink);
+    box-shadow: var(--k-shadow), 0 0 calc(var(--glow) * 18px) color-mix(in srgb, var(--op) 70%, transparent);
+  }
+  /* The operator waiting for its next number inverts, so you can see what's pending */
+  .key.op.on { background: var(--op-ink); color: var(--op); }
+  .key.eq {
+    background: var(--eq); color: var(--eq-ink);
+    box-shadow: var(--k-shadow), 0 0 calc(var(--glow) * 18px) color-mix(in srgb, var(--eq) 70%, transparent);
+  }
+  /* Zero spans two columns; its digit lines up with the keys above it */
+  .key.zero {
+    grid-column: span 2; aspect-ratio: auto; justify-content: flex-start;
+    padding-left: calc((100% - 12px) / 4 - .3em);
+  }
+  /* Light themes: a gentler press so white keys don't blow out */
+  [data-theme="candy"] .key:active, [data-theme="candy"] .key.press,
+  [data-theme="paper"] .key:active, [data-theme="paper"] .key.press { filter: brightness(.9); }
+  @media (max-height: 700px) {
+    .keys { gap: 10px; }
+    .key { aspect-ratio: auto; height: clamp(46px, 9.5vh, 72px); }
+    .display { min-height: 90px; }
+  }
+
+  /* ================= Mode switch: a segmented control ================= */
+  .seg {
+    position: relative; display: grid; grid-template-columns: 1fr 1fr;
+    padding: 2px; border-radius: 10px; background: var(--fill);
+    font: 500 13px var(--sys);
+  }
+  .seg button {
+    position: relative; z-index: 1; font: inherit; color: var(--muted); cursor: pointer;
+    background: none; border: 0; padding: 0 12px; min-height: 30px; border-radius: 8px;
+    transition: color .25s;
+  }
+  .seg button[aria-checked="true"] { color: var(--ink); font-weight: 600; }
+  .seg button:focus-visible { outline: 2px solid var(--op); outline-offset: 1px; }
+  .seg .thumb {
+    position: absolute; top: 2px; bottom: 2px; left: 2px; width: calc(50% - 2px);
+    border-radius: 8px; background: var(--k-fn);
+    box-shadow: 0 1px 3px rgba(0,0,0,.25), inset 0 1px 0 color-mix(in srgb, #fff 10%, transparent);
+    transition: transform .35s var(--ease);
+  }
+  [data-mode="sci"] .seg .thumb { transform: translateX(100%); }
+
+  /* ================= Scientific panel: slides open above the keypad ================= */
+  .sci-wrap {
+    display: grid; grid-template-rows: 0fr; opacity: 0;
+    transition: grid-template-rows .38s var(--ease), opacity .25s;
+  }
+  [data-mode="sci"] .sci-wrap { grid-template-rows: 1fr; opacity: 1; }
+  .sci-keys {
+    min-height: 0; overflow: hidden;
+    display: grid; grid-template-columns: repeat(6, 1fr); gap: 8px;
+  }
+  [data-mode="sci"] .sci-keys { padding-bottom: 12px; }
+  /* A fourth, quieter tone: between the digits and the function keys */
+  .key.sk {
+    aspect-ratio: auto; height: clamp(34px, 5.4vh, 46px);
+    font-size: 16px; font-weight: 500; letter-spacing: 0;
+    background: color-mix(in srgb, var(--k-fn) 55%, var(--k-num)); color: var(--k-fn-ink);
+  }
+  .key.sk sup { font-size: .65em; line-height: 0; margin-left: 1px; }
+  .key.sk.mod { color: var(--op); }
+  .key.sk.on { background: var(--k-fn-ink); color: var(--k-num); } /* 2nd is on */
+
+  /* The keypad gets shorter, pill-shaped keys to make room */
+  [data-mode="sci"] .keys { gap: 10px; }
+  [data-mode="sci"] .keys .key { aspect-ratio: 1.4; font-size: 28px; }
+  [data-mode="sci"] .keys .key.fn { font-size: 22px; }
+  [data-mode="sci"] .keys .key.op, [data-mode="sci"] .keys .key.eq { font-size: 32px; }
+  [data-mode="sci"] .keys .key.zero { aspect-ratio: auto; padding-left: calc((100% - 10px) / 4 - .3em); }
+  [data-mode="sci"] .display { min-height: 90px; }
+  @media (max-height: 760px) {
+    [data-mode="sci"] .keys .key { aspect-ratio: auto; height: clamp(40px, 7vh, 58px); }
+    [data-mode="sci"] .key.sk { height: clamp(30px, 4.6vh, 40px); font-size: 15px; }
+    [data-mode="sci"] .display { min-height: 70px; }
+  }
+  @media (max-width: 360px) { .seg button { padding: 0 8px; } .key.sk { font-size: 14px; } }
+
+  /* ================= Phones: the phone is the device, so drop the bezel ================= */
+  @media (max-width: 520px) {
+    body { background: var(--shell); }
+    .app { padding: 0; max-height: none; }
+    .shell { padding: 0; border-radius: 0; background: none; box-shadow: none; }
+    .shell::after { display: none; }
+    .face {
+      border-radius: 0;
+      padding: max(6px, env(safe-area-inset-top)) 16px max(18px, env(safe-area-inset-bottom));
+    }
+  }
+
+  /* ================= Landscape and short screens: two columns ================= */
+  /* Numbers on the left, keypad on the right; scientific keys sit under the numbers */
+  @media (orientation: landscape) and (max-height: 540px) {
+    body { background: var(--shell); }
+    .app { max-width: none; max-height: none; padding: 0; }
+    .shell { padding: 0; border-radius: 0; background: none; box-shadow: none; }
+    .shell::after { display: none; }
+    .face {
+      border-radius: 0;
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(0, min(46vw, 460px));
+      grid-template-rows: auto minmax(0, 1fr) auto;
+      grid-template-areas: "bar keys" "display keys" "sci keys";
+      column-gap: 20px;
+      padding: max(8px, env(safe-area-inset-top)) max(16px, env(safe-area-inset-right))
+               max(10px, env(safe-area-inset-bottom)) max(16px, env(safe-area-inset-left));
+    }
+    #pad { display: contents; }
+    .bar { grid-area: bar; }
+    .display, [data-mode="sci"] .display { grid-area: display; min-height: 0; padding-bottom: 6px; }
+    .sci-wrap { grid-area: sci; }
+    .keys, [data-mode="sci"] .keys { grid-area: keys; grid-template-rows: repeat(5, minmax(0, 1fr)); gap: 8px; }
+    .key, [data-mode="sci"] .keys .key { aspect-ratio: auto; height: auto; }
+    .key.zero, [data-mode="sci"] .keys .key.zero { padding-left: calc((100% - 8px) / 4 - .3em); }
+    [data-mode="sci"] .keys .key { font-size: 28px; }
+    .key.sk, [data-mode="sci"] .key.sk { height: clamp(28px, 9vh, 40px); font-size: 15px; }
+    [data-mode="sci"] .sci-keys { padding-bottom: 0; }
+  }
+
+  /* ================= Sheets: frosted panels that slide up from the bottom ================= */
+  .scrim {
+    position: fixed; inset: 0; z-index: 10;
+    background: rgba(0, 0, 0, .32);
+    opacity: 0; transition: opacity .3s var(--ease);
+  }
+  .scrim.open { opacity: 1; }
+  .sheet {
+    position: fixed; left: 50%; bottom: 0; z-index: 11;
+    width: min(440px, 100%); max-height: min(78vh, 680px);
+    display: flex; flex-direction: column;
+    background: var(--material);
+    -webkit-backdrop-filter: blur(30px) saturate(180%); backdrop-filter: blur(30px) saturate(180%);
+    border-radius: 22px 22px 0 0;
+    box-shadow: 0 -10px 40px rgba(0,0,0,.3), inset 0 1px 0 var(--hair);
+    padding-bottom: env(safe-area-inset-bottom);
+    transform: translate(-50%, 102%); transition: transform .42s var(--ease);
+  }
+  .sheet.open { transform: translate(-50%, 0); }
+  @media (min-width: 521px) { .sheet { bottom: 24px; border-radius: 22px; } }
+  .grabber { width: 36px; height: 5px; border-radius: 3px; background: var(--hair); margin: 7px auto 0; }
+  .sheet-head {
+    display: grid; grid-template-columns: 1fr auto 1fr; align-items: center;
+    padding: 4px 8px 8px;
+  }
+  .sheet-head h2 { margin: 0; font: 600 17px var(--sys); text-align: center; }
+  .textbtn {
+    font: 400 17px var(--sys); color: var(--op); background: none; border: 0; cursor: pointer;
+    padding: 10px 10px; border-radius: 10px; min-height: 44px;
+  }
+  .textbtn.strong { font-weight: 600; justify-self: end; }
+  .textbtn.left { justify-self: start; }
+  .textbtn:disabled { color: var(--muted); opacity: .5; cursor: default; }
+  .textbtn:focus-visible, .row:focus-visible, .tile:focus-visible { outline: 2px solid var(--op); outline-offset: 2px; }
+  .sheet-body { overflow-y: auto; padding: 4px 16px 20px; }
+  .caption { font: 400 13px var(--sys); color: var(--muted); margin: 0 4px 8px; text-transform: uppercase; letter-spacing: .04em; }
+
+  /* Grouped list, inset with hairline separators */
+  .group { list-style: none; margin: 0; padding: 0; background: var(--fill); border-radius: 14px; overflow: hidden; }
+  .row {
+    display: block; width: 100%; text-align: right; cursor: pointer;
+    font-family: var(--sys); font-variant-numeric: tabular-nums; color: var(--ink);
+    background: none; border: 0; padding: 11px 16px;
+  }
+  .group li + li .row { box-shadow: inset 16px 1px 0 -15px var(--hair), inset 0 1px 0 var(--hair); }
+  .row:hover { background: var(--fill); }
+  .row:active { background: var(--hair); }
+  .row .e { display: block; font-size: 15px; color: var(--muted); word-break: break-all; }
+  .row .r { display: block; font-size: 24px; font-weight: 400; word-break: break-all; margin-top: 2px; }
+  .empty { text-align: center; color: var(--muted); padding: 36px 0; font: 400 15px var(--sys); }
+  .empty svg { display: block; margin: 0 auto 10px; width: 36px; height: 36px; opacity: .6; }
+
+  .caption.gap { margin-top: 26px; }
+  .gap-sm { margin-top: 14px; }
+
+  /* Numerals: a settings-style list with a tick on the chosen set */
+  .row.opt {
+    display: grid; grid-template-columns: 22px 1fr auto; align-items: center; gap: 10px; text-align: left;
+    font-size: 17px; padding: 10px 16px;
+  }
+  .row.opt .tick { color: var(--op); visibility: hidden; display: grid; }
+  .row.opt .tick svg { width: 18px; height: 18px; }
+  .row.opt[aria-checked="true"] .tick { visibility: visible; }
+  .row.opt .sample { color: var(--muted); font-size: 19px; letter-spacing: .06em; }
+
+  /* Roman toggle: an iOS-style switch */
+  .row.setting { display: flex; align-items: center; justify-content: space-between; gap: 14px; text-align: left; cursor: pointer; }
+  .row.setting .title { display: block; font-size: 17px; }
+  .row.setting .sub { display: block; font-size: 13px; color: var(--muted); margin-top: 2px; line-height: 1.35; }
+  .switch {
+    appearance: none; -webkit-appearance: none; flex: none; margin: 0; cursor: pointer;
+    width: 51px; height: 31px; border-radius: 999px; position: relative;
+    background: var(--hair); transition: background-color .25s;
+  }
+  .switch::after {
+    content: ""; position: absolute; top: 2px; left: 2px; width: 27px; height: 27px; border-radius: 50%;
+    background: #fff; box-shadow: 0 2px 6px rgba(0,0,0,.3); transition: transform .3s var(--ease);
+  }
+  .switch:checked { background: var(--eq); }
+  .switch:checked::after { transform: translateX(20px); }
+  .switch:focus-visible { outline: 2px solid var(--op); outline-offset: 2px; }
+  #preview.roman { color: var(--op); letter-spacing: .08em; }
+
+  /* Theme picker: each tile is a tiny calculator in its own theme */
+  .themes { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; }
+  .themes { --sel: var(--op); } /* resolved here, so the ring uses the page's own accent */
+  .tile {
+    font: inherit; cursor: pointer; text-align: left; border: 0; padding: 0; background: none;
+    display: flex; flex-direction: column; gap: 6px; color: inherit;
+  }
+  .tile .mini {
+    display: grid; grid-template-columns: repeat(4, 1fr); gap: 5px; padding: 26px 12px 12px; width: 100%;
+    background: radial-gradient(120% 80% at 50% 0%, var(--bg2), var(--shell) 75%);
+    border-radius: 18px; box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--ink) 10%, transparent);
+    transition: box-shadow .2s;
+  }
+  .tile .mini i { aspect-ratio: 1; border-radius: var(--kr); background: var(--k-num); box-shadow: var(--k-shadow); }
+  .tile .mini i.f { background: var(--k-fn); }
+  .tile .mini i.o { background: var(--op); }
+  .tile .mini i.q { background: var(--eq); }
+  .tile .nm {
+    font: 500 14px var(--font); text-align: center; color: var(--ink);
+    display: flex; align-items: center; justify-content: center; gap: 5px;
+  }
+  .tile[aria-pressed="true"] .mini { box-shadow: 0 0 0 2.5px var(--sel), inset 0 0 0 1px color-mix(in srgb, var(--ink) 10%, transparent); }
+  .tile .check { display: none; width: 16px; height: 16px; border-radius: 50%; background: var(--sel); color: #fff; place-items: center; }
+  .tile[aria-pressed="true"] .check { display: inline-grid; }
+  .tile .check svg { width: 10px; height: 10px; }
+
+  /* ================= HUD: a small frosted confirmation ================= */
+  .hud {
+    position: fixed; left: 50%; top: 18%; z-index: 20;
+    display: flex; align-items: center; gap: 8px;
+    font: 500 15px var(--sys); color: var(--ink);
+    padding: 12px 18px; border-radius: 16px;
+    background: var(--material);
+    -webkit-backdrop-filter: blur(24px) saturate(180%); backdrop-filter: blur(24px) saturate(180%);
+    box-shadow: 0 10px 30px rgba(0,0,0,.25), inset 0 0 0 1px var(--hair);
+    transform: translate(-50%, 0) scale(.92); opacity: 0; pointer-events: none;
+    transition: opacity .2s, transform .3s var(--ease);
+  }
+  .hud.show { opacity: 1; transform: translate(-50%, 0) scale(1); }
+  .hud svg { width: 18px; height: 18px; color: var(--eq); flex: none; }
+
+  @media (prefers-reduced-motion: reduce) {
+    .sheet, .scrim, .hud, .key, .glyph { transition: none; }
+    .display.slide #expr, .shake { animation: none; }
+  }
+  [hidden] { display: none !important; }
+  .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+</style>
+</head>
+<body>
+<div class="app">
+  <div class="shell">
+    <div class="face">
+      <h1 class="sr">Calculator</h1>
+      <nav class="bar" aria-label="Calculator tools">
+        <button class="glyph" id="histBtn" aria-label="History" title="History (H)">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 12a8.5 8.5 0 1 0 2.6-6.1L3.5 8.5"/><path d="M3.5 3.8v4.7h4.7"/><path d="M12 7.5V12l3 2"/></svg>
+        </button>
+        <div class="seg" role="radiogroup" aria-label="Mode" title="Switch mode (M)">
+          <span class="thumb" aria-hidden="true"></span>
+          <button type="button" role="radio" data-mode="basic" aria-checked="true">Basic</button>
+          <button type="button" role="radio" data-mode="sci" aria-checked="false">Scientific</button>
+        </div>
+        <button class="glyph" id="themeBtn" aria-label="Settings" title="Settings: theme, numerals, Roman answers (T cycles themes)">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/><circle cx="12" cy="12" r="3"/></svg>
+        </button>
+      </nav>
+
+      <div class="display" id="display" title="Swipe sideways to delete · click to copy">
+        <div class="tag" id="angleTag" aria-hidden="true">DEG</div>
+        <div id="prev"><bdi id="prevText"></bdi></div>
+        <div id="expr" aria-hidden="true">0</div>
+        <div id="preview" aria-hidden="true"></div>
+      </div>
+      <div class="sr" id="announce" aria-live="polite"></div>
+
+      <div id="pad">
+      <div class="sci-wrap" id="sciWrap"><div class="sci-keys" id="sciKeys" aria-label="Scientific functions"></div></div>
+      <div class="keys" id="keys">
+        <button class="key fn" id="clearKey" data-k="clear" aria-label="All clear">AC</button>
+        <button class="key fn" data-k="neg" aria-label="Plus minus">±</button>
+        <button class="key fn" data-k="%" aria-label="Percent">%</button>
+        <button class="key op" data-k="÷" aria-label="Divide">÷</button>
+        <button class="key" data-k="7">7</button>
+        <button class="key" data-k="8">8</button>
+        <button class="key" data-k="9">9</button>
+        <button class="key op" data-k="×" aria-label="Multiply">×</button>
+        <button class="key" data-k="4">4</button>
+        <button class="key" data-k="5">5</button>
+        <button class="key" data-k="6">6</button>
+        <button class="key op" data-k="-" aria-label="Minus">−</button>
+        <button class="key" data-k="1">1</button>
+        <button class="key" data-k="2">2</button>
+        <button class="key" data-k="3">3</button>
+        <button class="key op" data-k="+" aria-label="Plus">+</button>
+        <button class="key zero" data-k="0">0</button>
+        <button class="key" data-k="." aria-label="Decimal point">.</button>
+        <button class="key eq" data-k="=" aria-label="Equals">=</button>
+      </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="scrim" id="scrim" hidden></div>
+
+<section class="sheet" id="histView" role="dialog" aria-modal="true" aria-labelledby="histTitle" hidden>
+  <div class="grabber" aria-hidden="true"></div>
+  <header class="sheet-head">
+    <button class="textbtn left" id="histClear">Clear</button>
+    <h2 id="histTitle">History</h2>
+    <button class="textbtn strong" id="histClose">Done</button>
+  </header>
+  <div class="sheet-body"><ul class="group" id="histList"></ul></div>
+</section>
+
+<section class="sheet" id="themeView" role="dialog" aria-modal="true" aria-labelledby="themeTitle" hidden>
+  <div class="grabber" aria-hidden="true"></div>
+  <header class="sheet-head">
+    <span></span>
+    <h2 id="themeTitle">Settings</h2>
+    <button class="textbtn strong" id="themeClose">Done</button>
+  </header>
+  <div class="sheet-body">
+    <p class="caption">Theme · press T to switch</p>
+    <div class="themes" id="themeList"></div>
+
+    <p class="caption gap" id="numTitle">Numerals</p>
+    <ul class="group" id="numList" role="radiogroup" aria-labelledby="numTitle"></ul>
+
+    <ul class="group gap-sm">
+      <li><label class="row setting" for="romanSwitch">
+        <span><span class="title">Roman answers</span><span class="sub">Shows answers from 1 to 3,999 as Roman numerals too, e.g. 2026 = MMXXVI</span></span>
+        <input type="checkbox" class="switch" id="romanSwitch" role="switch">
+      </label></li>
+    </ul>
+  </div>
+</section>
+
+<div class="hud" id="hud" role="status">
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>
+  <span id="hudText"></span>
+</div>
+
+<script>
+(() => {
+  const MAX_DIGITS = 15;
+  const MAX_TOKENS = 120;
+  const HIST_KEY = 'calculator-history';
+  const HIST_MAX = 30;
+  const THEME_KEY = 'calculator-theme';
+  const MODE_KEY = 'calculator-mode';
+  // Theme ids match the [data-theme] blocks in the stylesheet; bar is the phone status-bar colour
+  const THEMES = [
+    { id: 'midnight', name: 'Midnight',       bar: '#10132a' },
+    { id: 'sunset',   name: 'Sunset',         bar: '#220d1c' },
+    { id: 'neon',     name: 'Neon Arcade',    bar: '#0a0418' },
+    { id: 'ocean',    name: 'Deep Ocean',     bar: '#04192b' },
+    { id: 'forest',   name: 'Forest',         bar: '#0d1c12' },
+    { id: 'candy',    name: 'Candy',          bar: '#fff7fb' },
+    { id: 'paper',    name: 'Paper',          bar: '#fbf8f1' },
+  ];
+
+  // Scientific keys, three rows of six: [key, label, key with 2nd on, label with 2nd on]
+  const SCI = [
+    ['2nd', '2<sup>nd</sup>'],
+    ['(', '('],
+    [')', ')'],
+    ['post:²', 'x<sup>2</sup>', 'post:³', 'x<sup>3</sup>'],
+    ['op:^', 'x<sup>y</sup>', 'op:yroot', '<sup>y</sup>√x'],
+    ['fn:sqrt', '√x', 'fn:cbrt', '∛x'],
+    ['fn:sin', 'sin', 'fn:asin', 'sin<sup>−1</sup>'],
+    ['fn:cos', 'cos', 'fn:acos', 'cos<sup>−1</sup>'],
+    ['fn:tan', 'tan', 'fn:atan', 'tan<sup>−1</sup>'],
+    ['fn:ln', 'ln', 'fn:exp', 'e<sup>x</sup>'],
+    ['fn:log', 'log', 'fn:pow10', '10<sup>x</sup>'],
+    ['post:⁻¹', '1/x'],
+    ['angle', 'Deg'],
+    ['const:π', 'π'],
+    ['const:e', 'e'],
+    ['post:!', 'x!'],
+    ['ans', 'Ans'],
+    ['rand', 'Rand'],
+  ];
+  const ARIA = {
+    '2nd': 'Second functions', '(': 'Open bracket', ')': 'Close bracket',
+    'post:²': 'Square', 'post:³': 'Cube', 'op:^': 'To the power of', 'op:yroot': 'Root of',
+    'fn:sqrt': 'Square root', 'fn:cbrt': 'Cube root',
+    'fn:sin': 'Sine', 'fn:asin': 'Inverse sine', 'fn:cos': 'Cosine', 'fn:acos': 'Inverse cosine',
+    'fn:tan': 'Tangent', 'fn:atan': 'Inverse tangent', 'fn:ln': 'Natural log', 'fn:exp': 'e to the power of',
+    'fn:log': 'Log base 10', 'fn:pow10': '10 to the power of', 'post:⁻¹': 'Reciprocal',
+    'const:π': 'Pi', 'const:e': 'e', 'post:!': 'Factorial', 'ans': 'Last answer', 'rand': 'Random number',
+  };
+  // How each function shows in the display, followed by "("
+  const FN_LABEL = { sin: 'sin', cos: 'cos', tan: 'tan', asin: 'sin⁻¹', acos: 'cos⁻¹', atan: 'tan⁻¹',
+    ln: 'ln', log: 'log', exp: 'e^', pow10: '10^', sqrt: '√', cbrt: '∛' };
+
+  // Digit sets. Numbers are always stored and worked out with 0-9; these only change how
+  // they're shown. zero: code point of the script's 0 (its digits follow in order).
+  // indian: group as 12,34,567 (lakh and crore), as is usual with these scripts.
+  const NUMERALS = [
+    { id: 'latn',    name: 'Western Arabic', zero: 0x30 },
+    { id: 'arab',    name: 'Eastern Arabic', zero: 0x660, dec: '٫', grp: '٬' },
+    { id: 'arabext', name: 'Persian / Urdu', zero: 0x6F0, dec: '٫', grp: '٬' },
+    { id: 'deva',    name: 'Devanagari',     zero: 0x966, indian: true },
+    { id: 'beng',    name: 'Bengali',        zero: 0x9E6, indian: true },
+    { id: 'hanidec', name: 'Chinese',        digits: '〇一二三四五六七八九', grp: ' ' }, /* thin space, not commas */
+    { id: 'thai',    name: 'Thai',           zero: 0xE50 },
+    { id: 'mymr',    name: 'Burmese',        zero: 0x1040 },
+    { id: 'gujr',    name: 'Gujarati',       zero: 0xAE6, indian: true },
+    { id: 'telu',    name: 'Telugu',         zero: 0xC66, indian: true },
+    { id: 'guru',    name: 'Gurmukhi',       zero: 0xA66, indian: true },
+    { id: 'knda',    name: 'Kannada',        zero: 0xCE6, indian: true },
+    { id: 'khmr',    name: 'Khmer',          zero: 0x17E0 },
+    { id: 'orya',    name: 'Odia',           zero: 0xB66, indian: true },
+    { id: 'mlym',    name: 'Malayalam',      zero: 0xD66, indian: true },
+    { id: 'taml',    name: 'Tamil',          zero: 0xBE6, indian: true },
+    { id: 'laoo',    name: 'Lao',            zero: 0xED0 },
+  ];
+  NUMERALS.forEach(n => {
+    n.digits = n.digits ? [...n.digits] : Array.from({ length: 10 }, (_, d) => String.fromCodePoint(n.zero + d));
+    n.dec = n.dec || '.'; n.grp = n.grp || ',';
+  });
+  // Any script's digit typed on a keyboard counts as that digit
+  const NATIVE_DIGIT = {};
+  NUMERALS.forEach(n => n.digits.forEach((ch, d) => { NATIVE_DIGIT[ch] = String(d); }));
+  const NUMERALS_KEY = 'calculator-numerals';
+
+  const BACK_ICON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 5H9l-6 7 6 7h12a1 1 0 0 0 1-1V6a1 1 0 0 0-1-1z"/><path d="M17 9.5l-5 5M12 9.5l5 5"/></svg>';
+  const CHECK_ICON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
+
+  const $ = id => document.getElementById(id);
+  // A light tap on phones that support it (only after a real touch, as browsers require)
+  const buzz = ms => { if (navigator.vibrate && (!navigator.userActivation || navigator.userActivation.hasBeenActive)) navigator.vibrate(ms); };
+  const exprEl = $('expr'), prevEl = $('prevText'), previewEl = $('preview'), displayEl = $('display');
+
+  // ---------- State ----------
+  // The expression is a list of tokens:
+  //   { t: 'num', v: '12.5' }        a number (the last one may still be being typed)
+  //   { t: 'op', v: '+' }            + - × ÷ ^ yroot
+  //   { t: '(', fn: 'sin' | null }   an opening bracket, optionally of a function
+  //   { t: ')' }
+  //   { t: 'post', v: '²' }          applies to what comes before: ² ³ ! ⁻¹ %
+  //   { t: 'const', v: 'π', neg }    π or e
+  let tokens = [];
+  let justEvaluated = false; // the display shows a result; a digit starts afresh
+  let prevTokens = null, prevLegacy = ''; // the sum above the answer (old history entries are text)
+  let numerals = NUMERALS[0], roman = false;
+  let lastAnswer = null;
+  let mode = 'basic', angle = 'deg', second = false;
+
+  const BASIC_OPS = ['+', '-', '×', '÷'];
+  const num = v => ({ t: 'num', v });
+  const op = v => ({ t: 'op', v });
+  const last = () => tokens[tokens.length - 1];
+  // True when the token ends a value, so an operator may follow it
+  const isEnd = t => !!t && (t.t === 'num' || t.t === 'const' || t.t === ')' || t.t === 'post');
+  const openCount = list => list.reduce((n, t) => n + (t.t === '(' ? 1 : t.t === ')' ? -1 : 0), 0);
+  const tidy = t => { if (t && t.t === 'num') t.v = t.v.replace(/\.$/, ''); }; // "5." → "5"
+
+  // ---------- Maths (a small parser, no eval) ----------
+  const round = v => { const r = Number(v.toPrecision(12)); return Object.is(r, -0) ? 0 : r; };
+  const SYNTAX = 'syntax';
+  const NOT_DEFINED = 'Not defined';
+  class CalcError { constructor(msg) { this.msg = msg; } }
+  const fail = msg => { throw new CalcError(msg); };
+
+  // Drops what can't be worked out yet (a trailing operator or empty bracket) and closes open brackets
+  function complete(list) {
+    const t = list.slice();
+    while (t.length && (t[t.length - 1].t === 'op' || t[t.length - 1].t === '(')) t.pop();
+    for (let n = openCount(t); n > 0; n--) t.push({ t: ')' });
+    return t;
+  }
+
+  function evaluate(list) {
+    const t = complete(list);
+    if (!t.length) return { value: 0 };
+    let i = 0;
+    const peek = () => t[i];
+    const toRad = x => (angle === 'deg' ? x * Math.PI / 180 : x);
+    const fromRad = x => (angle === 'deg' ? x * 180 / Math.PI : x);
+    const snap = x => (Math.abs(x) < 1e-12 ? 0 : x); // sin 180° is 0, not 1.2e-16
+    const FN = {
+      sin: x => snap(Math.sin(toRad(x))),
+      cos: x => snap(Math.cos(toRad(x))),
+      tan: x => { const r = toRad(x); if (Math.abs(Math.cos(r)) < 1e-12) fail(NOT_DEFINED); return snap(Math.tan(r)); },
+      asin: x => (Math.abs(x) > 1 ? fail(NOT_DEFINED) : fromRad(Math.asin(x))),
+      acos: x => (Math.abs(x) > 1 ? fail(NOT_DEFINED) : fromRad(Math.acos(x))),
+      atan: x => fromRad(Math.atan(x)),
+      ln: x => (x <= 0 ? fail(NOT_DEFINED) : Math.log(x)),
+      log: x => (x <= 0 ? fail(NOT_DEFINED) : Math.log10(x)),
+      exp: x => Math.exp(x),
+      pow10: x => Math.pow(10, x),
+      sqrt: x => (x < 0 ? fail(NOT_DEFINED) : Math.sqrt(x)),
+      cbrt: x => Math.cbrt(x),
+    };
+    const factorial = x => {
+      if (x < 0 || !Number.isInteger(x)) fail(NOT_DEFINED);
+      if (x > 170) fail('Number too large');
+      let r = 1; for (let k = 2; k <= x; k++) r *= k; return r;
+    };
+    // x ʸ√ y is the y-th root of x; odd roots of negatives are allowed (∛−8 = −2)
+    const root = (x, y) => {
+      if (y === 0) fail(NOT_DEFINED);
+      if (x < 0) return Number.isInteger(y) && Math.abs(y) % 2 === 1 ? -Math.pow(-x, 1 / y) : fail(NOT_DEFINED);
+      return Math.pow(x, 1 / y);
+    };
+    const startsValue = tok => !!tok && (tok.t === 'num' || tok.t === 'const' || tok.t === '(');
+
+    // Each level returns { v, pct }; pct marks a bare "n%" so that 50 + 10% means 50 + 5
+    function sum() {
+      let { v, pct } = product();
+      while (peek() && peek().t === 'op' && (peek().v === '+' || peek().v === '-')) {
+        const o = t[i++].v;
+        const r = product();
+        const rhs = r.pct ? v * r.v : r.v;
+        v = o === '+' ? v + rhs : v - rhs; pct = false;
+      }
+      return { v, pct };
+    }
+    function product() {
+      let { v, pct } = power();
+      for (;;) {
+        const p = peek();
+        if (p && p.t === 'op' && (p.v === '×' || p.v === '÷')) {
+          i++;
+          const r = power();
+          if (p.v === '÷') { if (r.v === 0) fail("Can't divide by 0"); v /= r.v; } else v *= r.v;
+        } else if (startsValue(p)) {
+          v *= power().v; // side by side means multiply: 2π, 3(4 + 1)
+        } else break;
+        pct = false;
+      }
+      return { v, pct };
+    }
+    function power() {
+      const b = postfix();
+      const p = peek();
+      if (p && p.t === 'op' && (p.v === '^' || p.v === 'yroot')) {
+        i++;
+        const e = power(); // right to left: 2^3^2 = 2^9
+        return { v: p.v === '^' ? Math.pow(b.v, e.v) : root(b.v, e.v), pct: false };
+      }
+      return b;
+    }
+    function postfix() {
+      let { v, pct } = primary();
+      while (peek() && peek().t === 'post') {
+        const p = t[i++].v;
+        pct = false;
+        if (p === '²') v = v * v;
+        else if (p === '³') v = v * v * v;
+        else if (p === '!') v = factorial(v);
+        else if (p === '⁻¹') { if (v === 0) fail("Can't divide by 0"); v = 1 / v; }
+        else if (p === '%') { v = v / 100; pct = true; }
+      }
+      return { v, pct };
+    }
+    function primary() {
+      const tok = t[i++];
+      if (!tok) fail(SYNTAX);
+      if (tok.t === 'num') return { v: Number(tok.v), pct: false };
+      if (tok.t === 'const') { const c = tok.v === 'π' ? Math.PI : Math.E; return { v: tok.neg ? -c : c, pct: false }; }
+      if (tok.t === '(') {
+        const r = sum();
+        if (!peek() || peek().t !== ')') fail(SYNTAX);
+        i++;
+        return tok.fn ? { v: FN[tok.fn](r.v), pct: false } : r;
+      }
+      return fail(SYNTAX);
+    }
+
+    try {
+      const r = sum();
+      if (i < t.length) return { error: SYNTAX };
+      if (Number.isNaN(r.v)) return { error: NOT_DEFINED };
+      if (!Number.isFinite(r.v)) return { error: 'Number too large' };
+      return { value: round(r.v) };
+    } catch (e) {
+      if (e instanceof CalcError) return { error: e.msg };
+      throw e;
+    }
+  }
+
+  // ---------- Formatting ----------
+  const digitCount = s => s.replace(/[^0-9]/g, '').length;
+
+  // Shows 0-9, "." and "," in the chosen digit set
+  const L = str => numerals.id === 'latn' ? str
+    : str.replace(/[0-9.,]/g, c => (c === '.' ? numerals.dec : c === ',' ? numerals.grp : numerals.digits[c]));
+
+  function group(int) {
+    if (!numerals.indian || int.length <= 3) return int.replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+    return int.slice(0, -3).replace(/\B(?=(\d{2})+(?!\d))/g, ',') + ',' + int.slice(-3);
+  }
+
+  function fmtRaw(s) {
+    if (/e/i.test(s)) return fmtNum(Number(s));
+    const neg = s.startsWith('-');
+    const [int, frac] = (neg ? s.slice(1) : s).split('.');
+    return ltr((neg ? '−' : '') + L(group(int) + (frac !== undefined ? '.' + frac : '')));
+  }
+  // Arabic-script digits count as right-to-left for spacing, which would swap "٥ + ٣" around;
+  // an invisible left-to-right mark either side keeps sums in the order they were typed
+  const ltr = str => (numerals.grp === '٬' ? '\u200E' + str + '\u200E' : str);
+
+  function fmtNum(n) {
+    const s = String(n);
+    if (!/e/i.test(s)) return fmtRaw(s);
+    const [m, e] = Number(n.toPrecision(9)).toExponential().split('e');
+    return ltr((m.startsWith('-') ? '−' : '') + L(m.replace('-', '')) + 'e' + (e.startsWith('-') ? '−' : '') + L(e.replace(/[+-]/, '')));
+  }
+
+  // Whole numbers 1 to 3,999 in Roman numerals
+  function toRoman(v) {
+    if (!Number.isInteger(v) || v < 1 || v > 3999) return null;
+    const R = [[1000, 'M'], [900, 'CM'], [500, 'D'], [400, 'CD'], [100, 'C'], [90, 'XC'], [50, 'L'], [40, 'XL'], [10, 'X'], [9, 'IX'], [5, 'V'], [4, 'IV'], [1, 'I']];
+    let out = '';
+    for (const [n, r] of R) while (v >= n) { out += r; v -= n; }
+    return out;
+  }
+
+  function tokHTML(tok) {
+    switch (tok.t) {
+      case 'num': return fmtRaw(tok.v);
+      case 'const': return (tok.neg ? '−' : '') + tok.v;
+      case 'op':
+        if (tok.v === '^') return '<span class="op">^</span>';
+        if (tok.v === 'yroot') return '<span class="op"> ʸ√ </span>';
+        return `<span class="op"> ${tok.v === '-' ? '−' : tok.v} </span>`;
+      case '(': return tok.fn ? `<span class="fnc">${L(FN_LABEL[tok.fn])}</span>(` : '(';
+      case ')': return ')';
+      case 'post': return tok.v;
+    }
+    return '';
+  }
+  const exprText = list => list.map(tok => tokHTML(tok).replace(/<[^>]+>/g, '')).join('');
+
+  // ---------- Rendering ----------
+  // Shrink the number until it fits on one line; only very long sums wrap
+  function fit() {
+    const max = mode === 'sci' ? 60 : window.innerHeight < 700 ? 60 : 76;
+    let size = max;
+    exprEl.classList.remove('wrap');
+    exprEl.style.fontSize = size + 'px';
+    while (exprEl.scrollWidth > exprEl.clientWidth + 1 && size > 30) {
+      size -= 2; exprEl.style.fontSize = size + 'px';
+    }
+    if (exprEl.scrollWidth > exprEl.clientWidth + 1) exprEl.classList.add('wrap');
+  }
+
+  function render() {
+    let html = tokens.length ? tokens.map(tokHTML).join('') : '0';
+    const open = openCount(tokens);
+    if (open > 0) html += `<span class="ghost">${')'.repeat(open)}</span>`; // brackets = will close for you
+    exprEl.innerHTML = html;
+    fit();
+    prevEl.textContent = prevTokens ? exprText(prevTokens) + ' =' : prevLegacy;
+
+    // Live answer under the sum, once there's something to work out
+    previewEl.classList.remove('err', 'roman');
+    previewEl.textContent = '';
+    const done = complete(tokens);
+    const trivial = !done.length || (done.length === 1 && done[0].t === 'num');
+    if (justEvaluated && roman && tokens[0]) {
+      const r = toRoman(Number(tokens[0].v));
+      if (r) { previewEl.textContent = r; previewEl.classList.add('roman'); }
+    }
+    if (!justEvaluated && !trivial) {
+      const r = evaluate(tokens);
+      if (!r.error) previewEl.textContent = '= ' + fmtNum(r.value);
+      else if (r.error !== SYNTAX) { previewEl.textContent = r.error; previewEl.classList.add('err'); }
+    }
+
+    // Highlight the pending operator key
+    const l = last();
+    document.querySelectorAll('.key.op').forEach(b => b.classList.toggle('on', !!l && l.t === 'op' && b.dataset.k === l.v));
+
+    // Top-left key: backspace while you type, AC once there's nothing to edit
+    const typing = tokens.length > 0 && !justEvaluated;
+    const ck = $('clearKey');
+    if (ck.dataset.k !== (typing ? 'back' : 'clear')) {
+      ck.dataset.k = typing ? 'back' : 'clear';
+      ck.innerHTML = typing ? BACK_ICON : 'AC';
+      ck.setAttribute('aria-label', typing ? 'Backspace (hold to clear all)' : 'All clear');
+      ck.title = typing ? 'Backspace · hold to clear all' : 'All clear';
+    }
+  }
+  window.addEventListener('resize', fit);
+
+  // ---------- Input ----------
+  function startFresh() { if (justEvaluated) { tokens = []; justEvaluated = false; } }
+  const full = () => { if (tokens.length >= MAX_TOKENS) { nudge(); return true; } return false; };
+
+  function digit(d) {
+    startFresh();
+    const t = last();
+    if (t && t.t === 'num') {
+      if (/e/i.test(t.v)) { t.v = d; return; }
+      if (digitCount(t.v) >= MAX_DIGITS) { nudge(); return; }
+      t.v = t.v === '0' ? d : t.v === '-0' ? '-' + d : t.v + d;
+      return;
+    }
+    if (full()) return;
+    if (isEnd(t)) tokens.push(op('×')); // a digit after π or ")" multiplies
+    tokens.push(num(d));
+  }
+
+  function dot() {
+    startFresh();
+    const t = last();
+    if (t && t.t === 'num') {
+      if (/e/i.test(t.v)) { t.v = '0.'; return; }
+      if (t.v.includes('.')) { nudge(); return; }
+      t.v += '.';
+      return;
+    }
+    if (full()) return;
+    if (isEnd(t)) tokens.push(op('×'));
+    tokens.push(num('0.'));
+  }
+
+  function operator(o) {
+    justEvaluated = false;
+    const t = last();
+    if (!t) { if (o === '-') tokens.push(num('-0')); else tokens.push(num('0'), op(o)); return; }
+    if (t.t === 'op') { t.v = o; return; } // change your mind: 5 + × → 5 ×
+    if (t.t === '(') { if (o === '-') tokens.push(num('-0')); else nudge(); return; }
+    if (full()) return;
+    tidy(t);
+    tokens.push(op(o));
+  }
+
+  function openBracket(fn) {
+    startFresh();
+    if (full()) return;
+    tidy(last());
+    tokens.push({ t: '(', fn: fn || null }); // after a number it multiplies: 2(3) = 6
+  }
+
+  function closeBracket() {
+    justEvaluated = false;
+    if (openCount(tokens) > 0 && isEnd(last())) { tidy(last()); tokens.push({ t: ')' }); }
+    else nudge();
+  }
+
+  function postfix(p) {
+    justEvaluated = false;
+    if (!isEnd(last()) || full()) { nudge(); return; }
+    tidy(last());
+    tokens.push({ t: 'post', v: p });
+  }
+
+  function constant(c) {
+    startFresh();
+    if (full()) return;
+    tidy(last());
+    tokens.push({ t: 'const', v: c, neg: false }); // 2π reads as 2 × π
+  }
+
+  function insertNumber(s) {
+    if (s == null) { nudge(); return; }
+    startFresh();
+    if (full()) return;
+    if (isEnd(last())) { tidy(last()); tokens.push(op('×')); }
+    tokens.push(num(s));
+  }
+
+  function negate() {
+    justEvaluated = false;
+    const t = last();
+    if (!t || t.t === 'op' || t.t === '(') { tokens.push(num('-0')); return; }
+    if (t.t === 'num') { t.v = t.v.startsWith('-') ? t.v.slice(1) : '-' + t.v; return; }
+    if (t.t === 'const') { t.neg = !t.neg; return; }
+    nudge();
+  }
+
+  function backspace() {
+    if (justEvaluated) { clearAll(); return; }
+    const t = last();
+    if (!t) return;
+    if (t.t === 'num' && !/e/i.test(t.v)) {
+      const s = t.v.slice(0, -1);
+      if (s === '' || s === '-') tokens.pop(); else t.v = s;
+      return;
+    }
+    tokens.pop();
+  }
+
+  function clearAll() { tokens = []; prevTokens = null; prevLegacy = ''; justEvaluated = false; }
+
+  // Returns an error message to show, if the sum can't be worked out
+  function equals() {
+    if (!tokens.length || justEvaluated) return;
+    while (tokens.length && (last().t === 'op' || last().t === '(')) tokens.pop();
+    if (!tokens.length) return;
+    if (tokens.length === 1 && last().t === 'num') { tidy(last()); return; }
+    const r = evaluate(tokens);
+    if (r.error) return r.error === SYNTAX ? 'Error' : r.error;
+    for (let n = openCount(tokens); n > 0; n--) tokens.push({ t: ')' });
+    prevTokens = JSON.parse(JSON.stringify(tokens));
+    lastAnswer = String(r.value);
+    tokens = [num(lastAnswer)];
+    justEvaluated = true;
+    addHistory(prevTokens, lastAnswer);
+    announce(fmtNum(r.value));
+    // The result slides in, so the change from sum to answer is easy to follow
+    displayEl.classList.remove('slide'); void displayEl.offsetWidth; displayEl.classList.add('slide');
+  }
+
+  function nudge() {
+    displayEl.classList.remove('shake');
+    void displayEl.offsetWidth; // restart the animation
+    displayEl.classList.add('shake');
+  }
+
+  function announce(text) { $('announce').textContent = text; }
+
+  function press(k) {
+    let error;
+    if (/^[0-9]$/.test(k)) digit(k);
+    else if (k === '.') dot();
+    else if (BASIC_OPS.includes(k)) operator(k);
+    else if (k.startsWith('op:')) operator(k.slice(3));
+    else if (k.startsWith('fn:')) openBracket(k.slice(3));
+    else if (k.startsWith('post:')) postfix(k.slice(5));
+    else if (k.startsWith('const:')) constant(k.slice(6));
+    else if (k === '%') postfix('%');
+    else if (k === '(') openBracket(null);
+    else if (k === ')') closeBracket();
+    else if (k === 'ans') insertNumber(lastAnswer);
+    else if (k === 'rand') insertNumber(String(Number(Math.random().toFixed(10))));
+    else if (k === '2nd') { second = !second; renderSci(); }
+    else if (k === 'angle') { angle = angle === 'deg' ? 'rad' : 'deg'; saveMode(); renderSci(); }
+    else if (k === '=') error = equals();
+    else if (k === 'back') backspace();
+    else if (k === 'clear') clearAll();
+    else if (k === 'neg') negate();
+    render();
+    if (error) { previewEl.textContent = error; previewEl.classList.add('err'); nudge(); announce(error); }
+  }
+
+  // ---------- Scientific keys ----------
+  const sciEl = $('sciKeys');
+  SCI.forEach(([k]) => {
+    const b = document.createElement('button');
+    b.className = 'key sk' + (k === '2nd' || k === 'angle' ? ' mod' : '');
+    b.type = 'button';
+    sciEl.append(b);
+  });
+  function renderSci() {
+    sciEl.querySelectorAll('.key').forEach((b, idx) => {
+      const [k, label, k2, label2] = SCI[idx];
+      const use2 = second && k2;
+      b.dataset.k = use2 ? k2 : k;
+      b.innerHTML = k === 'angle' ? (angle === 'deg' ? 'Deg' : 'Rad') : use2 ? label2 : label;
+      b.setAttribute('aria-label', k === 'angle'
+        ? (angle === 'deg' ? 'Degrees, switch to radians' : 'Radians, switch to degrees')
+        : ARIA[b.dataset.k] || b.textContent);
+      if (k === '2nd') b.setAttribute('aria-pressed', String(second));
+      b.classList.toggle('on', k === '2nd' && second);
+    });
+    $('angleTag').textContent = angle === 'deg' ? 'DEG' : 'RAD';
+  }
+
+  // ---------- Mode: Basic or Scientific (kept in this browser) ----------
+  try {
+    const s = JSON.parse(localStorage.getItem(MODE_KEY));
+    if (s) { mode = s.mode === 'sci' ? 'sci' : 'basic'; angle = s.angle === 'rad' ? 'rad' : 'deg'; }
+  } catch (e) {}
+  function saveMode() { try { localStorage.setItem(MODE_KEY, JSON.stringify({ mode, angle })); } catch (e) {} }
+  function setMode(m) {
+    mode = m === 'sci' ? 'sci' : 'basic';
+    document.documentElement.dataset.mode = mode;
+    document.querySelectorAll('.seg button').forEach(b => b.setAttribute('aria-checked', String(b.dataset.mode === mode)));
+    $('sciWrap').inert = mode !== 'sci';
+    saveMode();
+    fit(); setTimeout(fit, 400); // again once the panel has finished opening
+  }
+  document.querySelectorAll('.seg button').forEach(b => b.addEventListener('click', () => setMode(b.dataset.mode)));
+
+  // ---------- Pointer input ----------
+  // Holding the backspace key clears everything
+  const pad = $('pad');
+  let holdTimer = null, held = false;
+  const cancelHold = () => { clearTimeout(holdTimer); holdTimer = null; };
+  pad.addEventListener('pointerdown', e => {
+    const b = e.target.closest('.key');
+    if (!b) return;
+    buzz(6);
+    held = false;
+    if (b.dataset.k === 'back') {
+      holdTimer = setTimeout(() => { held = true; clearAll(); render(); buzz(18); }, 550);
+    }
+  });
+  ['pointerup', 'pointerleave', 'pointercancel'].forEach(ev => pad.addEventListener(ev, cancelHold));
+  pad.addEventListener('click', e => {
+    const b = e.target.closest('.key');
+    if (!b) return;
+    if (held) { held = false; return; } // the long press already cleared
+    press(b.dataset.k);
+  });
+
+  // ---------- Display: swipe sideways to delete, click to copy ----------
+  let swipe = null, swiped = false;
+  displayEl.addEventListener('pointerdown', e => { swipe = { x: e.clientX, y: e.clientY }; swiped = false; });
+  displayEl.addEventListener('pointermove', e => {
+    if (!swipe) return;
+    const dx = e.clientX - swipe.x, dy = e.clientY - swipe.y;
+    if (Math.abs(dx) > 36 && Math.abs(dy) < 40) {
+      swiped = true; swipe = { x: e.clientX, y: e.clientY }; // each further 36px deletes one more
+      if (tokens.length && !justEvaluated) { press('back'); buzz(4); }
+    }
+  });
+  ['pointerup', 'pointercancel', 'pointerleave'].forEach(ev => displayEl.addEventListener(ev, () => { swipe = null; }));
+  displayEl.addEventListener('click', () => { if (swiped) { swiped = false; return; } copyResult(); });
+
+  // ---------- Keyboard ----------
+  const KEYMAP = {
+    '+': '+', '-': '-', '*': '×', 'x': '×', 'X': '×', '/': '÷', '÷': '÷', '×': '×',
+    'Enter': '=', '=': '=', 'Backspace': 'back', 'Escape': 'clear', 'Delete': 'clear',
+    '%': '%', '.': '.', ',': '.', 'n': 'neg', 'F9': 'neg',
+  };
+  const SCI_KEYMAP = { '(': '(', ')': ')', '^': 'op:^', '!': 'post:!', 'p': 'const:π', 'e': 'const:e' };
+  document.addEventListener('keydown', e => {
+    if (e.ctrlKey || e.metaKey || e.altKey) {
+      if ((e.ctrlKey || e.metaKey) && e.key === 'c' && !window.getSelection().toString()) { e.preventDefault(); copyResult(); }
+      return;
+    }
+    if (openSheet) { if (e.key === 'Escape') closeSheet(); return; }
+    if (e.target.closest && e.target.closest('.seg') && (e.key === 'Enter' || e.key === ' ')) return;
+    if (e.key === 'h' || e.key === 'H') { e.preventDefault(); openHistory(); return; }
+    if (e.key === 't' || e.key === 'T') { e.preventDefault(); cycleTheme(e.shiftKey ? -1 : 1); return; }
+    if (e.key === 'm' || e.key === 'M') { e.preventDefault(); setMode(mode === 'sci' ? 'basic' : 'sci'); return; }
+    let k = /^[0-9]$/.test(e.key) ? e.key : NATIVE_DIGIT[e.key] || (e.key === '٫' ? '.' : KEYMAP[e.key]);
+    if (!k && mode === 'sci') k = SCI_KEYMAP[e.key];
+    if (!k) return;
+    e.preventDefault();
+    press(k);
+    const btn = document.querySelector(`.key[data-k="${CSS.escape(k)}"]`);
+    if (btn) { btn.classList.add('press'); setTimeout(() => btn.classList.remove('press'), 110); }
+  });
+
+  // ---------- HUD and copy ----------
+  let hudTimer;
+  function hud(msg) {
+    $('hudText').textContent = msg;
+    $('hud').classList.add('show');
+    clearTimeout(hudTimer); hudTimer = setTimeout(() => $('hud').classList.remove('show'), 1300);
+  }
+  function copyResult() {
+    const r = evaluate(tokens);
+    if (r.error) { hud(r.error === SYNTAX ? 'Nothing to copy yet' : r.error); return; }
+    const text = String(r.value);
+    if (navigator.clipboard) navigator.clipboard.writeText(text).then(() => hud('Copied ' + fmtNum(r.value)), () => hud("Couldn't copy"));
+    else hud("Couldn't copy");
+  }
+
+  // ---------- Sheets ----------
+  let openSheet = null, opener = null;
+  function showSheet(sheet, focusEl) {
+    if (openSheet) closeSheet(true);
+    opener = document.activeElement;
+    openSheet = sheet;
+    $('scrim').hidden = false; sheet.hidden = false;
+    void sheet.offsetWidth; // let the start position apply before animating in
+    $('scrim').classList.add('open'); sheet.classList.add('open');
+    focusEl.focus({ preventScroll: true });
+  }
+  function closeSheet(instant) {
+    const sheet = openSheet;
+    if (!sheet) return;
+    openSheet = null;
+    $('scrim').classList.remove('open'); sheet.classList.remove('open');
+    const done = () => { if (!sheet.classList.contains('open')) { sheet.hidden = true; if (!openSheet) $('scrim').hidden = true; } };
+    if (instant || matchMedia('(prefers-reduced-motion: reduce)').matches) done(); else setTimeout(done, 420);
+    if (opener && opener.focus) opener.focus({ preventScroll: true });
+  }
+  $('scrim').addEventListener('click', () => closeSheet());
+
+  // ---------- History (kept in this browser only) ----------
+  let history = [];
+  try { history = JSON.parse(localStorage.getItem(HIST_KEY)) || []; } catch (e) { history = []; }
+  if (!Array.isArray(history)) history = [];
+  if (history[0] && typeof history[0].result === 'string') lastAnswer = history[0].result;
+
+  function saveHistory() { try { localStorage.setItem(HIST_KEY, JSON.stringify(history)); } catch (e) {} }
+  function addHistory(sum, result) {
+    history.unshift({ tokens: sum, result }); // kept as tokens, so it redraws in any digit set
+    history = history.slice(0, HIST_MAX);
+    saveHistory();
+  }
+
+  function renderHistory() {
+    const list = $('histList');
+    list.textContent = '';
+    $('histClear').disabled = !history.length;
+    list.classList.toggle('group', history.length > 0);
+    if (!history.length) {
+      const li = document.createElement('li');
+      li.className = 'empty';
+      li.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 12a8.5 8.5 0 1 0 2.6-6.1L3.5 8.5"/><path d="M3.5 3.8v4.7h4.7"/><path d="M12 7.5V12l3 2"/></svg>No calculations yet';
+      list.append(li); return;
+    }
+    history.forEach(h => {
+      const li = document.createElement('li');
+      const b = document.createElement('button');
+      b.className = 'row';
+      const e = document.createElement('span'); e.className = 'e'; e.textContent = (Array.isArray(h.tokens) ? exprText(h.tokens) : L(String(h.expr || ''))) + ' =';
+      const r = document.createElement('span'); r.className = 'r'; r.textContent = fmtRaw(h.result);
+      b.append(e, r);
+      b.addEventListener('click', () => {
+        tokens = [num(h.result)]; justEvaluated = true;
+        if (Array.isArray(h.tokens)) { prevTokens = h.tokens; prevLegacy = ''; } else { prevTokens = null; prevLegacy = L(String(h.expr || '')) + ' ='; }
+        closeSheet(); render();
+      });
+      li.append(b); list.append(li);
+    });
+  }
+  function openHistory() { renderHistory(); showSheet($('histView'), $('histClose')); }
+  $('histBtn').addEventListener('click', openHistory);
+  $('histClose').addEventListener('click', () => closeSheet());
+  $('histClear').addEventListener('click', () => { history = []; saveHistory(); renderHistory(); $('histClose').focus(); });
+
+  // ---------- Themes (choice kept in this browser) ----------
+  let theme = THEMES.some(t => t.id === document.documentElement.dataset.theme)
+    ? document.documentElement.dataset.theme : 'midnight';
+
+  function applyTheme(id, announceIt) {
+    const t = THEMES.find(x => x.id === id) || THEMES[0];
+    theme = t.id;
+    document.documentElement.dataset.theme = t.id;
+    document.querySelector('meta[name="theme-color"]').content = t.bar;
+    try { localStorage.setItem(THEME_KEY, t.id); } catch (e) {}
+    document.querySelectorAll('.tile').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.pick === t.id)));
+    if (announceIt) hud(t.name);
+  }
+
+  function cycleTheme(step) {
+    const i = THEMES.findIndex(t => t.id === theme);
+    applyTheme(THEMES[(i + step + THEMES.length) % THEMES.length].id, true);
+  }
+
+  // Each tile's preview carries its own data-theme, so it shows that theme's colours;
+  // the name below stays in the page's colours so it's always readable on the sheet.
+  THEMES.forEach(t => {
+    const b = document.createElement('button');
+    b.className = 'tile'; b.type = 'button'; b.dataset.pick = t.id;
+    b.setAttribute('aria-pressed', String(t.id === theme));
+    b.innerHTML = `<span class="mini" data-theme="${t.id}"><i class="f"></i><i class="f"></i><i class="f"></i><i class="o"></i><i></i><i></i><i></i><i class="q"></i></span><span class="nm"><span class="check">${CHECK_ICON}</span><span class="label"></span></span>`;
+    b.querySelector('.label').textContent = t.name;
+    b.addEventListener('click', () => applyTheme(t.id, false));
+    $('themeList').append(b);
+    // Read the font once the tile is on the page, so the theme's own font is known
+    b.querySelector('.nm').style.fontFamily = getComputedStyle(b.querySelector('.mini')).getPropertyValue('--font');
+  });
+
+  $('themeBtn').addEventListener('click', () => {
+    showSheet($('themeView'), document.querySelector(`.tile[data-pick="${theme}"]`) || $('themeClose'));
+  });
+  $('themeClose').addEventListener('click', () => closeSheet());
+
+  // ---------- Numerals (choice kept in this browser) ----------
+  try {
+    const s = JSON.parse(localStorage.getItem(NUMERALS_KEY));
+    if (s) { numerals = NUMERALS.find(n => n.id === s.id) || NUMERALS[0]; roman = !!s.roman; }
+  } catch (e) {}
+  const saveNumerals = () => { try { localStorage.setItem(NUMERALS_KEY, JSON.stringify({ id: numerals.id, roman })); } catch (e) {} };
+
+  function applyNumerals(id) {
+    numerals = NUMERALS.find(n => n.id === id) || NUMERALS[0];
+    document.querySelectorAll('#keys .key').forEach(b => {
+      if (/^[0-9]$/.test(b.dataset.k)) b.textContent = numerals.digits[b.dataset.k];
+      else if (b.dataset.k === '.') b.textContent = numerals.dec;
+    });
+    document.querySelectorAll('#numList .row').forEach(b => b.setAttribute('aria-checked', String(b.dataset.num === numerals.id)));
+    saveNumerals();
+    render();
+    if (openSheet === $('histView')) renderHistory();
+  }
+
+  NUMERALS.forEach(n => {
+    const li = document.createElement('li');
+    const b = document.createElement('button');
+    b.className = 'row opt'; b.type = 'button'; b.dataset.num = n.id;
+    b.setAttribute('role', 'radio');
+    b.innerHTML = `<span class="tick" aria-hidden="true">${CHECK_ICON}</span><span class="nm"></span><span class="sample" aria-hidden="true"></span>`;
+    b.querySelector('.nm').textContent = n.name;
+    b.querySelector('.sample').textContent = '\u200E' + n.digits.slice(1, 4).join('') + '\u200E \u200E' + n.digits.slice(7, 10).join('') + '\u200E';
+    b.addEventListener('click', () => applyNumerals(n.id));
+    li.append(b); $('numList').append(li);
+  });
+
+  $('romanSwitch').checked = roman;
+  $('romanSwitch').addEventListener('change', e => { roman = e.target.checked; saveNumerals(); render(); });
+
+  applyNumerals(numerals.id);
+  applyTheme(theme, false);
+  renderSci();
+  setMode(mode);
+  render();
+
+  // Exposed for quick checks in the console and for the tests in tests/
+  window.calc = {
+    press, setMode, applyTheme, applyNumerals, themes: THEMES.map(t => t.id),
+    setRoman: on => { roman = !!on; render(); },
+    state: () => ({ tokens: JSON.parse(JSON.stringify(tokens)), justEvaluated, mode, angle, second }),
+  };
+
+  // ---------- Offline support ----------
+  if ('serviceWorker' in navigator && location.protocol === 'https:') {
+    window.addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));
+  }
+})();
+</script>
+</body>
+</html>

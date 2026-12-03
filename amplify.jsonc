@@ -1,0 +1,13 @@
+{
+  // Static site: public/ is served as-is, no build step and no backend.
+  "name": "ringcalc",
+  "env": {
+    "production": {},
+    "preview": {}
+  },
+  "deploy": {
+    "install": "true",
+    "build": "true",
+    "output_directory": "public"
+  }
+}

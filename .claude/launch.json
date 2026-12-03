@@ -1,0 +1,11 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    {
+      "name": "calculator",
+      "runtimeExecutable": "python3",
+      "runtimeArgs": ["-m", "http.server", "5175", "--directory", "public"],
+      "port": 5175
+    }
+  ]
+}
