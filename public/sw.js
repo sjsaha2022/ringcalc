@@ -1,7 +1,7 @@
 // Calculator service worker: lets the installed app open offline.
 // Network first, so every deploy is picked up straight away; the cached copy is
 // only used when the network fails.
-const CACHE = 'calculator-v4';
+const CACHE = 'calculator-v5';
 const CORE = ['/', '/index.html', '/manifest.webmanifest', '/icon-192.png', '/icon-512.png',
   '/fonts/inter-latin.woff2', '/fonts/inter-greek.woff2'];
 

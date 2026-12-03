@@ -1,4 +1,4 @@
-"""Draws Calculator's link-preview image and app icons into the given folder.
+"""Draws ringcalc's link-preview image and app icons into the given folder.
 
 Run from the project folder:
     uv run --with pillow python -I tools/make_images.py public
@@ -92,8 +92,8 @@ def og_image(out: Path):
         d.text(((box[0] + box[2]) / 2, (box[1] + box[3]) / 2), lab, font=kf, fill=col, anchor="mm")
     x = 70
     title = font(FONT_BOLD, 100)
-    d.text((x, 150), "Calc", font=title, fill=INK)
-    d.text((x + d.textlength("Calc", font=title), 150), "ulator", font=title, fill=OP)
+    d.text((x, 150), "ring", font=title, fill=INK)
+    d.text((x + d.textlength("ring", font=title), 150), "calc", font=title, fill=OP)
     d.text((x + 4, 285), "Fast. Simple. Offline.", font=font(FONT_BOLD, 40), fill=INK)
     d.text((x + 4, 345), "History · keyboard · installs to your phone", font=font(FONT_REG, 28), fill=MUTED)
     pf = font(FONT_BOLD, 30)

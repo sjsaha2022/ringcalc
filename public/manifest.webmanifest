@@ -1,11 +1,10 @@
 {
-  "name": "Calculator",
-  "short_name": "Calculator",
+  "name": "ringcalc",
+  "short_name": "ringcalc",
   "description": "A fast, simple calculator that works offline.",
   "start_url": "/",
   "scope": "/",
   "display": "standalone",
-  "orientation": "portrait",
   "background_color": "#0b0d1a",
   "theme_color": "#0b0d1a",
   "categories": ["utilities"],
