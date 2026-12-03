@@ -31,6 +31,7 @@ function load({ cached = {}, cacheNames = [] } = {}) {
   const listeners = {};
   const timers = [];
   let network;
+  const fetched = [];
   const ctx = {
     self: {
       location: new URL(BASE + 'sw.js'),
@@ -39,7 +40,7 @@ function load({ cached = {}, cacheNames = [] } = {}) {
       clients: { claim: () => Promise.resolve() },
     },
     caches: { open: () => Promise.resolve(cache), match: cache.match, keys: () => Promise.resolve([...names]), delete: k => Promise.resolve(names.delete(k)) },
-    fetch: () => { network = deferred(); return network.promise; },
+    fetch: req => { fetched.push(typeof req === 'string' ? req : req.url); network = deferred(); return network.promise; },
     setTimeout: (fn, ms) => { timers.push({ fn, ms, live: true }); return timers.length - 1; },
     clearTimeout: id => { if (timers[id]) timers[id].live = false; },
     Response: { error: () => 'network error' },
@@ -68,7 +69,7 @@ function load({ cached = {}, cacheNames = [] } = {}) {
   }
   // Runs the activate step, as when a new version of the worker takes over
   async function activate() { const waits = []; listeners.activate({ waitUntil: p => waits.push(p) }); await Promise.all(waits); }
-  return { request, store, timers, activate, names };
+  return { request, store, timers, activate, names, fetched };
 }
 
 describe('service worker', () => {
@@ -118,7 +119,7 @@ describe('service worker', () => {
   });
 
   test('offline, a page that was never cached gets the cached app', async () => {
-    const sw = load({ cached: { '': 'home' } });
+    const sw = load({ cached: { 'index.html': 'home' } });
     const r = sw.request('?from=homescreen');
     r.network.reject(new TypeError('Failed to fetch'));
     await flush();
@@ -169,7 +170,7 @@ describe('service worker', () => {
   });
 
   test('a file the page loads that was never saved comes from the network', async () => {
-    const sw = load({ cached: { '': 'home' } });
+    const sw = load({ cached: { 'index.html': 'home' } });
     const r = sw.request('og.png', { mode: 'no-cors' });
     await flush();
     assert.equal(r.state().settled, false);
@@ -178,7 +179,7 @@ describe('service worker', () => {
     assert.equal(r.state().value.body, 'image');
   });
   test('offline, a missing icon stays missing instead of getting the app page', async () => {
-    const sw = load({ cached: { '': 'home' } });
+    const sw = load({ cached: { 'index.html': 'home' } });
     const r = sw.request('apple-touch-icon.png', { mode: 'no-cors' });
     r.network.reject(new TypeError('Failed to fetch'));
     await flush();
@@ -198,7 +199,36 @@ describe('service worker', () => {
     const r = sw.request('?utm_source=whatsapp');
     r.network.resolve(page('app'));
     await Promise.all(r.event.waits);
-    assert.deepEqual([...sw.store.keys()], [BASE]);
+    assert.deepEqual([...sw.store.keys()], [BASE + 'index.html']);
+  });
+
+  test('the home address is fetched and saved as index.html, which the CDN keeps current', async () => {
+    const sw = load({ cached: { 'index.html': 'old' } });
+    const r = sw.request('');
+    assert.deepEqual(sw.fetched, [BASE + 'index.html']);
+    r.network.resolve(page('new'));
+    await Promise.all(r.event.waits);
+    assert.equal(r.state().value.body, 'new');
+    assert.deepEqual([...sw.store.keys()], [BASE + 'index.html']);
+    assert.equal(sw.store.get(BASE + 'index.html').body, 'new');
+  });
+
+  test('offline, the home address opens the saved index.html', async () => {
+    const sw = load({ cached: { 'index.html': 'app' } });
+    const r = sw.request('');
+    r.network.reject(new TypeError('Failed to fetch'));
+    await flush();
+    assert.equal(r.state().value.body, 'app');
+  });
+
+  test('other files are fetched as asked', () => {
+    const sw = load();
+    sw.request('fonts/inter-latin.woff2', { mode: 'cors' });
+    assert.deepEqual(sw.fetched, [BASE + 'fonts/inter-latin.woff2']);
+  });
+
+  test("the stale home copy isn't saved when the app installs", () => {
+    assert.ok(!SOURCE.match(/const CORE = \[[^\]]*'\.\/'/), "CORE doesn't list './'");
   });
 
   test('the app icons are saved for offline use', () => {

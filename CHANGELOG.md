@@ -14,7 +14,7 @@ Add each change under **Unreleased** as you make it. When you release, rename th
 
 ### Added
 - Arrow keys move the choice in the Basic/Scientific switch and the numerals list, and Tab stops only on the chosen one.
-- Tests for the service worker, the keyboard, screen reader output and damaged saved history. 246 tests, up from 173.
+- Tests for the service worker, the keyboard, screen reader output and damaged saved history. 251 tests, up from 173.
 
 ### Changed
 - Minus after × or ÷ now starts a negative number, as it already did after a power: 3 × −5 is −15. Pressing another operator after it still changes your mind: 3 × − + 2 is 5.
@@ -44,6 +44,7 @@ Add each change under **Unreleased** as you make it. When you release, rename th
 - Offline, an icon that wasn't saved came back as the app's page. The home screen and maskable icons are now saved too, a redirect (such as a Wi-Fi sign-in page) is never saved over the app, and links with ?tags no longer each save another copy of the page.
 - The offline support now also runs on localhost, so `npm start` tests it.
 - A new version of the service worker deleted every other offline cache on the site, not only ringcalc's older ones. On GitHub Pages the site is shared with other projects, so it could delete their offline copies too. It now removes only caches named `calculator-…`.
+- After a deploy, https://ringcalc.amplify.app/ could keep showing the very first version of the app. Amplify's CDN held on to an old copy of the home address for browsers, while /index.html came back current. The service worker now fetches index.html whenever the home address is opened, so after one visit the app is always the current version.
 
 ## [1.2.0] - 2026-12-03
 
