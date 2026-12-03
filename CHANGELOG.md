@@ -21,6 +21,9 @@ Add each change under **Unreleased** as you make it. When you release, rename th
 - A security policy, with private vulnerability reporting through GitHub.
 - Dependabot, to keep the GitHub Actions the tests use up to date.
 
+### Changed
+- The test workflow uses `actions/checkout` v7 and `actions/setup-node` v6.
+
 ## [1.0.0] - 2026-12-03
 
 The first release, live at https://ringcalc.amplify.app.
