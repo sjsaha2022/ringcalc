@@ -1,5 +1,8 @@
 # ringcalc
 
+[![Tests](https://github.com/sjsaha2022/ringcalc/actions/workflows/test.yml/badge.svg?branch=main)](https://github.com/sjsaha2022/ringcalc/actions/workflows/test.yml)
+[![MIT License](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
+
 A fast, simple calculator that runs in the browser, works offline and installs to your phone's home screen.
 
 **Live:** https://ringcalc.amplify.app
