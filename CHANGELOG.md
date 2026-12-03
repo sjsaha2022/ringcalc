@@ -21,6 +21,7 @@ Add each change under **Unreleased** as you make it. When you release, rename th
 - The service worker and manifest use relative paths, so the app works in a folder as well as at a site's root.
 - The page names https://ringcalc.amplify.app as its main address, so search engines treat the GitHub Pages copy as a mirror.
 - Amplify deploys run the tests first, and a failing test stops the deploy.
+- Pushing to `main` deploys production on Amplify automatically; other branches and pull requests deploy to preview.
 
 ## [1.1.0] - 2026-12-03
 

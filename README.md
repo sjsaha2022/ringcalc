@@ -57,17 +57,14 @@ GitHub Actions runs them on Node 20 and 22 for every push to `main` and every pu
 
 ## Deploy
 
-The site is hosted on AWS Amplify Gen 3. Run these from the project folder:
+Deploys happen automatically when you push to GitHub. Each one runs the tests first, and a failing test stops it.
 
-```bash
-aws amplifygen3 deploy                  # preview environment
-```
+| Push to | Goes to |
+| --- | --- |
+| `main` | **Production**, https://ringcalc.amplify.app (AWS Amplify Gen 3), and the **fallback copy**, https://sjsaha2022.github.io/ringcalc/ (GitHub Pages) |
+| Any other branch, or a pull request | **Preview** on Amplify. Pull requests from forks deploy only after a maintainer authorises them. |
 
-```bash
-aws amplifygen3 deploy -e production    # https://ringcalc.amplify.app
-```
-
-Deploys upload `public/` only. `.amplifyignore` and `.gitignore` keep the tests, tools and secrets out.
+Only `public/` is served. To deploy from your machine instead, run `aws amplifygen3 deploy` from the project folder for preview, or add `-e production` for production.
 
 The link-preview tags in `index.html` use the full production address, so update them if the domain changes. When you change any file the app caches, change `CACHE` in `public/sw.js` as well, so installed copies update.
 
