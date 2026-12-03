@@ -75,3 +75,9 @@ uv run --with pillow python -I tools/make_images.py public
 ```
 
 This redraws `og.png` and the app icons.
+
+## Licence
+
+ringcalc is released under the [MIT License](LICENSE).
+
+The bundled Inter font is not covered by that licence. It keeps its own [SIL Open Font License](public/fonts/Inter-LICENSE.txt).

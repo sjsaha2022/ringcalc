@@ -2,9 +2,12 @@
   "name": "ringcalc",
   "private": true,
   "description": "A calculator PWA. No build step and no dependencies; public/ is the site.",
+  "license": "MIT",
   "scripts": {
     "test": "node --test tests/*.test.mjs",
     "start": "python3 -m http.server 5175 --directory public"
   },
-  "engines": { "node": ">=20" }
+  "engines": {
+    "node": ">=20"
+  }
 }
