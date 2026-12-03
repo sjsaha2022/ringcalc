@@ -1,0 +1,51 @@
+name: Feature idea
+description: Suggest something new, or a change to how something works.
+title: "[Idea]: "
+labels: ["enhancement"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for the idea. ringcalc tries to stay fast, simple and small, so the best ideas help most people without making the keypad busier.
+
+  - type: textarea
+    id: problem
+    attributes:
+      label: What would you like to do?
+      description: The task or problem, rather than the solution.
+      placeholder: "I often convert between currencies while shopping abroad, and switch apps to do it."
+    validations:
+      required: true
+
+  - type: textarea
+    id: idea
+    attributes:
+      label: How could ringcalc help?
+      description: Your idea for how it could work. Rough is fine.
+    validations:
+      required: true
+
+  - type: dropdown
+    id: mode
+    attributes:
+      label: Which mode is it for?
+      options:
+        - Basic
+        - Scientific
+        - Both
+        - Not about a mode (themes, history, settings and so on)
+    validations:
+      required: true
+
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: What do you do today instead?
+      description: Another app, a workaround, or doing without.
+
+  - type: checkboxes
+    id: help
+    attributes:
+      label: Would you like to build it?
+      options:
+        - label: I'd like to open a pull request for this, following CONTRIBUTING.md.

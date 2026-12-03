@@ -1,0 +1,8 @@
+blank_issues_enabled: true
+contact_links:
+  - name: Use ringcalc
+    url: https://ringcalc.amplify.app
+    about: Open the calculator in your browser, or install it to your home screen.
+  - name: How to contribute
+    url: https://github.com/sjsaha2022/ringcalc/blob/main/CONTRIBUTING.md
+    about: Setting up, running the tests and opening a pull request.

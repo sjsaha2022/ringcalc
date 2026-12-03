@@ -1,0 +1,81 @@
+name: Bug report
+description: A wrong answer, an error, or something that looks or behaves wrongly.
+title: "[Bug]: "
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for reporting this. A wrong answer is the most serious kind of bug, so please report any you find, however small.
+
+  - type: dropdown
+    id: kind
+    attributes:
+      label: What kind of problem is it?
+      options:
+        - Wrong answer
+        - Error message that shouldn't appear
+        - Looks wrong (layout, colours, text)
+        - A key, gesture or shortcut doesn't work
+        - Offline, install or update problem
+        - Something else
+    validations:
+      required: true
+
+  - type: input
+    id: keys
+    attributes:
+      label: Keys you pressed
+      description: In order, separated by spaces.
+      placeholder: "5 0 + 1 0 % ="
+    validations:
+      required: true
+
+  - type: input
+    id: expected
+    attributes:
+      label: What you expected
+      placeholder: "55"
+    validations:
+      required: true
+
+  - type: input
+    id: actual
+    attributes:
+      label: What it showed instead
+      placeholder: "60"
+    validations:
+      required: true
+
+  - type: dropdown
+    id: mode
+    attributes:
+      label: Mode
+      options:
+        - Basic
+        - Scientific, degrees (Deg)
+        - Scientific, radians (Rad)
+    validations:
+      required: true
+
+  - type: input
+    id: device
+    attributes:
+      label: Device and browser
+      description: Say whether you use it in a browser tab or installed on your home screen.
+      placeholder: "iPhone 15, Safari, installed"
+    validations:
+      required: true
+
+  - type: input
+    id: settings
+    attributes:
+      label: Theme and digit set
+      description: Only needed if they might matter, for example a display problem.
+      placeholder: "Candy, Devanagari"
+
+  - type: textarea
+    id: more
+    attributes:
+      label: Anything else
+      description: A screenshot helps for anything about how the app looks. You can paste or drag one in here.

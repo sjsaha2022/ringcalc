@@ -15,6 +15,7 @@ Add each change under **Unreleased** as you make it. When you release, rename th
 ### Added
 - This changelog.
 - A contributing guide.
+- Issue forms for bug reports and feature ideas.
 
 ## [1.0.0] - 2026-12-03
 
