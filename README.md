@@ -79,6 +79,10 @@ uv run --with pillow python -I tools/make_images.py public
 
 This redraws `og.png` and the app icons.
 
+## Changelog
+
+[CHANGELOG.md](CHANGELOG.md) lists what changed in each release. Add each change under **Unreleased** as you make it.
+
 ## Licence
 
 ringcalc is released under the [MIT License](LICENSE).

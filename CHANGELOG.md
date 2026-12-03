@@ -1,0 +1,38 @@
+# Changelog
+
+All notable changes to ringcalc are recorded here.
+
+The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and versions follow [Semantic Versioning](https://semver.org/spec/v2.0.0.html):
+
+- **Major** (2.0.0): something people relied on works differently or is gone.
+- **Minor** (1.1.0): a new feature.
+- **Patch** (1.0.1): a fix.
+
+Add each change under **Unreleased** as you make it. When you release, rename that heading to the new version and date, and start a fresh **Unreleased** section above it.
+
+## [Unreleased]
+
+### Added
+- This changelog.
+
+## [1.0.0] - 2026-12-03
+
+The first release, live at https://ringcalc.amplify.app.
+
+### Added
+- **Basic and Scientific modes.** Basic is the default. Scientific adds brackets, powers and roots, trig in degrees or radians, logs, factorials, π, e, Ans and Rand.
+- **A readable display.** The whole sum shows as you type, with a live answer underneath. It follows the order of operations, closes brackets for you, and `50 + 10%` gives 55.
+- **Clear error messages:** "Can't divide by 0", "Not defined" and "Number too large".
+- **History** of your last 30 sums.
+- **Seven themes:** Midnight, Sunset, Neon Arcade, Deep Ocean, Forest, Candy and Paper.
+- **17 digit sets**, each with its usual grouping, and Roman numerals for whole-number answers.
+- **Phone gestures:** swipe the display to delete, and hold ⌫ to clear everything.
+- **A two-column layout** for phones held sideways and short windows.
+- **Keyboard support**, with shortcuts for history (`H`), themes (`T`) and mode (`M`).
+- **Offline support and install to home screen**, through a service worker and web app manifest.
+- **Link previews** with a share image for chat apps and social sites.
+- **75 automated tests**, run by GitHub Actions on Node 20 and 22.
+- **Project files:** an MIT licence and a README with status badges.
+
+[Unreleased]: https://github.com/sjsaha2022/ringcalc/compare/v1.0.0...HEAD
+[1.0.0]: https://github.com/sjsaha2022/ringcalc/releases/tag/v1.0.0
