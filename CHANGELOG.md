@@ -18,6 +18,7 @@ Add each change under **Unreleased** as you make it. When you release, rename th
 - Issue forms for bug reports and feature ideas.
 - A pull request template with a checklist.
 - A code of conduct (Contributor Covenant 2.1).
+- A security policy, with private vulnerability reporting through GitHub.
 
 ## [1.0.0] - 2026-12-03
 
