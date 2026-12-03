@@ -243,6 +243,7 @@ describe('lakhs and crores', () => {
   test('applies to the live answer', () => {
     const c = makeCalc();
     c.raw.setLakh(true);
+    c.raw.setWords(false);
     assert.equal(c.type('1000000+234567').preview, '= 12,34,567');
   });
   test('Indian scripts group in lakhs either way', () => {
@@ -293,4 +294,45 @@ describe('big numbers', () => {
   test('and their decimals', () => assert.equal(typed('1234567890123.45+1='), '1,234,567,890,124.45'));
   test('15-digit answers are still shown in full', () => assert.equal(typed('99999999999999+1='), '100,000,000,000,000'));
   test('floating-point noise is still hidden at large sizes', () => assert.equal(typed('1000000000000×1.1='), '1,100,000,000,000'));
+});
+
+describe('big numbers in words', () => {
+  const answer = (s, setup) => { const c = makeCalc(); if (setup) setup(c.raw); return c.type(s).preview; };
+  const lakhs = r => r.setLakh(true);
+
+  test('under an answer, in crores with lakh grouping', () => assert.equal(answer('340000×375=', lakhs), '12.75 crore'));
+  test('in millions without', () => assert.equal(answer('340000×375=', null), '127.5 million'));
+  test('≈ when the words are rounded', () => assert.equal(answer('1234567=', lakhs), '≈ 12.35 lakh'));
+  test('while typing a single number, to count the zeros for you', () => {
+    const c = makeCalc(); c.raw.setLakh(true);
+    assert.equal(c.type('25000000').preview, '2.5 crore');
+  });
+  test('beside the live answer while typing a sum', () => {
+    const c = makeCalc(); c.raw.setLakh(true);
+    assert.equal(c.type('2×5000000').preview, '= 1,00,00,000 · 1 crore');
+  });
+  const cases = [
+    ['100000=', lakhs, '1 lakh'],
+    ['99999=', lakhs, ''],                          // below 1 lakh: commas are enough
+    ['9999600=', lakhs, '≈ 1 crore'],               // rounds up to the next unit, not "100 lakh"
+    ['150000×10000000=', lakhs, '1.5 lakh crore'],  // as budgets are reported
+    ['-25000000=', lakhs, `${MINUS}2.5 crore`],
+    ['999999=', null, ''],                          // below 1 million
+    ['3200000=', null, '3.2 million'],
+    ['7500000000=', null, '7.5 billion'],
+    ['2000000000000=', null, '2 trillion'],
+    ['99999999×99999999=', null, '≈ 10 quadrillion'],
+    ['1234567.5=', r => { r.setLakh(true); r.setComma(true); }, '≈ 12,35 lakh'],
+  ];
+  for (const [s, setup, want] of cases) test(s, () => assert.equal(answer(s, setup), want));
+  test('Indian scripts use Indian units and their own digits', () => assert.equal(answer('25000000=', r => r.applyNumerals('deva')), '२.५ crore'));
+  test('a screen reader hears the words too', () => {
+    const c = makeCalc(); c.raw.setLakh(true);
+    assert.equal(c.type('1234567+0=').announced, '12,34,567, about 12.35 lakh');
+  });
+  test('can be turned off, and that is remembered', () => {
+    const c = makeCalc(); c.raw.setWords(false);
+    assert.equal(c.type('25000000=').preview, '');
+    assert.equal(JSON.parse(c.storage.get('calculator-numerals')).words, false);
+  });
 });

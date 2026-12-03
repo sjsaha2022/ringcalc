@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <!-- Content Security Policy: only this page's own scripts and styles may run. Written by tools/csp.mjs (npm run csp) -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-Mq5wMOoCydV+zkETYrtDFc1cBzonCK1Dzc/7frMl9CI=' 'sha256-f7y90LK278o3myEcWy0gU18d79ZexOAK4Aofj/7jFq0='; style-src 'sha256-Ie5pMzGKh5Hby6ydL29IenST6amC1ZYJ+tYKhkosabg='; img-src 'self' data:; font-src 'self'; connect-src 'self'; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-Mq5wMOoCydV+zkETYrtDFc1cBzonCK1Dzc/7frMl9CI=' 'sha256-gZhMQoWSyCMsZ5Cc/tcRhmdPZ1Cn0twW2ZynLKL5j9s='; style-src 'sha256-ZzAezoksulXkBWfKq5/EKERM1ZsRmBVfimJFYO+ccNk='; img-src 'self' data:; font-src 'self'; connect-src 'self'; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
 <title>ringcalc</title>
 <meta name="description" content="A fast, simple calculator that works offline. Keyboard friendly, remembers your history, comes in fun themes and installs to your home screen.">
 <meta name="theme-color" content="#0b0d1a">
@@ -226,8 +226,10 @@
     padding: 3px 7px; border-radius: 6px; background: var(--fill);
   }
   :root:not([data-mode="sci"]) .tag { display: none; }
-  #preview { font-size: 24px; font-weight: 400; color: var(--muted); min-height: 32px; margin-top: 4px; }
+  #preview { font-size: 24px; font-weight: 400; color: var(--muted); min-height: 32px; margin-top: 4px;
+    max-width: 100%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   #preview.err { color: var(--clear); }
+  #preview.both { font-size: 20px; }
   .display.slide #expr { animation: slide .18s var(--ease); }
   @keyframes slide { from { transform: translateX(14px); opacity: .5; } }
   .shake { animation: shake .3s; }
@@ -617,6 +619,10 @@
         <span><span class="title">Lakhs and crores</span><span class="sub">Groups as 12,34,567 instead of 1,234,567. Indian scripts always group this way</span></span>
         <input type="checkbox" class="switch" id="lakhSwitch" role="switch">
       </label></li>
+      <li><label class="row setting" for="wordsSwitch">
+        <span><span class="title">Big numbers in words</span><span class="sub">Shows 12.75 crore under 12,75,00,000, or 3.2 million under 3,200,000. Follows Lakhs and crores</span></span>
+        <input type="checkbox" class="switch" id="wordsSwitch" role="switch">
+      </label></li>
     </ul>
   </div>
 </section>
@@ -731,6 +737,7 @@
   let prevTokens = null, prevLegacy = ''; // the sum above the answer (old history entries are text)
   let numerals = NUMERALS[0], roman = false;
   let comma = false; // decimal comma: 1.234,5 instead of 1,234.5
+  let words = true;  // big numbers in words under the answer: 12.75 crore, 3.2 million
   let lakh = false;  // lakh and crore grouping (12,34,567) with any digit set, not only Indian scripts
   let lastAnswer = null;
   let memory = null; // the stored number, or null when memory is empty
@@ -912,6 +919,22 @@
     return ltr((m.startsWith('-') ? '−' : '') + L(m.replace('-', '')) + 'e' + (e.startsWith('-') ? '−' : '') + L(e.replace(/[+-]/, '')));
   }
 
+  // Big numbers in words, so 12,75,00,000 reads at a glance as 12.75 crore. Indian units with
+  // lakh grouping (or an Indian script), Western ones otherwise. Four significant digits, with
+  // ≈ when that rounds. Returns '' below 1 lakh or 1 million, or when the setting is off.
+  const INDIAN_UNITS = [[1e12, 'lakh crore'], [1e7, 'crore'], [1e5, 'lakh']];
+  const WESTERN_UNITS = [[1e15, 'quadrillion'], [1e12, 'trillion'], [1e9, 'billion'], [1e6, 'million']];
+  function numberWords(v) {
+    if (!words || !Number.isFinite(v)) return '';
+    const a = Math.abs(v);
+    const r = Number(a.toPrecision(4)); // round first, so 99,99,600 is 1 crore, not 100 lakh
+    const units = numerals.indian || lakh ? INDIAN_UNITS : WESTERN_UNITS;
+    if (a < units[units.length - 1][0] || r >= 1e18) return ''; // 99,999 isn't a lakh yet
+    const u = units.find(([n]) => r >= n);
+    const q = Number((r / u[0]).toPrecision(4));
+    return (r !== a ? '≈ ' : '') + fmtNum(v < 0 ? -q : q) + ' ' + u[1];
+  }
+
   // Whole numbers 1 to 3,999 in Roman numerals
   function toRoman(v) {
     if (!Number.isInteger(v) || v < 1 || v > 3999) return null;
@@ -959,7 +982,7 @@
     prevEl.textContent = prevTokens ? exprText(prevTokens) + ' =' : prevLegacy;
 
     // Live answer under the sum, once there's something to work out
-    previewEl.classList.remove('err', 'roman');
+    previewEl.classList.remove('err', 'roman', 'both');
     previewEl.textContent = '';
     const done = complete(tokens);
     const trivial = !done.length || (done.length === 1 && done[0].t === 'num');
@@ -969,9 +992,16 @@
     }
     if (!justEvaluated && !trivial) {
       const r = evaluate(tokens);
-      if (!r.error) previewEl.textContent = '= ' + fmtNum(r.value);
+      if (!r.error) {
+        const answer = '= ' + fmtNum(r.value), w = numberWords(r.value);
+        previewEl.textContent = w ? answer + ' · ' + w : answer;
+        previewEl.classList.toggle('both', !!w); // a little smaller, so both fit on a phone
+        if (w && previewEl.scrollWidth > previewEl.clientWidth) { previewEl.textContent = answer; previewEl.classList.remove('both'); }
+      }
       else if (r.error !== SYNTAX) { previewEl.textContent = r.error; previewEl.classList.add('err'); }
     }
+    // A single number, typed or answered, gets its words on its own: 2,50,00,000 → 2.5 crore
+    if (!previewEl.textContent && done.length === 1 && done[0].t === 'num') previewEl.textContent = numberWords(Number(done[0].v));
 
     // M on the display while memory holds a number
     const memTag = $('memTag');
@@ -1120,7 +1150,7 @@
     tokens = [num(lastAnswer)];
     justEvaluated = true;
     addHistory(prevTokens, lastAnswer);
-    announce(fmtNum(r.value));
+    announce(fmtNum(r.value) + (numberWords(r.value) ? ', ' + numberWords(r.value).replace('≈', 'about') : ''));
     // The result slides in, so the change from sum to answer is easy to follow
     displayEl.classList.remove('slide'); void displayEl.offsetWidth; displayEl.classList.add('slide');
   }
@@ -1410,9 +1440,9 @@
   // ---------- Numerals (choice kept in this browser) ----------
   try {
     const s = JSON.parse(localStorage.getItem(NUMERALS_KEY));
-    if (s) { numerals = NUMERALS.find(n => n.id === s.id) || NUMERALS[0]; roman = !!s.roman; comma = !!s.comma; lakh = !!s.lakh; }
+    if (s) { numerals = NUMERALS.find(n => n.id === s.id) || NUMERALS[0]; roman = !!s.roman; comma = !!s.comma; lakh = !!s.lakh; words = s.words !== false; }
   } catch (e) {}
-  const saveNumerals = () => { try { localStorage.setItem(NUMERALS_KEY, JSON.stringify({ id: numerals.id, roman, comma, lakh })); } catch (e) {} };
+  const saveNumerals = () => { try { localStorage.setItem(NUMERALS_KEY, JSON.stringify({ id: numerals.id, roman, comma, lakh, words })); } catch (e) {} };
 
   function applyNumerals(id) {
     numerals = NUMERALS.find(n => n.id === id) || NUMERALS[0];
@@ -1444,6 +1474,8 @@
   $('commaSwitch').addEventListener('change', e => { comma = e.target.checked; applyNumerals(numerals.id); });
   $('lakhSwitch').checked = lakh;
   $('lakhSwitch').addEventListener('change', e => { lakh = e.target.checked; applyNumerals(numerals.id); });
+  $('wordsSwitch').checked = words;
+  $('wordsSwitch').addEventListener('change', e => { words = e.target.checked; saveNumerals(); render(); });
 
   applyNumerals(numerals.id);
   applyTheme(theme, false);
@@ -1457,6 +1489,7 @@
     setRoman: on => { roman = !!on; render(); },
     setComma: on => { comma = !!on; applyNumerals(numerals.id); },
     setLakh: on => { lakh = !!on; applyNumerals(numerals.id); },
+    setWords: on => { words = !!on; saveNumerals(); render(); },
     state: () => ({ tokens: JSON.parse(JSON.stringify(tokens)), justEvaluated, mode, angle, second, memory }),
   };
 
