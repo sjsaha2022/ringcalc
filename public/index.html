@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <!-- Content Security Policy: only this page's own scripts and styles may run. Written by tools/csp.mjs (npm run csp) -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-Mq5wMOoCydV+zkETYrtDFc1cBzonCK1Dzc/7frMl9CI=' 'sha256-gZhMQoWSyCMsZ5Cc/tcRhmdPZ1Cn0twW2ZynLKL5j9s='; style-src 'sha256-ZzAezoksulXkBWfKq5/EKERM1ZsRmBVfimJFYO+ccNk='; img-src 'self' data:; font-src 'self'; connect-src 'self'; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-Mq5wMOoCydV+zkETYrtDFc1cBzonCK1Dzc/7frMl9CI=' 'sha256-OJKLYCp9C7pzQ7axzXzYhhZ6XIkyaQQxhgpl0q4Gmqc='; style-src 'sha256-ZzAezoksulXkBWfKq5/EKERM1ZsRmBVfimJFYO+ccNk='; img-src 'self' data:; font-src 'self'; connect-src 'self'; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
 <title>ringcalc</title>
 <meta name="description" content="A fast, simple calculator that works offline. Keyboard friendly, remembers your history, comes in fun themes and installs to your home screen.">
 <meta name="theme-color" content="#0b0d1a">
@@ -620,7 +620,7 @@
         <input type="checkbox" class="switch" id="lakhSwitch" role="switch">
       </label></li>
       <li><label class="row setting" for="wordsSwitch">
-        <span><span class="title">Big numbers in words</span><span class="sub">Shows 12.75 crore under 12,75,00,000, or 3.2 million under 3,200,000. Follows Lakhs and crores</span></span>
+        <span><span class="title">Big numbers in words</span><span class="sub">Shows 12.75 crore under 12,75,00,000, or 3.2 million under 3,200,000. Follows Lakhs and crores; Indian scripts use their own words, e.g. २.५ करोड़</span></span>
         <input type="checkbox" class="switch" id="wordsSwitch" role="switch">
       </label></li>
     </ul>
@@ -692,19 +692,21 @@
     { id: 'latn',    name: 'Western Arabic', zero: 0x30 },
     { id: 'arab',    name: 'Eastern Arabic', zero: 0x660, dec: '٫', grp: '٬' },
     { id: 'arabext', name: 'Persian / Urdu', zero: 0x6F0, dec: '٫', grp: '٬' },
-    { id: 'deva',    name: 'Devanagari',     zero: 0x966, indian: true },
-    { id: 'beng',    name: 'Bengali',        zero: 0x9E6, indian: true },
+    // words: lakh, crore and lakh crore in the script's main language, for big numbers in words.
+    // wordsMany: plural forms, where the language changes the word after any number but 1 (Telugu).
+    { id: 'deva',    name: 'Devanagari',     zero: 0x966, indian: true, words: ['लाख', 'करोड़', 'लाख करोड़'] },
+    { id: 'beng',    name: 'Bengali',        zero: 0x9E6, indian: true, words: ['লাখ', 'কোটি', 'লাখ কোটি'] },
     { id: 'hanidec', name: 'Chinese',        digits: '〇一二三四五六七八九', grp: ' ' }, /* thin space, not commas */
     { id: 'thai',    name: 'Thai',           zero: 0xE50 },
     { id: 'mymr',    name: 'Burmese',        zero: 0x1040 },
-    { id: 'gujr',    name: 'Gujarati',       zero: 0xAE6, indian: true },
-    { id: 'telu',    name: 'Telugu',         zero: 0xC66, indian: true },
-    { id: 'guru',    name: 'Gurmukhi',       zero: 0xA66, indian: true },
-    { id: 'knda',    name: 'Kannada',        zero: 0xCE6, indian: true },
+    { id: 'gujr',    name: 'Gujarati',       zero: 0xAE6, indian: true, words: ['લાખ', 'કરોડ', 'લાખ કરોડ'] },
+    { id: 'telu',    name: 'Telugu',         zero: 0xC66, indian: true, words: ['లక్ష', 'కోటి', 'లక్ష కోట్లు'], wordsMany: ['లక్షలు', 'కోట్లు', 'లక్షల కోట్లు'] },
+    { id: 'guru',    name: 'Gurmukhi',       zero: 0xA66, indian: true, words: ['ਲੱਖ', 'ਕਰੋੜ', 'ਲੱਖ ਕਰੋੜ'] },
+    { id: 'knda',    name: 'Kannada',        zero: 0xCE6, indian: true, words: ['ಲಕ್ಷ', 'ಕೋಟಿ', 'ಲಕ್ಷ ಕೋಟಿ'] },
     { id: 'khmr',    name: 'Khmer',          zero: 0x17E0 },
-    { id: 'orya',    name: 'Odia',           zero: 0xB66, indian: true },
-    { id: 'mlym',    name: 'Malayalam',      zero: 0xD66, indian: true },
-    { id: 'taml',    name: 'Tamil',          zero: 0xBE6, indian: true },
+    { id: 'orya',    name: 'Odia',           zero: 0xB66, indian: true, words: ['ଲକ୍ଷ', 'କୋଟି', 'ଲକ୍ଷ କୋଟି'] },
+    { id: 'mlym',    name: 'Malayalam',      zero: 0xD66, indian: true, words: ['ലക്ഷം', 'കോടി', 'ലക്ഷം കോടി'] },
+    { id: 'taml',    name: 'Tamil',          zero: 0xBE6, indian: true, words: ['லட்சம்', 'கோடி', 'லட்சம் கோடி'] },
     { id: 'laoo',    name: 'Lao',            zero: 0xED0 },
   ];
   NUMERALS.forEach(n => {
@@ -922,7 +924,7 @@
   // Big numbers in words, so 12,75,00,000 reads at a glance as 12.75 crore. Indian units with
   // lakh grouping (or an Indian script), Western ones otherwise. Four significant digits, with
   // ≈ when that rounds. Returns '' below 1 lakh or 1 million, or when the setting is off.
-  const INDIAN_UNITS = [[1e12, 'lakh crore'], [1e7, 'crore'], [1e5, 'lakh']];
+  const INDIAN_UNITS = [[1e12, 'lakh crore', 2], [1e7, 'crore', 1], [1e5, 'lakh', 0]]; // [size, English, index in words]
   const WESTERN_UNITS = [[1e15, 'quadrillion'], [1e12, 'trillion'], [1e9, 'billion'], [1e6, 'million']];
   function numberWords(v) {
     if (!words || !Number.isFinite(v)) return '';
@@ -932,7 +934,9 @@
     if (a < units[units.length - 1][0] || r >= 1e18) return ''; // 99,999 isn't a lakh yet
     const u = units.find(([n]) => r >= n);
     const q = Number((r / u[0]).toPrecision(4));
-    return (r !== a ? '≈ ' : '') + fmtNum(v < 0 ? -q : q) + ' ' + u[1];
+    // An Indian script names the unit in its own language: १२.७५ करोड़
+    const name = u.length > 2 && numerals.words ? ((q !== 1 && numerals.wordsMany) || numerals.words)[u[2]] : u[1];
+    return (r !== a ? '≈ ' : '') + fmtNum(v < 0 ? -q : q) + ' ' + name;
   }
 
   // Whole numbers 1 to 3,999 in Roman numerals

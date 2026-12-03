@@ -325,7 +325,29 @@ describe('big numbers in words', () => {
     ['1234567.5=', r => { r.setLakh(true); r.setComma(true); }, '≈ 12,35 lakh'],
   ];
   for (const [s, setup, want] of cases) test(s, () => assert.equal(answer(s, setup), want));
-  test('Indian scripts use Indian units and their own digits', () => assert.equal(answer('25000000=', r => r.applyNumerals('deva')), '२.५ crore'));
+  describe('in Indian scripts, the unit is in the script\'s language', () => {
+    const script = id => r => r.applyNumerals(id);
+    const cases = [
+      ['deva', '25000000=', '२.५ करोड़'],
+      ['deva', '450000=', '४.५ लाख'],
+      ['deva', '150000×10000000=', '१.५ लाख करोड़'],
+      ['beng', '25000000=', '২.৫ কোটি'],
+      ['gujr', '25000000=', '૨.૫ કરોડ'],
+      ['guru', '25000000=', '੨.੫ ਕਰੋੜ'],
+      ['knda', '25000000=', '೨.೫ ಕೋಟಿ'],
+      ['orya', '25000000=', '୨.୫ କୋଟି'],
+      ['mlym', '25000000=', '൨.൫ കോടി'],
+      ['taml', '25000000=', '௨.௫ கோடி'],
+      ['telu', '10000000=', '౧ కోటి'],             // Telugu: one crore is singular
+      ['telu', '25000000=', '౨.౫ కోట్లు'],          // and the plural after any other number
+      ['telu', '450000=', '౪.౫ లక్షలు'],
+      ['deva', '1234567=', '≈ १२.३५ लाख'],
+      ['deva', '-25000000=', `${MINUS}२.५ करोड़`],
+    ];
+    for (const [id, s, want] of cases) test(`${id}: ${s}`, () => assert.equal(answer(s, script(id)), want));
+  });
+  test('Western digits with lakh grouping keep English words', () => assert.equal(answer('25000000=', lakhs), '2.5 crore'));
+  test('other scripts keep Western units in English', () => assert.equal(answer('3200000=', r => r.applyNumerals('thai')), '๓.๒ million'));
   test('a screen reader hears the words too', () => {
     const c = makeCalc(); c.raw.setLakh(true);
     assert.equal(c.type('1234567+0=').announced, '12,34,567, about 12.35 lakh');
