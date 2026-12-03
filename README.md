@@ -79,6 +79,10 @@ uv run --with pillow python -I tools/make_images.py public
 
 This redraws `og.png` and the app icons.
 
+## Contributing
+
+Bug reports, ideas and pull requests are welcome. [CONTRIBUTING.md](CONTRIBUTING.md) explains how.
+
 ## Changelog
 
 [CHANGELOG.md](CHANGELOG.md) lists what changed in each release. Add each change under **Unreleased** as you make it.
