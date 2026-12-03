@@ -256,3 +256,41 @@ describe('lakhs and crores', () => {
     assert.equal(JSON.parse(c.storage.get('calculator-numerals')).lakh, true);
   });
 });
+
+describe('minus signs and powers', () => {
+  // As in maths books, a minus sign in front applies after the power: −2² = −(2²)
+  const cases = [
+    ['- 2 post:² =', `${MINUS}4`],
+    ['( - 2 ) post:² =', '4'],               // brackets keep the minus with the number
+    ['- 2 op:^ 2 =', `${MINUS}4`],
+    ['- 2 post:³ =', `${MINUS}8`],
+    ['- 3 post:! =', `${MINUS}6`],
+    ['- 8 op:^ ( 1 ÷ 3 ) =', `${MINUS}2`],   // a real cube root, no longer "Not defined"
+    ['- 8 op:yroot 3 =', `${MINUS}2`],
+    ['2 × neg 3 post:² =', `${MINUS}18`],       // 2 × −(3²)
+    ['2 op:^ - 2 =', '0.25'],                // minus after ^ starts a negative power
+    ['2 op:^ - 3 post:² =', '0.001953125'],  // 2^−(3²) = 2^−9
+    ['- 5 0 post:% =', `${MINUS}0.5`],
+    ['neg 2 post:² =', `${MINUS}4`],
+  ];
+  for (const [keys, want] of cases) test(keys, () => assert.equal(sci(keys).display, want));
+
+  test('squaring a negative answer squares all of it: −3 then x² is 9', () => {
+    const c = sci('3 - 6 = post:²');
+    assert.equal(c.display, `(${MINUS}3)²`);
+    assert.equal(c.keys('=').display, '9');
+  });
+  test('a negative answer raised to a power keeps its sign inside', () => assert.equal(sci('3 - 6 = op:^ 2 =').display, '9'));
+  test('a negative answer still adds normally', () => assert.equal(sci('3 - 6 = + 1 =').display, `${MINUS}2`));
+  test('a negative Ans goes in brackets', () => assert.equal(sci('5 - 8 = 4 + ans').display, `4 + (${MINUS}3)`));
+  test('a negative memory squares as a whole', () => assert.equal(sci('5 - 8 = m+ clear 2 + mr post:² =').display, '11'));
+});
+
+describe('big numbers', () => {
+  test('beyond 15 digits the answer is shown in e-notation, not false digits',
+    () => assert.equal(typed('99999999×99999999='), `9.9999998e15`));
+  test('13-digit answers keep every digit', () => assert.equal(typed('1234567890123+1='), '1,234,567,890,124'));
+  test('and their decimals', () => assert.equal(typed('1234567890123.45+1='), '1,234,567,890,124.45'));
+  test('15-digit answers are still shown in full', () => assert.equal(typed('99999999999999+1='), '100,000,000,000,000'));
+  test('floating-point noise is still hidden at large sizes', () => assert.equal(typed('1000000000000×1.1='), '1,100,000,000,000'));
+});

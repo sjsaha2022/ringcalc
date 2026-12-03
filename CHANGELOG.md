@@ -25,10 +25,15 @@ Add each change under **Unreleased** as you make it. When you release, rename th
 - The page names https://ringcalc.amplify.app as its main address, so search engines treat the GitHub Pages copy as a mirror.
 - Amplify deploys run the tests first, and a failing test stops the deploy.
 - Pushing to `main` deploys production on Amplify automatically; other branches and pull requests deploy to preview.
+- A minus sign in front of a number now applies after powers, factorials and x², as in maths books: −2² is −4, and (−2)² is 4. A negative answer, Ans or memory value is kept in brackets when you carry on with it, so −3 then x² is still 9.
 
 ### Fixed
 - Commas in big numbers on the display were cut off at the bottom, so 1,234 could look like 1.234.
 - The + − × ÷ and = keys sat a few pixels below the middle of their buttons. They are now drawn as icons, centred exactly whatever the font.
+- Answers too big to hold exactly (over 15 digits) showed digits that looked exact but weren't: 99,999,999² showed …000 instead of …001. They are now shown as 9.9999998e15.
+- Answers with 13 to 15 digits lost their last digits: 1,234,567,890,123 + 1 showed 1,234,567,890,120.
+- Pressing minus after xʸ replaced the power instead of starting a negative one, so 2^−2 worked out as 2 − 2.
+- −8^(1÷3) said "Not defined" instead of giving −2.
 
 ## [1.1.0] - 2026-12-03
 

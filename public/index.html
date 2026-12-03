@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <!-- Content Security Policy: only this page's own scripts and styles may run. Written by tools/csp.mjs (npm run csp) -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-Mq5wMOoCydV+zkETYrtDFc1cBzonCK1Dzc/7frMl9CI=' 'sha256-fkRVCWyYzW1hJkoLAwf0BK34XibO1UYonBdBjue+2rg='; style-src 'sha256-Ie5pMzGKh5Hby6ydL29IenST6amC1ZYJ+tYKhkosabg='; img-src 'self' data:; font-src 'self'; connect-src 'self'; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-Mq5wMOoCydV+zkETYrtDFc1cBzonCK1Dzc/7frMl9CI=' 'sha256-f7y90LK278o3myEcWy0gU18d79ZexOAK4Aofj/7jFq0='; style-src 'sha256-Ie5pMzGKh5Hby6ydL29IenST6amC1ZYJ+tYKhkosabg='; img-src 'self' data:; font-src 'self'; connect-src 'self'; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
 <title>ringcalc</title>
 <meta name="description" content="A fast, simple calculator that works offline. Keyboard friendly, remembers your history, comes in fun themes and installs to your home screen.">
 <meta name="theme-color" content="#0b0d1a">
@@ -746,7 +746,12 @@
   const tidy = t => { if (t && t.t === 'num') t.v = t.v.replace(/\.$/, ''); }; // "5." → "5"
 
   // ---------- Maths (a small parser, no eval) ----------
-  const round = v => { const r = Number(v.toPrecision(12)); return Object.is(r, -0) ? 0 : r; };
+  // 12 significant digits hides floating-point noise (0.1 + 0.2 = 0.3). Past 12 whole-number
+  // digits that would round away real digits (1,234,567,890,123 + 1), so keep 15 there.
+  const round = v => { const r = Number(v.toPrecision(Math.abs(v) < 1e12 ? 12 : 15)); return Object.is(r, -0) ? 0 : r; };
+  // Above 15 digits a number can't be held exactly, so it is shown as 9.9999998e15 rather than
+  // a long run of digits that looks exact but isn't (99,999,999² ends in …001, not …000)
+  const EXACT_LIMIT = 1e15;
   const SYNTAX = 'syntax';
   const NOT_DEFINED = 'Not defined';
   class CalcError { constructor(msg) { this.msg = msg; } }
@@ -821,18 +826,21 @@
       }
       return { v, pct };
     }
+    // A minus sign in front of a number applies last, as in maths books: −2² = −(2²) = −4.
+    // Brackets keep it with the number: (−2)² = 4.
     function power() {
       const b = postfix();
+      const sign = b.neg ? -1 : 1;
       const p = peek();
       if (p && p.t === 'op' && (p.v === '^' || p.v === 'yroot')) {
         i++;
         const e = power(); // right to left: 2^3^2 = 2^9
-        return { v: p.v === '^' ? Math.pow(b.v, e.v) : root(b.v, e.v), pct: false };
+        return { v: sign * (p.v === '^' ? Math.pow(b.v, e.v) : root(b.v, e.v)), pct: false };
       }
-      return b;
+      return { v: sign * b.v, pct: b.pct };
     }
     function postfix() {
-      let { v, pct } = primary();
+      let { v, pct, neg } = primary();
       while (peek() && peek().t === 'post') {
         const p = t[i++].v;
         pct = false;
@@ -842,13 +850,14 @@
         else if (p === '⁻¹') { if (v === 0) fail("Can't divide by 0"); v = 1 / v; }
         else if (p === '%') { v = v / 100; pct = true; }
       }
-      return { v, pct };
+      return { v, pct, neg };
     }
     function primary() {
       const tok = t[i++];
       if (!tok) fail(SYNTAX);
-      if (tok.t === 'num') return { v: Number(tok.v), pct: false };
-      if (tok.t === 'const') { const c = tok.v === 'π' ? Math.PI : Math.E; return { v: tok.neg ? -c : c, pct: false }; }
+      // Numbers come back without their minus sign; power() puts it back
+      if (tok.t === 'num') return { v: Number(tok.v.replace('-', '')), pct: false, neg: tok.v.startsWith('-') };
+      if (tok.t === 'const') return { v: tok.v === 'π' ? Math.PI : Math.E, pct: false, neg: !!tok.neg };
       if (tok.t === '(') {
         const r = sum();
         if (!peek() || peek().t !== ')') fail(SYNTAX);
@@ -888,18 +897,17 @@
   }
 
   function fmtRaw(s) {
-    if (/e/i.test(s)) return fmtNum(Number(s));
     const neg = s.startsWith('-');
     const [int, frac] = (neg ? s.slice(1) : s).split('.');
+    if (/e/i.test(s) || int.length > 15) return fmtExp(Number(s));
     return ltr((neg ? '−' : '') + L(group(int) + (frac !== undefined ? '.' + frac : '')));
   }
   // Arabic-script digits count as right-to-left for spacing, which would swap "٥ + ٣" around;
   // an invisible left-to-right mark either side keeps sums in the order they were typed
   const ltr = str => (numerals.grp === '٬' ? '\u200E' + str + '\u200E' : str);
 
-  function fmtNum(n) {
-    const s = String(n);
-    if (!/e/i.test(s)) return fmtRaw(s);
+  const fmtNum = n => fmtRaw(String(n));
+  function fmtExp(n) {
     const [m, e] = Number(n.toPrecision(9)).toExponential().split('e');
     return ltr((m.startsWith('-') ? '−' : '') + L(m.replace('-', '')) + 'e' + (e.startsWith('-') ? '−' : '') + L(e.replace(/[+-]/, '')));
   }
@@ -1019,9 +1027,11 @@
   }
 
   function operator(o) {
+    if (o === '^' || o === 'yroot') bracketNegAnswer();
     justEvaluated = false;
     const t = last();
     if (!t) { if (o === '-') tokens.push(num('-0')); else tokens.push(num('0'), op(o)); return; }
+    if (t.t === 'op' && o === '-' && (t.v === '^' || t.v === 'yroot')) { tokens.push(num('-0')); return; } // 2^−2
     if (t.t === 'op') { t.v = o; return; } // change your mind: 5 + × → 5 ×
     if (t.t === '(') { if (o === '-') tokens.push(num('-0')); else nudge(); return; }
     if (full()) return;
@@ -1042,7 +1052,15 @@
     else nudge();
   }
 
+  // A negative answer you carry on from, or a negative number from memory or Ans, goes in
+  // brackets once a power or x² follows, so it is squared as a whole: (−3)² = 9
+  function bracketNegAnswer() {
+    const t = last();
+    if (justEvaluated && tokens.length === 1 && t.t === 'num' && t.v.startsWith('-')) tokens = [{ t: '(', fn: null }, t, { t: ')' }];
+  }
+
   function postfix(p) {
+    if (p !== '%') bracketNegAnswer();
     justEvaluated = false;
     if (!isEnd(last()) || full()) { nudge(); return; }
     tidy(last());
@@ -1061,7 +1079,8 @@
     startFresh();
     if (full()) return;
     if (isEnd(last())) { tidy(last()); tokens.push(op('×')); }
-    tokens.push(num(s));
+    if (s.startsWith('-')) tokens.push({ t: '(', fn: null }, num(s), { t: ')' });
+    else tokens.push(num(s));
   }
 
   function negate() {
@@ -1278,7 +1297,8 @@
   function copyResult() {
     const r = evaluate(tokens);
     if (r.error) { hud(r.error === SYNTAX ? 'Nothing to copy yet' : r.error); return; }
-    const text = comma ? String(r.value).replace('.', ',') : String(r.value); // digits stay 0-9 so it pastes anywhere
+    const plain = Math.abs(r.value) >= EXACT_LIMIT ? Number(r.value.toPrecision(9)).toExponential() : String(r.value);
+    const text = comma ? plain.replace('.', ',') : plain; // digits stay 0-9 so it pastes anywhere
     if (navigator.clipboard) navigator.clipboard.writeText(text).then(() => hud('Copied ' + fmtNum(r.value)), () => hud("Couldn't copy"));
     else hud("Couldn't copy");
   }
