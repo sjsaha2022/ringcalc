@@ -43,6 +43,7 @@ Add each change under **Unreleased** as you make it. When you release, rename th
 - On a weak connection, the installed app could sit on a blank screen until the network gave up, which can take a minute or more. It now waits 3 seconds at most, then opens from the copy saved on the phone, and the network's answer still updates that copy for next time. Saved fonts and icons are used straight away instead of waiting on the network, and refreshed in the background.
 - Offline, an icon that wasn't saved came back as the app's page. The home screen and maskable icons are now saved too, a redirect (such as a Wi-Fi sign-in page) is never saved over the app, and links with ?tags no longer each save another copy of the page.
 - The offline support now also runs on localhost, so `npm start` tests it.
+- A new version of the service worker deleted every other offline cache on the site, not only ringcalc's older ones. On GitHub Pages the site is shared with other projects, so it could delete their offline copies too. It now removes only caches named `calculator-…`.
 
 ## [1.2.0] - 2026-12-03
 

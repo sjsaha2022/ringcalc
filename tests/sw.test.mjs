@@ -19,7 +19,8 @@ function deferred() {
   return { promise, resolve, reject };
 }
 
-function load({ cached = {} } = {}) {
+function load({ cached = {}, cacheNames = [] } = {}) {
+  const names = new Set(cacheNames);
   const store = new Map(Object.entries(cached).map(([path, body]) => [BASE + path, page(body)]));
   const key = req => (typeof req === 'string' ? req : req.url).split('?')[0];
   const cache = {
@@ -37,7 +38,7 @@ function load({ cached = {} } = {}) {
       skipWaiting: () => Promise.resolve(),
       clients: { claim: () => Promise.resolve() },
     },
-    caches: { open: () => Promise.resolve(cache), match: cache.match, keys: () => Promise.resolve([]), delete: () => Promise.resolve(true) },
+    caches: { open: () => Promise.resolve(cache), match: cache.match, keys: () => Promise.resolve([...names]), delete: k => Promise.resolve(names.delete(k)) },
     fetch: () => { network = deferred(); return network.promise; },
     setTimeout: (fn, ms) => { timers.push({ fn, ms, live: true }); return timers.length - 1; },
     clearTimeout: id => { if (timers[id]) timers[id].live = false; },
@@ -65,7 +66,9 @@ function load({ cached = {} } = {}) {
       wait: async () => { for (const t of timers) if (t.live && t.ms === SLOW_MS) { t.live = false; t.fn(); } await flush(); },
     };
   }
-  return { request, store, timers };
+  // Runs the activate step, as when a new version of the worker takes over
+  async function activate() { const waits = []; listeners.activate({ waitUntil: p => waits.push(p) }); await Promise.all(waits); }
+  return { request, store, timers, activate, names };
 }
 
 describe('service worker', () => {
@@ -200,5 +203,11 @@ describe('service worker', () => {
 
   test('the app icons are saved for offline use', () => {
     for (const f of ['icon-maskable-512.png', 'apple-touch-icon.png']) assert.ok(SOURCE.includes(`'${f}'`), f);
+  });
+  test("a new version clears only ringcalc's older caches, not other apps' on the same site", async () => {
+    const current = SOURCE.match(/const CACHE = '([^']+)'/)[1];
+    const sw = load({ cacheNames: ['calculator-v4', 'calculator-v17', current, 'other-app-v1', 'workbox-precache'] });
+    await sw.activate();
+    assert.deepEqual([...sw.names].sort(), [current, 'other-app-v1', 'workbox-precache'].sort());
   });
 });
