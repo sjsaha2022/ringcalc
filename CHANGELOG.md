@@ -35,6 +35,7 @@ Add each change under **Unreleased** as you make it. When you release, rename th
 - Answers with 13 to 15 digits lost their last digits: 1,234,567,890,123 + 1 showed 1,234,567,890,120.
 - Pressing minus after xʸ replaced the power instead of starting a negative one, so 2^−2 worked out as 2 − 2.
 - −8^(1÷3) said "Not defined" instead of giving −2.
+- In Scientific mode on iPhones, and on short or zoomed screens, the top of the display could be cut off: the number shrank to fit the width but not the height. It now fits both, and refits whenever the display changes size, such as when the scientific keys slide open.
 
 ## [1.1.0] - 2026-12-03
 

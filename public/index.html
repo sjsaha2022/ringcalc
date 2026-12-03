@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <!-- Content Security Policy: only this page's own scripts and styles may run. Written by tools/csp.mjs (npm run csp) -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-Mq5wMOoCydV+zkETYrtDFc1cBzonCK1Dzc/7frMl9CI=' 'sha256-OJKLYCp9C7pzQ7axzXzYhhZ6XIkyaQQxhgpl0q4Gmqc='; style-src 'sha256-ZzAezoksulXkBWfKq5/EKERM1ZsRmBVfimJFYO+ccNk='; img-src 'self' data:; font-src 'self'; connect-src 'self'; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-Mq5wMOoCydV+zkETYrtDFc1cBzonCK1Dzc/7frMl9CI=' 'sha256-io7yAdo9+pXhtZhgyIAydpwKsNPA/5/Vp7WniuI6cX8='; style-src 'sha256-ZzAezoksulXkBWfKq5/EKERM1ZsRmBVfimJFYO+ccNk='; img-src 'self' data:; font-src 'self'; connect-src 'self'; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
 <title>ringcalc</title>
 <meta name="description" content="A fast, simple calculator that works offline. Keyboard friendly, remembers your history, comes in fun themes and installs to your home screen.">
 <meta name="theme-color" content="#0b0d1a">
@@ -966,16 +966,36 @@
 
   // ---------- Rendering ----------
   // Shrink the number until it fits on one line; only very long sums wrap
+  // Sizes the number to fit the display, across and down. The height matters when the
+  // scientific keys leave little room: on a short or zoomed phone, or an iPhone, whose notch
+  // and home bar take space at the top and bottom, the top of the display was cut off.
+  const prevBox = $('prev');
+  const tooWide = () => exprEl.scrollWidth > exprEl.clientWidth + 1;
+  // Content overflows the display's top (it is laid out from the bottom up), or the previous
+  // sum runs into the DEG and M tags in the top-left corner
+  const tags = [...displayEl.querySelectorAll('.tag')];
+  function tooTall() {
+    const top = prevBox.getBoundingClientRect().top, text = prevEl.getBoundingClientRect();
+    let limit = displayEl.getBoundingClientRect().top;
+    for (const t of tags) {
+      const r = t.getBoundingClientRect();
+      if (r.height && text.width && r.right > text.left) limit = Math.max(limit, r.bottom); // shown, and in the way
+    }
+    return top < limit;
+  }
   function fit() {
     const max = mode === 'sci' ? 60 : window.innerHeight < 700 ? 60 : 76;
     let size = max;
     exprEl.classList.remove('wrap');
     exprEl.style.fontSize = size + 'px';
-    while (exprEl.scrollWidth > exprEl.clientWidth + 1 && size > 30) {
+    while ((tooWide() || tooTall()) && size > 30) {
       size -= 2; exprEl.style.fontSize = size + 'px';
     }
-    if (exprEl.scrollWidth > exprEl.clientWidth + 1) exprEl.classList.add('wrap');
+    if (tooWide()) exprEl.classList.add('wrap');
   }
+  // Fit again whenever the display changes size: the scientific keys sliding open or closed,
+  // turning the phone, or the safe areas settling when the app starts
+  if (window.ResizeObserver) new ResizeObserver(() => fit()).observe(displayEl);
 
   function render() {
     let html = tokens.length ? tokens.map(tokHTML).join('') : '0';
