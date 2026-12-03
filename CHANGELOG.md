@@ -12,6 +12,38 @@ Add each change under **Unreleased** as you make it. When you release, rename th
 
 ## [Unreleased]
 
+### Added
+- Arrow keys move the choice in the Basic/Scientific switch and the numerals list, and Tab stops only on the chosen one.
+- Tests for the service worker, the keyboard, screen reader output and damaged saved history. 246 tests, up from 173.
+
+### Changed
+- Minus after × or ÷ now starts a negative number, as it already did after a power: 3 × −5 is −15. Pressing another operator after it still changes your mind: 3 × − + 2 is 5.
+- ± works on brackets and functions: sin(30) then ± is −sin(30).
+- Screen readers can read the sum and the live answer on the display, not only the answer after =.
+- In the Sunset and Ocean themes the + − × ÷ symbols are dark, and in Candy and Paper the grey text is darker, so all of them meet the WCAG AA contrast minimums. The tape's sums are no longer faded further.
+- The Basic/Scientific switch has a taller touch area.
+
+### Fixed
+- A minus in front of a bracket, a function, π, e or Ans was taken as −0, so −(2 + 3), −sin(30) and −π all came to 0, and 2^−(1 + 2) to 1. They now give −5, −0.5, −3.14159265359 and 0.125.
+- Numbers over about 10 billion lost their decimals: 123,456,789,012 + 0.45 showed 123,456,789,012. Big numbers now keep up to 15 significant digits.
+- (−8)^(1 ÷ 3) said "Not defined"; odd roots of negative numbers now work with ^ as they did with ʸ√, so it is −2. 0^−1 now says "Can't divide by 0".
+- = on a number on its own did nothing: the next digit joined onto it (5 = 3 made 53), Ans didn't change, Roman numerals didn't show and screen readers heard nothing.
+- A digit after Ans, MR or Rand joined onto the recalled number (MR of 5, then 2, made 52). It now multiplies, as after π. ± on a negative recalled number now works too.
+- In degrees, whole turns come off before sin, cos and tan, so sin 36,000,000° is exactly 0 and tan 90° stays "Not defined" however many turns are added. In radians, a tiny angle keeps its tiny sine instead of becoming 0.
+- Enter on a button reached with Tab worked out the sum instead of pressing the button, so keyboard users couldn't open History or Settings. After clicking a key, Enter still means =.
+- With History or Settings open, Tab moved onto the keys behind the sheet.
+- The same answer twice in a row (2 + 3, then 1 + 4) was only announced once by screen readers. Number words in an Indian script are now read in that script's language.
+- With 30 sums in history, the tape could stop updating when answers repeated.
+- A damaged history entry saved in the browser could stop the app starting. Saved history is now checked when it loads.
+- Ctrl+C didn't copy with Caps Lock on, and P and E didn't type π and e.
+- Holding ⌫ cleared everything even after sliding your finger off it.
+- On a short landscape screen a very long sum ran under the DEG and M tags; its first lines now fade out instead. The M tag no longer overlaps DEG in wider fonts.
+- Fitting the number to the display took up to 45 layout passes per key press; it now takes about 6.
+- More animations stop when the system asks for reduced motion.
+- On a weak connection, the installed app could sit on a blank screen until the network gave up, which can take a minute or more. It now waits 3 seconds at most, then opens from the copy saved on the phone, and the network's answer still updates that copy for next time. Saved fonts and icons are used straight away instead of waiting on the network, and refreshed in the background.
+- Offline, an icon that wasn't saved came back as the app's page. The home screen and maskable icons are now saved too, a redirect (such as a Wi-Fi sign-in page) is never saved over the app, and links with ?tags no longer each save another copy of the page.
+- The offline support now also runs on localhost, so `npm start` tests it.
+
 ## [1.2.0] - 2026-12-03
 
 Numbers made for India and the rest of the world, layouts made for every screen, and a round of maths and display fixes. 173 automated tests, up from 75.

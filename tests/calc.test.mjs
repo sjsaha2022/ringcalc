@@ -391,3 +391,141 @@ describe('tape of recent sums (shown in landscape)', () => {
     assert.equal(tape(c).length, 12);
   });
 });
+
+describe('a minus in front of brackets, functions, π and Ans', () => {
+  // A minus typed before something other than a digit used to become "−0", so −(2 + 3) was 0
+  const cases = [
+    ['- ( 2 + 3 ) =', `${MINUS}5`],
+    ['- fn:sin 3 0 ) =', `${MINUS}0.5`],
+    ['- const:π =', `${MINUS}3.14159265359`],
+    ['2 op:^ - ( 1 + 2 ) =', '0.125'],
+    ['- ( 2 ) post:² =', `${MINUS}4`],         // like −2², the minus applies last
+    ['2 × ( - fn:sin 3 0 ) ) =', `${MINUS}1`],
+    ['neg ( 2 + 3 ) =', `${MINUS}5`],
+    ['3 × - 5 =', `${MINUS}15`],               // minus after × or ÷ starts a negative number
+    ['3 ÷ - 2 =', `${MINUS}1.5`],
+    ['3 × - + 2 =', '5'],                      // another operator replaces both: 3 + 2
+    ['5 + × 3 =', '15'],                       // other operators still replace each other
+    ['fn:sin 3 0 ) neg =', `${MINUS}0.5`],     // ± after a bracket puts the minus on it
+    ['( 2 + 3 ) neg neg =', '5'],
+    ['neg neg 5 =', '5'],
+  ];
+  for (const [keys, want] of cases) test(keys, () => assert.equal(sci(keys).display, want));
+
+  test('the display shows the minus on the bracket', () => assert.equal(sci('- ( 2 + 3').display, `${MINUS}(2 + 3)`));
+  test('− then Ans', () => assert.equal(sci('2 + 3 = clear - ans =').display, `${MINUS}5`));
+  test('− then a negative Ans makes it positive', () => assert.equal(sci('0 - 5 = clear - ans =').display, '5'));
+  test('backspace on −( leaves the minus', () => assert.equal(sci('- ( back 4 =').display, `${MINUS}4`));
+});
+
+describe('numbers from Ans, memory and Rand', () => {
+  test('a digit after MR multiplies instead of joining on', () => assert.equal(sci('5 m+ clear mr 2 =').display, '10'));
+  test('a digit after Ans multiplies', () => assert.equal(sci('2 + 3 = clear ans 2 =').display, '10'));
+  test('± on a negative memory value takes off the minus and brackets', () => assert.equal(sci('- 5 m+ clear mr neg').display, '5'));
+  test('backspace removes the whole recalled number', () => assert.equal(sci('5 m+ clear 1 + mr back').display, '1 + '));
+});
+
+describe('= on a number on its own', () => {
+  test('a new digit starts a new number', () => assert.equal(typed('5=3'), '3'));
+  test('it becomes Ans', () => assert.equal(sci('7 = clear ans').display, '7'));
+  test('Roman numerals show', () => {
+    const c = makeCalc(); c.raw.setRoman(true); c.type('2026=');
+    assert.equal(c.preview, 'MMXXVI');
+  });
+  test('screen readers hear it', () => assert.equal(makeCalc().type('5+=').announced, '5'));
+  test("it isn't added to history", () => assert.equal(makeCalc().type('5=').storage.get('calculator-history'), undefined));
+});
+
+describe('decimals on big numbers', () => {
+  const cases = [
+    ['123456789012+0.45=', '123,456,789,012.45'],
+    ['999999999999+0.6=', '999,999,999,999.6'],
+    ['12345678901.25+1=', '12,345,678,902.25'],
+    ['0.1+0.2=', '0.3'],                         // small numbers still hide floating-point noise
+    ['1÷3=', '0.333333333333'],
+  ];
+  for (const [input, want] of cases) test(input, () => assert.equal(typed(input), want));
+});
+
+describe('powers and trig edge cases', () => {
+  const cases = [
+    ['( - 8 ) op:^ ( 1 ÷ 3 ) =', `${MINUS}2`],   // an odd root of a negative
+    ['0 - 8 = op:^ ( 1 ÷ 3 ) =', `${MINUS}2`],   // the same with a negative answer
+    ['( - 8 ) op:^ ( 2 ÷ 3 ) =', '4'],
+    ['( - 3 2 ) op:^ 0 . 2 =', `${MINUS}2`],
+    ['fn:sin 3 6 0 0 0 0 0 0 ) =', '0'],         // 100,000 whole turns
+    ['fn:cos 3 6 0 0 0 0 0 0 0 ) =', '1'],
+    ['fn:sin - 9 0 ) =', `${MINUS}1`],
+    ['angle fn:sin 1 ÷ 1 0 op:^ 1 3 ) =', '1e−13'], // a tiny angle in radians keeps its sine
+    ['angle fn:sin const:π ) =', '0'],
+  ];
+  for (const [keys, want] of cases) test(keys, () => assert.equal(sci(keys).display, want));
+  const errors = [
+    ['( - 8 ) op:^ 0 . 5 =', 'Not defined'],     // an even root of a negative
+    ['fn:tan 9 0 0 0 0 0 0 9 0 ) =', 'Not defined'], // tan 90° after many turns
+    ['0 op:^ - 1 =', "Can't divide by 0"],
+  ];
+  for (const [keys, want] of errors) test(keys, () => assert.equal(sci(keys).preview, want));
+});
+
+describe('history saved by an older or damaged copy', () => {
+  const load = h => makeCalc({ saved: { 'calculator-history': JSON.stringify(h) } });
+  const bad = [
+    [{ result: 123 }],                                          // a number, not text
+    [{ result: '5', tokens: [{ t: '(', fn: 'bad' }] }],         // a function that doesn't exist
+    [{ result: '<b>1</b>', tokens: [] }],                       // markup
+    { not: 'a list' },
+  ];
+  for (const h of bad) test(`starts, and ignores ${JSON.stringify(h)}`, () => assert.equal(load(h).keys('ans').display, '0'));
+  test('keeps the good entries', () => assert.equal(load([null, { result: '7', tokens: [{ t: 'num', v: '7' }] }]).keys('ans').display, '7'));
+  test('keeps entries saved as text by the first version', () => assert.equal(load([{ result: '9', expr: '4+5' }]).keys('ans').display, '9'));
+});
+
+describe('the tape keeps up when history is full', () => {
+  test('three answers of 5 in a row each show at the top', () => {
+    const c = makeCalc();
+    for (let n = 0; n < 31; n++) c.type(`${n}+1=`);
+    c.type('2+3=').type('1+4=').type('0+5=');
+    const first = c.el('tape').children[0].children[0].children[0].textContent;
+    assert.equal(first, '1 + 4 =');
+  });
+});
+
+describe('keyboard', () => {
+  test('Enter works out the sum', () => {
+    const c = makeCalc().type('2+3');
+    c.keydown('Enter');
+    assert.equal(c.display, '5');
+  });
+  test('Enter on a button reached with Tab is left to the button', () => {
+    const c = makeCalc().type('2+3');
+    assert.equal(c.keydown('Enter', { focused: 'keyboard' }), false);
+    assert.equal(c.display, '2 + 3');
+  });
+  test('Enter after clicking a key still works out the sum', () => {
+    const c = makeCalc().type('2+3');
+    c.keydown('Enter', { focused: 'mouse' });
+    assert.equal(c.display, '5');
+  });
+});
+
+describe('screen readers', () => {
+  test('the same answer twice is announced twice', () => {
+    const c = makeCalc().type('2+3=');
+    const first = c.announced;
+    c.type('1+4=');
+    assert.notEqual(c.announced, first);
+    assert.equal(c.announced.trim(), '5');
+  });
+  test('number words in an Indian script are marked with their language', () => {
+    const c = makeCalc();
+    c.raw.applyNumerals('deva');
+    c.type('25000000=');
+    assert.equal(c.el('announce').lang, 'hi');
+    assert.equal(c.el('preview').lang, 'hi');
+  });
+  test('English words are not marked', () => {
+    const c = makeCalc().type('25000000=');
+    assert.equal(c.el('announce').lang, '');
+  });
+});

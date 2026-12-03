@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <!-- Content Security Policy: only this page's own scripts and styles may run. Written by tools/csp.mjs (npm run csp) -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-Mq5wMOoCydV+zkETYrtDFc1cBzonCK1Dzc/7frMl9CI=' 'sha256-ST2Y2iP+hXvdsFWo6v8u0FyUAoB5JoiT+zZPLmffT3E='; style-src 'sha256-7PHxA3ikGIyey2F4ljhU4+MsryHSmAsN3k8Fa//m5l4='; img-src 'self' data:; font-src 'self'; connect-src 'self'; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-Mq5wMOoCydV+zkETYrtDFc1cBzonCK1Dzc/7frMl9CI=' 'sha256-xNpsF7XBmK/HZbcKlyiY+RctZXBdmWO2BTjd7INwzGU='; style-src 'sha256-bTK2dH3DbKoWB0YhD0TFgJbgbGnu1EQs9n/6k4an36E='; img-src 'self' data:; font-src 'self'; connect-src 'self'; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
 <title>ringcalc</title>
 <meta name="description" content="A fast, simple calculator that works offline. Keyboard friendly, remembers your history, comes in fun themes and installs to your home screen.">
 <meta name="theme-color" content="#0b0d1a">
@@ -74,7 +74,7 @@
   [data-theme="sunset"] {
     --bg: #1a0b16; --bg2: #43142f; --shell: #220d1c;
     --ink: #fff1ea; --muted: #d9a3b0;
-    --op: #ff8a5c; --op-ink: #ffffff; --eq: #ffc857; --eq-ink: #2a0f14; --clear: #ff4d8d;
+    --op: #ff8a5c; --op-ink: #2a0f14; --eq: #ffc857; --eq-ink: #2a0f14; --clear: #ff4d8d;
     --k-num: #3a1730; --k-fn: #62284a; --k-fn-ink: #fff1ea;
     --f1: #ff4d8d; --f2: #ffd166;
   }
@@ -89,7 +89,7 @@
   [data-theme="ocean"] {
     --bg: #021320; --bg2: #06395a; --shell: #04192b;
     --ink: #e6fbff; --muted: #86b7c9;
-    --op: #1fa8ff; --op-ink: #ffffff; --eq: #2ef2c9; --eq-ink: #021320; --clear: #ff8a7a;
+    --op: #1fa8ff; --op-ink: #021320; --eq: #2ef2c9; --eq-ink: #021320; --clear: #ff8a7a;
     --k-num: #0b2d45; --k-fn: #154e70; --k-fn-ink: #e6fbff;
     --f1: #0077ff; --f2: #2ef2c9;
   }
@@ -102,7 +102,7 @@
   }
   [data-theme="candy"] {
     --bg: #ffd6ec; --bg2: #fff4fa; --shell: #fff7fb;
-    --ink: #4a1d3f; --muted: #a0729a;
+    --ink: #4a1d3f; --muted: #7c4d77;
     --op: #e0399a; --op-ink: #ffffff; --eq: #8b6cff; --eq-ink: #ffffff; --clear: #ff4f6d;
     --k-num: #ffffff; --k-fn: #ffd3ea; --k-fn-ink: #4a1d3f;
     --f1: #ff8fd0; --f2: #8fd3ff;
@@ -112,7 +112,7 @@
   }
   [data-theme="paper"] {
     --bg: #e7e0d0; --bg2: #f6f2e8; --shell: #fbf8f1;
-    --ink: #2b2a26; --muted: #857f70;
+    --ink: #2b2a26; --muted: #635e52;
     --op: #c2410c; --op-ink: #ffffff; --eq: #2b2a26; --eq-ink: #fbf8f1; --clear: #b91c1c;
     --k-num: #fffdf7; --k-fn: #e9e2d1; --k-fn-ink: #2b2a26;
     --f1: #a39c8a; --f2: #c2410c;
@@ -221,12 +221,17 @@
     text-shadow: 0 0 calc(var(--glow) * 16px) color-mix(in srgb, var(--ink) calc(var(--glow) * 60%), transparent);
   }
   #expr.wrap { white-space: normal; word-break: break-all; }
+  #expr.cut {
+    -webkit-mask-image: linear-gradient(to bottom, transparent var(--cut), #000 calc(var(--cut) + .6em));
+    mask-image: linear-gradient(to bottom, transparent var(--cut), #000 calc(var(--cut) + .6em));
+  }
   #expr .op { color: var(--op); font-weight: 400; }
   #expr .fnc { color: var(--op); }
   #expr .ghost { color: var(--muted); opacity: .45; } /* brackets that will close for you */
   .display { position: relative; }
+  /* DEG and M sit side by side in the top-left corner, however wide the font makes them */
+  .tags { position: absolute; left: 6px; top: 2px; display: flex; gap: 6px; }
   .tag {
-    position: absolute; left: 6px; top: 2px;
     font: 600 12px var(--sys); letter-spacing: .08em; color: var(--muted);
     padding: 3px 7px; border-radius: 6px; background: var(--fill);
   }
@@ -302,6 +307,8 @@
     background: none; border: 0; padding: 0 12px; min-height: 30px; border-radius: 8px;
     transition: color .25s;
   }
+  /* A taller invisible touch area than the 30px the bar has room for */
+  .seg button::after { content: ''; position: absolute; inset: -7px 0; }
   .seg button[aria-checked="true"] { color: var(--ink); font-weight: 600; }
   .seg button:focus-visible { outline: 2px solid var(--op); outline-offset: 1px; }
   .seg .thumb {
@@ -323,7 +330,7 @@
   .sci-keys { display: grid; grid-template-columns: repeat(6, 1fr); gap: 8px; }
   /* Memory gets its own row of four, so it reads as one group */
   .mem-keys { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-top: 8px; }
-  .tag.mem { left: 52px; color: var(--op); }
+  .tag.mem { color: var(--op); }
   /* A fourth, quieter tone: between the digits and the function keys */
   .key.sk {
     aspect-ratio: auto; height: clamp(34px, 5.4vh, 46px);
@@ -382,7 +389,7 @@
   }
   .tape button:focus-visible { outline: 2px solid var(--op); outline-offset: 2px; }
   .tape .e, .tape .r { display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  .tape .e { font-size: 13px; color: var(--muted); opacity: .8; }
+  .tape .e { font-size: 13px; color: var(--muted); }
   .tape .r { font-size: 17px; color: var(--muted); }
   @media (hover: hover) { .tape button:hover .r { opacity: 1; } }
 
@@ -467,7 +474,6 @@
     #preview { font-size: 30px; min-height: 40px; }
     #preview.both { font-size: 26px; }
     .tag { font-size: 14px; }
-    .tag.mem { left: 60px; }
     .bar { min-height: 56px; }
     .glyph { width: 52px; height: 52px; }
     .glyph svg { width: 28px; height: 28px; }
@@ -615,7 +621,7 @@
   .hud svg { width: 18px; height: 18px; color: var(--eq); flex: none; }
 
   @media (prefers-reduced-motion: reduce) {
-    .sheet, .scrim, .hud, .key, .glyph { transition: none; }
+    .sheet, .scrim, .hud, .key, .glyph, .seg button, .seg .thumb, .sci-wrap, .switch, .switch::after { transition: none; }
     .display.slide #expr, .shake { animation: none; }
   }
   [hidden] { display: none !important; }
@@ -643,11 +649,13 @@
 
       <ol class="tape" id="tape" aria-label="Recent calculations"></ol>
       <div class="display" id="display" title="Swipe sideways to delete · click to copy">
-        <div class="tag" id="angleTag" aria-hidden="true">DEG</div>
-        <div class="tag mem" id="memTag" aria-hidden="true" hidden>M</div>
+        <div class="tags" aria-hidden="true">
+          <div class="tag" id="angleTag">DEG</div>
+          <div class="tag mem" id="memTag" hidden>M</div>
+        </div>
         <div id="prev"><bdi id="prevText"></bdi></div>
-        <div id="expr" aria-hidden="true">0</div>
-        <div id="preview" aria-hidden="true"></div>
+        <div id="expr">0</div>
+        <div id="preview"></div>
       </div>
       <div class="sr" id="announce" aria-live="polite"></div>
 
@@ -836,8 +844,12 @@
   // ---------- State ----------
   // The expression is a list of tokens:
   //   { t: 'num', v: '12.5' }        a number (the last one may still be being typed)
+  //   { t: 'num', v: '-0' }          a minus sign on its own, waiting for what it applies to
+  //   { t: 'num', v: '5', fixed }    a number from Ans, memory or Rand: typing a digit after
+  //                                  it starts a new number (2 × Ans then 3 is not Ans3)
   //   { t: 'op', v: '+' }            + - × ÷ ^ yroot
-  //   { t: '(', fn: 'sin' | null }   an opening bracket, optionally of a function
+  //   { t: '(', fn: 'sin' | null, neg }  an opening bracket, optionally of a function;
+  //                                  neg puts a minus in front: −(2 + 3), −sin(30)
   //   { t: ')' }
   //   { t: 'post', v: '²' }          applies to what comes before: ² ³ ! ⁻¹ %
   //   { t: 'const', v: 'π', neg }    π or e
@@ -856,15 +868,22 @@
   const num = v => ({ t: 'num', v });
   const op = v => ({ t: 'op', v });
   const last = () => tokens[tokens.length - 1];
+  // A minus typed before anything it can apply to (−, then a number, bracket, π or Ans)
+  const lonelyMinus = t => !!t && t.t === 'num' && t.v === '-0';
   // True when the token ends a value, so an operator may follow it
-  const isEnd = t => !!t && (t.t === 'num' || t.t === 'const' || t.t === ')' || t.t === 'post');
+  const isEnd = t => !!t && ((t.t === 'num' && !lonelyMinus(t)) || t.t === 'const' || t.t === ')' || t.t === 'post');
   const openCount = list => list.reduce((n, t) => n + (t.t === '(' ? 1 : t.t === ')' ? -1 : 0), 0);
   const tidy = t => { if (t && t.t === 'num') t.v = t.v.replace(/\.$/, ''); }; // "5." → "5"
 
   // ---------- Maths (a small parser, no eval) ----------
-  // 12 significant digits hides floating-point noise (0.1 + 0.2 = 0.3). Past 12 whole-number
-  // digits that would round away real digits (1,234,567,890,123 + 1), so keep 15 there.
-  const round = v => { const r = Number(v.toPrecision(Math.abs(v) < 1e12 ? 12 : 15)); return Object.is(r, -0) ? 0 : r; };
+  // 12 significant digits hides floating-point noise (0.1 + 0.2 = 0.3). Big numbers keep 4
+  // more than their whole-number digits, up to 15, so their decimals aren't rounded away:
+  // 123,456,789,012 + 0.45 is …012.45, not …012.
+  const round = v => {
+    const a = Math.abs(v), whole = a >= 1 ? Math.floor(Math.log10(a)) + 1 : 0;
+    const r = Number(v.toPrecision(Math.min(15, Math.max(12, whole + 4))));
+    return Object.is(r, -0) ? 0 : r;
+  };
   // Above 15 digits a number can't be held exactly, so it is shown as 9.9999998e15 rather than
   // a long run of digits that looks exact but isn't (99,999,999² ends in …001, not …000)
   const EXACT_LIMIT = 1e15;
@@ -886,13 +905,37 @@
     if (!t.length) return { value: 0 };
     let i = 0;
     const peek = () => t[i];
-    const toRad = x => (angle === 'deg' ? x * Math.PI / 180 : x);
     const fromRad = x => (angle === 'deg' ? x * 180 / Math.PI : x);
-    const snap = x => (Math.abs(x) < 1e-12 ? 0 : x); // sin 180° is 0, not 1.2e-16
+    // In degrees, whole turns come off first and the quarter turns are exact, so sin 180° and
+    // sin 36,000,000° are 0, and tan 90° is not defined however many turns are added.
+    // In radians, sin π is 0 rather than 1.2e-16, but a tiny angle keeps its tiny sine.
+    const QUARTER = { sin: [0, 1, 0, -1], cos: [1, 0, -1, 0], tan: [0, NaN, 0, NaN] };
+    const trig = (name, f) => x => {
+      if (angle === 'deg') {
+        const d = ((x % 360) + 360) % 360;
+        if (d % 90 === 0) { const q = QUARTER[name][d / 90]; return Number.isNaN(q) ? fail(NOT_DEFINED) : q; }
+        return f(d * Math.PI / 180);
+      }
+      if (name === 'tan' && Math.abs(Math.cos(x)) < 1e-12) fail(NOT_DEFINED);
+      const r = f(x);
+      return Math.abs(x) > 1e-6 && Math.abs(r) < 1e-12 ? 0 : r;
+    };
+    // Powers of negative numbers: (−8)^(1 ÷ 3) is the odd root −2, but (−8)^0.5 has no answer
+    const pow = (x, y) => {
+      if (x === 0 && y < 0) fail("Can't divide by 0");
+      if (x < 0 && !Number.isInteger(y)) {
+        for (let q = 3; q < 100; q += 2) { // y = p ÷ q with q odd
+          const p = Math.round(y * q);
+          if (Math.abs(y * q - p) < 1e-9) { const m = Math.pow(-x, y); return p % 2 ? -m : m; }
+        }
+        fail(NOT_DEFINED);
+      }
+      return Math.pow(x, y);
+    };
     const FN = {
-      sin: x => snap(Math.sin(toRad(x))),
-      cos: x => snap(Math.cos(toRad(x))),
-      tan: x => { const r = toRad(x); if (Math.abs(Math.cos(r)) < 1e-12) fail(NOT_DEFINED); return snap(Math.tan(r)); },
+      sin: trig('sin', Math.sin),
+      cos: trig('cos', Math.cos),
+      tan: trig('tan', Math.tan),
       asin: x => (Math.abs(x) > 1 ? fail(NOT_DEFINED) : fromRad(Math.asin(x))),
       acos: x => (Math.abs(x) > 1 ? fail(NOT_DEFINED) : fromRad(Math.acos(x))),
       atan: x => fromRad(Math.atan(x)),
@@ -951,7 +994,7 @@
       if (p && p.t === 'op' && (p.v === '^' || p.v === 'yroot')) {
         i++;
         const e = power(); // right to left: 2^3^2 = 2^9
-        return { v: sign * (p.v === '^' ? Math.pow(b.v, e.v) : root(b.v, e.v)), pct: false };
+        return { v: sign * (p.v === '^' ? pow(b.v, e.v) : root(b.v, e.v)), pct: false };
       }
       return { v: sign * b.v, pct: b.pct };
     }
@@ -978,7 +1021,8 @@
         const r = sum();
         if (!peek() || peek().t !== ')') fail(SYNTAX);
         i++;
-        return tok.fn ? { v: FN[tok.fn](r.v), pct: false } : r;
+        // A minus in front of the bracket applies last, like one in front of a number
+        return tok.fn ? { v: FN[tok.fn](r.v), pct: false, neg: !!tok.neg } : { v: r.v, pct: r.pct, neg: !!tok.neg };
       }
       return fail(SYNTAX);
     }
@@ -1032,6 +1076,9 @@
   // lakh grouping (or an Indian script), Western ones otherwise. Four significant digits, with
   // ≈ when that rounds. Returns '' below 1 lakh or 1 million, or when the setting is off.
   const INDIAN_UNITS = [[1e12, 'lakh crore', 2], [1e7, 'crore', 1], [1e5, 'lakh', 0]]; // [size, English, index in words]
+  // The language of each script's number words, for screen readers
+  const WORDS_LANG = { deva: 'hi', beng: 'bn', gujr: 'gu', telu: 'te', guru: 'pa', knda: 'kn', orya: 'or', mlym: 'ml', taml: 'ta' };
+  const wordsLang = () => (words && numerals.words && WORDS_LANG[numerals.id]) || '';
   const WESTERN_UNITS = [[1e15, 'quadrillion'], [1e12, 'trillion'], [1e9, 'billion'], [1e6, 'million']];
   function numberWords(v) {
     if (!words || !Number.isFinite(v)) return '';
@@ -1063,7 +1110,7 @@
         if (tok.v === '^') return '<span class="op">^</span>';
         if (tok.v === 'yroot') return '<span class="op"> ʸ√ </span>';
         return `<span class="op"> ${tok.v === '-' ? '−' : tok.v} </span>`;
-      case '(': return tok.fn ? `<span class="fnc">${L(FN_LABEL[tok.fn])}</span>(` : '(';
+      case '(': return (tok.neg ? '−' : '') + (tok.fn ? `<span class="fnc">${L(FN_LABEL[tok.fn])}</span>(` : '(');
       case ')': return ')';
       case 'post': return tok.v;
     }
@@ -1084,25 +1131,38 @@
   // Content overflows the display's top (it is laid out from the bottom up), or the previous
   // sum runs into the DEG and M tags in the top-left corner
   const tags = [...displayEl.querySelectorAll('.tag')];
-  function tooTall() {
-    const top = prevBox.getBoundingClientRect().top, text = prevEl.getBoundingClientRect();
+  // The highest the text may reach: the display's top, or the bottom of the DEG and M tags
+  // when the text (given) runs into them, or always when no text is given
+  function limitTop(text) {
     let limit = displayEl.getBoundingClientRect().top;
     for (const t of tags) {
       const r = t.getBoundingClientRect();
-      if (r.height && text.width && r.right > text.left) limit = Math.max(limit, r.bottom); // shown, and in the way
+      if (r.height && (!text || (text.width && r.right > text.left))) limit = Math.max(limit, r.bottom);
     }
-    return top < limit;
+    return limit;
   }
+  const tooTall = () => prevBox.getBoundingClientRect().top < limitTop(prevEl.getBoundingClientRect());
+
   function fit() {
     const max = TABLET.matches ? (mode === 'sci' ? 96 : 120) : mode === 'sci' ? 60 : window.innerHeight < 700 ? 60 : 76;
-    let size = max;
-    exprEl.classList.remove('wrap');
-    exprEl.style.fontSize = size + 'px';
-    while ((tooWide() || tooTall()) && size > 30) {
-      size -= 2; exprEl.style.fontSize = size + 'px';
+    exprEl.classList.remove('wrap', 'cut');
+    const fits = size => { exprEl.style.fontSize = size + 'px'; return !tooWide() && !tooTall(); };
+    // The largest even size from 30px up that fits, found by halving the range: a handful of
+    // layouts per key press rather than one for every size tried
+    if (!fits(max)) {
+      let best = 15, lo = 16, hi = max / 2 - 1;
+      while (lo <= hi) { const m = (lo + hi) >> 1; if (fits(m * 2)) { best = m; lo = m + 1; } else hi = m - 1; }
+      exprEl.style.fontSize = best * 2 + 'px';
     }
     if (tooWide()) exprEl.classList.add('wrap');
+    // A very long sum on a short screen still doesn't fit: its first lines fade out under the
+    // top edge and the DEG and M tags, instead of being cut through or drawn behind them
+    if (tooTall()) {
+      const cut = limitTop() - exprEl.getBoundingClientRect().top;
+      if (cut > 0) { exprEl.style.setProperty('--cut', cut + 'px'); exprEl.classList.add('cut'); }
+    }
   }
+
   // Fit again whenever the display changes size: the scientific keys sliding open or closed,
   // turning the phone, or the safe areas settling when the app starts
   if (window.ResizeObserver) new ResizeObserver(() => fit()).observe(displayEl);
@@ -1110,7 +1170,7 @@
   function render() {
     let html = tokens.length ? tokens.map(tokHTML).join('') : '0';
     const open = openCount(tokens);
-    if (open > 0) html += `<span class="ghost">${')'.repeat(open)}</span>`; // brackets = will close for you
+    if (open > 0) html += `<span class="ghost" aria-hidden="true">${')'.repeat(open)}</span>`; // brackets = will close for you
     exprEl.innerHTML = html;
     renderTape();
     fit();
@@ -1137,6 +1197,8 @@
     }
     // A single number, typed or answered, gets its words on its own: 2,50,00,000 → 2.5 crore
     if (!previewEl.textContent && done.length === 1 && done[0].t === 'num') previewEl.textContent = numberWords(Number(done[0].v));
+    // Number words in an Indian script are read in that language; errors and Roman numerals aren't
+    previewEl.lang = previewEl.classList.contains('err') || previewEl.classList.contains('roman') ? '' : wordsLang();
 
     // M on the display while memory holds a number
     const memTag = $('memTag');
@@ -1166,21 +1228,21 @@
   function digit(d) {
     startFresh();
     const t = last();
-    if (t && t.t === 'num') {
+    if (t && t.t === 'num' && !t.fixed) {
       if (/e/i.test(t.v)) { t.v = d; return; }
       if (digitCount(t.v) >= MAX_DIGITS) { nudge(); return; }
       t.v = t.v === '0' ? d : t.v === '-0' ? '-' + d : t.v + d;
       return;
     }
     if (full()) return;
-    if (isEnd(t)) tokens.push(op('×')); // a digit after π or ")" multiplies
+    if (isEnd(t)) tokens.push(op('×')); // a digit after π, ")" or Ans multiplies
     tokens.push(num(d));
   }
 
   function dot() {
     startFresh();
     const t = last();
-    if (t && t.t === 'num') {
+    if (t && t.t === 'num' && !t.fixed) {
       if (/e/i.test(t.v)) { t.v = '0.'; return; }
       if (t.v.includes('.')) { nudge(); return; }
       t.v += '.';
@@ -1195,8 +1257,13 @@
     if (o === '^' || o === 'yroot') bracketNegAnswer();
     justEvaluated = false;
     const t = last();
+    if (lonelyMinus(t)) { // a minus with nothing after it gives way to the new operator
+      if (o === '-') return;
+      tokens.pop(); operator(o); return;
+    }
     if (!t) { if (o === '-') tokens.push(num('-0')); else tokens.push(num('0'), op(o)); return; }
-    if (t.t === 'op' && o === '-' && (t.v === '^' || t.v === 'yroot')) { tokens.push(num('-0')); return; } // 2^−2
+    // Minus after × ÷ ^ or ʸ√ starts a negative number: 3 × −5, 2^−2
+    if (t.t === 'op' && o === '-' && t.v !== '+' && t.v !== '-') { tokens.push(num('-0')); return; }
     if (t.t === 'op') { t.v = o; return; } // change your mind: 5 + × → 5 ×
     if (t.t === '(') { if (o === '-') tokens.push(num('-0')); else nudge(); return; }
     if (full()) return;
@@ -1207,8 +1274,10 @@
   function openBracket(fn) {
     startFresh();
     if (full()) return;
+    const neg = lonelyMinus(last()); // −( or −sin(: the minus goes on the bracket
+    if (neg) tokens.pop();
     tidy(last());
-    tokens.push({ t: '(', fn: fn || null }); // after a number it multiplies: 2(3) = 6
+    tokens.push({ t: '(', fn: fn || null, neg }); // after a number it multiplies: 2(3) = 6
   }
 
   function closeBracket() {
@@ -1235,25 +1304,53 @@
   function constant(c) {
     startFresh();
     if (full()) return;
+    const neg = lonelyMinus(last()); // −π
+    if (neg) tokens.pop();
     tidy(last());
-    tokens.push({ t: 'const', v: c, neg: false }); // 2π reads as 2 × π
+    tokens.push({ t: 'const', v: c, neg }); // 2π reads as 2 × π
   }
 
+  // Ans, memory and Rand. A negative one goes in brackets, so 5 − (−3) doesn't read as 5 − −3;
+  // after a minus on its own, the two signs combine: − then Ans of 5 is −5.
   function insertNumber(s) {
     if (s == null) { nudge(); return; }
     startFresh();
     if (full()) return;
+    if (lonelyMinus(last())) { tokens.pop(); s = s.startsWith('-') ? s.slice(1) : '-' + s; tokens.push({ t: 'num', v: s, fixed: true }); return; }
     if (isEnd(last())) { tidy(last()); tokens.push(op('×')); }
-    if (s.startsWith('-')) tokens.push({ t: '(', fn: null }, num(s), { t: ')' });
-    else tokens.push(num(s));
+    const n = { t: 'num', v: s, fixed: true };
+    if (s.startsWith('-')) tokens.push({ t: '(', fn: null, neg: false }, n, { t: ')' });
+    else tokens.push(n);
+  }
+
+  // The opening bracket that matches the ")" at index end
+  function openingOf(end) {
+    for (let k = end, depth = 0; k >= 0; k--) {
+      if (tokens[k].t === ')') depth++;
+      else if (tokens[k].t === '(' && --depth === 0) return k;
+    }
+    return -1;
   }
 
   function negate() {
     justEvaluated = false;
     const t = last();
     if (!t || t.t === 'op' || t.t === '(') { tokens.push(num('-0')); return; }
+    if (lonelyMinus(t)) { tokens.pop(); return; } // ± twice takes the minus off again
     if (t.t === 'num') { t.v = t.v.startsWith('-') ? t.v.slice(1) : '-' + t.v; return; }
     if (t.t === 'const') { t.neg = !t.neg; return; }
+    if (t.t === ')') {
+      const k = openingOf(tokens.length - 1);
+      if (k < 0) { nudge(); return; }
+      const open = tokens[k], inner = tokens[k + 1];
+      // (−5) from Ans or memory: ± gives 5, without the brackets
+      if (k === tokens.length - 3 && !open.fn && !open.neg && inner.t === 'num' && inner.v.startsWith('-')) {
+        tokens.splice(k, 3, { ...inner, v: inner.v.slice(1) });
+        return;
+      }
+      open.neg = !open.neg; // −(2 + 3), −sin(30)
+      return;
+    }
     nudge();
   }
 
@@ -1261,12 +1358,14 @@
     if (justEvaluated) { clearAll(); return; }
     const t = last();
     if (!t) return;
-    if (t.t === 'num' && !/e/i.test(t.v)) {
+    if (t.t === 'num' && !t.fixed && !/e/i.test(t.v)) {
       const s = t.v.slice(0, -1);
       if (s === '' || s === '-') tokens.pop(); else t.v = s;
       return;
     }
     tokens.pop();
+    // Deleting −( or −π leaves the minus, as typing them did
+    if ((t.t === '(' || t.t === 'const') && t.neg) tokens.push(num('-0'));
   }
 
   function clearAll() { tokens = []; prevTokens = null; prevLegacy = ''; justEvaluated = false; }
@@ -1276,16 +1375,21 @@
     if (!tokens.length || justEvaluated) return;
     while (tokens.length && (last().t === 'op' || last().t === '(')) tokens.pop();
     if (!tokens.length) return;
-    if (tokens.length === 1 && last().t === 'num') { tidy(last()); return; }
+    // A number on its own becomes the answer (for Ans, Roman numerals and screen readers),
+    // but isn't a sum worth keeping in history
+    const single = tokens.length === 1 && last().t === 'num';
     const r = evaluate(tokens);
     if (r.error) return r.error === SYNTAX ? 'Error' : r.error;
     for (let n = openCount(tokens); n > 0; n--) tokens.push({ t: ')' });
-    prevTokens = JSON.parse(JSON.stringify(tokens));
+    prevTokens = single ? null : JSON.parse(JSON.stringify(tokens));
+    prevLegacy = '';
     lastAnswer = String(r.value);
     tokens = [num(lastAnswer)];
     justEvaluated = true;
-    addHistory(prevTokens, lastAnswer);
-    announce(fmtNum(r.value) + (numberWords(r.value) ? ', ' + numberWords(r.value).replace('≈', 'about') : ''));
+    if (!single) addHistory(prevTokens, lastAnswer);
+    const w = numberWords(r.value), lang = w ? wordsLang() : '';
+    announce(fmtNum(r.value) + (w ? ', ' + (lang ? w : w.replace('≈', 'about')) : ''), lang);
+    if (single) return;
     // The result slides in, so the change from sum to answer is easy to follow
     displayEl.classList.remove('slide'); void displayEl.offsetWidth; displayEl.classList.add('slide');
   }
@@ -1321,7 +1425,14 @@
     displayEl.classList.add('shake');
   }
 
-  function announce(text) { $('announce').textContent = text; }
+  // Tells screen readers. The same words twice in a row (5, then another sum that makes 5) would
+  // change nothing and be skipped, so a repeat gets an invisible space. lang names the language
+  // of number words in an Indian script, so they are read in Hindi, Tamil and so on.
+  function announce(text, lang = '') {
+    const el = $('announce');
+    el.lang = lang;
+    el.textContent = el.textContent === text ? text + ' ' : text;
+  }
 
   function press(k) {
     let error;
@@ -1348,7 +1459,7 @@
     else if (k === 'mr') insertNumber(memory === null ? null : String(memory));
     else if (k === 'mc') memoryClear();
     render();
-    if (error) { previewEl.textContent = error; previewEl.classList.add('err'); nudge(); announce(error); }
+    if (error) { previewEl.textContent = error; previewEl.lang = ''; previewEl.classList.add('err'); nudge(); announce(error); }
   }
 
   // ---------- Scientific keys ----------
@@ -1380,10 +1491,25 @@
     if (s) { mode = s.mode === 'sci' ? 'sci' : 'basic'; angle = s.angle === 'rad' ? 'rad' : 'deg'; }
   } catch (e) {}
   function saveMode() { try { localStorage.setItem(MODE_KEY, JSON.stringify({ mode, angle })); } catch (e) {} }
+  // Radio groups (mode, numerals): Tab stops on the chosen one, and arrow keys move the choice
+  function checkRadio(b, on) { b.setAttribute('aria-checked', String(on)); b.tabIndex = on ? 0 : -1; }
+  function arrowRadios(group) {
+    group.addEventListener('keydown', e => {
+      const step = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 }[e.key];
+      const list = [...group.querySelectorAll('[role="radio"]')], i = list.indexOf(e.target);
+      if (!step || i < 0) return;
+      e.preventDefault(); e.stopPropagation();
+      const next = list[(i + step + list.length) % list.length];
+      next.click(); next.focus();
+    });
+  }
+  arrowRadios(document.querySelector('.seg'));
+  arrowRadios($('numList'));
+
   function setMode(m) {
     mode = m === 'sci' ? 'sci' : 'basic';
     document.documentElement.dataset.mode = mode;
-    document.querySelectorAll('.seg button').forEach(b => b.setAttribute('aria-checked', String(b.dataset.mode === mode)));
+    document.querySelectorAll('.seg button').forEach(b => checkRadio(b, b.dataset.mode === mode));
     $('sciWrap').inert = mode !== 'sci';
     saveMode();
     fit(); setTimeout(fit, 400); // again once the panel has finished opening
@@ -1401,10 +1527,16 @@
     buzz(6);
     held = false;
     if (b.dataset.k === 'back') {
+      holdStart = { x: e.clientX, y: e.clientY };
       holdTimer = setTimeout(() => { held = true; clearAll(); render(); buzz(18); }, 550);
     }
   });
   ['pointerup', 'pointerleave', 'pointercancel'].forEach(ev => pad.addEventListener(ev, cancelHold));
+  // Sliding off ⌫ while holding it (onto another key, say) is a change of mind, not a clear
+  let holdStart = null;
+  pad.addEventListener('pointermove', e => {
+    if (holdTimer && holdStart && Math.hypot(e.clientX - holdStart.x, e.clientY - holdStart.y) > 12) cancelHold();
+  });
   pad.addEventListener('click', e => {
     const b = e.target.closest('.key');
     if (!b) return;
@@ -1432,14 +1564,23 @@
     'Enter': '=', '=': '=', 'Backspace': 'back', 'Escape': 'clear', 'Delete': 'clear',
     '%': '%', '.': '.', ',': '.', 'n': 'neg', 'F9': 'neg',
   };
-  const SCI_KEYMAP = { '(': '(', ')': ')', '^': 'op:^', '!': 'post:!', 'p': 'const:π', 'e': 'const:e' };
+  const SCI_KEYMAP = { '(': '(', ')': ')', '^': 'op:^', '!': 'post:!', 'p': 'const:π', 'P': 'const:π', 'e': 'const:e', 'E': 'const:e' };
+  // The control last clicked or tapped. It keeps focus afterwards, but wasn't reached with the
+  // keyboard (:focus-visible can't tell: a key press makes any focused element match it)
+  let clicked = null;
+  document.addEventListener('pointerdown', e => { clicked = e.target.closest && e.target.closest('button, a, input, [role="radio"]'); }, true);
+  const keyboardFocused = el => el !== clicked;
   document.addEventListener('keydown', e => {
+    if (e.key === 'Tab') clicked = null; // focus is moving by keyboard now
     if (e.ctrlKey || e.metaKey || e.altKey) {
-      if ((e.ctrlKey || e.metaKey) && e.key === 'c' && !window.getSelection().toString()) { e.preventDefault(); copyResult(); }
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'c' && !window.getSelection().toString()) { e.preventDefault(); copyResult(); }
       return;
     }
     if (openSheet) { if (e.key === 'Escape') closeSheet(); return; }
-    if (e.target.closest && e.target.closest('.seg') && (e.key === 'Enter' || e.key === ' ')) return;
+    // Enter on a button reached with Tab presses that button. A clicked button keeps focus too,
+    // but after clicking keys Enter still means =.
+    const control = e.target.closest && e.target.closest('button, a, input, [role="radio"]');
+    if (control && (e.key === 'Enter' || e.key === ' ') && keyboardFocused(control)) return;
     if (e.key === 'h' || e.key === 'H') { e.preventDefault(); openHistory(); return; }
     if (e.key === 't' || e.key === 'T') { e.preventDefault(); cycleTheme(e.shiftKey ? -1 : 1); return; }
     if (e.key === 'm' || e.key === 'M') { e.preventDefault(); setMode(mode === 'sci' ? 'basic' : 'sci'); return; }
@@ -1470,10 +1611,12 @@
 
   // ---------- Sheets ----------
   let openSheet = null, opener = null;
+  const appEl = document.querySelector('.app');
   function showSheet(sheet, focusEl) {
     if (openSheet) closeSheet(true);
     opener = document.activeElement;
     openSheet = sheet;
+    appEl.inert = true; // Tab and screen readers stay in the sheet, not the keys behind it
     $('scrim').hidden = false; sheet.hidden = false;
     void sheet.offsetWidth; // let the start position apply before animating in
     $('scrim').classList.add('open'); sheet.classList.add('open');
@@ -1483,6 +1626,7 @@
     const sheet = openSheet;
     if (!sheet) return;
     openSheet = null;
+    appEl.inert = false;
     $('scrim').classList.remove('open'); sheet.classList.remove('open');
     const done = () => { if (!sheet.classList.contains('open')) { sheet.hidden = true; if (!openSheet) $('scrim').hidden = true; } };
     if (instant || matchMedia('(prefers-reduced-motion: reduce)').matches) done(); else setTimeout(done, 420);
@@ -1493,10 +1637,23 @@
   // ---------- History (kept in this browser only) ----------
   let history = [];
   try { history = JSON.parse(localStorage.getItem(HIST_KEY)) || []; } catch (e) { history = []; }
-  if (!Array.isArray(history)) history = [];
-  if (history[0] && typeof history[0].result === 'string') lastAnswer = history[0].result;
+  // Keeps only entries this app could have saved, so a damaged one can't stop the app starting
+  // or put unexpected markup on the display
+  const NUMBER = /^-?(\d+\.?\d*|\.\d+)(e[+-]?\d+)?$/i;
+  const goodToken = k => !!k && typeof k === 'object' && (
+    (k.t === 'num' && typeof k.v === 'string' && (k.v === '-0' || NUMBER.test(k.v) || /^-?\d+\.$/.test(k.v))) ||
+    (k.t === 'op' && ['+', '-', '×', '÷', '^', 'yroot'].includes(k.v)) ||
+    (k.t === '(' && (k.fn == null || Object.prototype.hasOwnProperty.call(FN_LABEL, k.fn))) ||
+    k.t === ')' ||
+    (k.t === 'post' && ['²', '³', '!', '⁻¹', '%'].includes(k.v)) ||
+    (k.t === 'const' && (k.v === 'π' || k.v === 'e')));
+  const goodEntry = h => !!h && typeof h.result === 'string' && NUMBER.test(h.result) &&
+    (Array.isArray(h.tokens) ? h.tokens.every(goodToken) : typeof h.expr === 'string');
+  history = Array.isArray(history) ? history.filter(goodEntry).slice(0, HIST_MAX) : [];
+  if (history[0]) lastAnswer = history[0].result;
 
-  function saveHistory() { try { localStorage.setItem(HIST_KEY, JSON.stringify(history)); } catch (e) {} }
+  let historyVersion = 0; // goes up with every change, so the tape knows to redraw
+  function saveHistory() { historyVersion++; try { localStorage.setItem(HIST_KEY, JSON.stringify(history)); } catch (e) {} }
   function addHistory(sum, result) {
     history.unshift({ tokens: sum, result }); // kept as tokens, so it redraws in any digit set
     history = history.slice(0, HIST_MAX);
@@ -1518,7 +1675,7 @@
   function renderTape() {
     const shown = history.filter(h => h.tokens !== prevTokens).slice(0, TAPE_MAX);
     const skipped = history.findIndex(h => h.tokens === prevTokens);
-    const key = [skipped, shown.length, shown[0] && shown[0].result, history.length, numerals.id, comma, lakh].join('|');
+    const key = [historyVersion, skipped, numerals.id, comma, lakh].join('|');
     if (key === tapeKey) return;
     tapeKey = key;
     const tape = $('tape');
@@ -1612,7 +1769,7 @@
       if (/^[0-9]$/.test(b.dataset.k)) b.textContent = numerals.digits[b.dataset.k];
       else if (b.dataset.k === '.') b.textContent = decSign();
     });
-    document.querySelectorAll('#numList .row').forEach(b => b.setAttribute('aria-checked', String(b.dataset.num === numerals.id)));
+    document.querySelectorAll('#numList .row').forEach(b => checkRadio(b, b.dataset.num === numerals.id));
     saveNumerals();
     render();
     if (openSheet === $('histView')) renderHistory();
@@ -1656,7 +1813,8 @@
   };
 
   // ---------- Offline support ----------
-  if ('serviceWorker' in navigator && location.protocol === 'https:') {
+  // HTTPS, or localhost while developing (npm start), so the offline copy can be tested there too
+  if ('serviceWorker' in navigator && window.isSecureContext) {
     window.addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));
   }
 })();

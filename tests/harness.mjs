@@ -42,15 +42,17 @@ class FakeEl {
   getBoundingClientRect() { return { top: 0, left: 0, right: 0, bottom: 0, width: 0, height: 0 }; }
 }
 
-// A fresh calculator, with nothing saved from earlier
-export function makeCalc() {
+// A fresh calculator. saved is what this browser kept from earlier visits, by storage key.
+export function makeCalc({ saved = {} } = {}) {
   const byId = new Map();
   const getEl = id => { if (!byId.has(id)) byId.set(id, new FakeEl(id)); return byId.get(id); };
-  const store = new Map();
+  const store = new Map(Object.entries(saved));
+  const listeners = {};
   const document = {
     documentElement: new FakeEl('html'), body: new FakeEl('body'), activeElement: null,
     getElementById: getEl, createElement: () => new FakeEl(),
-    querySelector: () => new FakeEl(), querySelectorAll: () => [], addEventListener() {},
+    querySelector: () => new FakeEl(), querySelectorAll: () => [],
+    addEventListener: (type, fn) => { (listeners[type] ||= []).push(fn); },
   };
   const window = {
     document, innerHeight: 800, innerWidth: 400, addEventListener() {},
@@ -68,6 +70,7 @@ export function makeCalc() {
     getComputedStyle: () => ({ getPropertyValue: () => '' }),
     requestAnimationFrame: fn => fn(),
     setTimeout: () => 0, clearTimeout() {},
+    CSS: { escape: s => s },
     Math, JSON, Number, String, Object, Array, Set, Map, Intl, Date, Error, RegExp, console,
   });
   vm.runInContext(appScript, vm.createContext(window), { filename: 'public/index.html (app script)' });
@@ -88,6 +91,18 @@ export function makeCalc() {
     // What a screen reader is told after =
     get announced() { return getEl('announce').textContent.replace(/[‎‏]/g, ''); },
     get state() { return calc.state(); },
+    // A key pressed on the keyboard. target is what has focus: by default the page itself;
+    // { focused: 'keyboard' } or { focused: 'mouse' } puts focus on a button, reached with Tab
+    // or by clicking it. Returns true if the app handled the key.
+    keydown(key, { focused, ...mods } = {}) {
+      const button = focused ? {} : null;
+      const target = { closest: () => button };
+      if (focused === 'mouse') (listeners.pointerdown || []).forEach(fn => fn({ target }));
+      let handled = false;
+      const e = { key, target, ctrlKey: false, metaKey: false, altKey: false, shiftKey: false, ...mods, preventDefault: () => { handled = true; } };
+      (listeners.keydown || []).forEach(fn => fn(e));
+      return handled;
+    },
     // A page element by id, as the app sees it
     el: id => getEl(id),
     get storage() { return store; },

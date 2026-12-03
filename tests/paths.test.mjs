@@ -2,7 +2,7 @@
 // so the app must never point at a path that starts with "/".
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 
 const read = f => readFileSync(new URL(`../public/${f}`, import.meta.url), 'utf8');
 
@@ -13,6 +13,7 @@ test('the service worker caches relative paths', () => {
   const paths = [...core[1].matchAll(/'([^']*)'/g)].map(m => m[1]);
   assert.ok(paths.length > 0);
   for (const p of paths) assert.ok(!p.startsWith('/'), `sw.js caches "${p}"`);
+  for (const p of paths.filter(p => p !== './')) assert.ok(existsSync(new URL(`../public/${p}`, import.meta.url)), `sw.js caches "${p}", which isn't in public/`);
   assert.ok(!/caches\.match\('\//.test(sw), 'sw.js falls back to a root path');
 });
 
