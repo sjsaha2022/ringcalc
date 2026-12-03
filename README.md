@@ -5,7 +5,7 @@
 
 A fast, simple calculator that runs in the browser, works offline and installs to your phone's home screen.
 
-**Live:** https://ringcalc.amplify.app
+**Live:** https://ringcalc.amplify.app (fallback copy: https://sjsaha2022.github.io/ringcalc/)
 
 ![ringcalc share image](public/og.png)
 

@@ -12,6 +12,14 @@ Add each change under **Unreleased** as you make it. When you release, rename th
 
 ## [Unreleased]
 
+### Added
+- A fallback copy of the site on GitHub Pages, https://sjsaha2022.github.io/ringcalc/, published automatically when the app changes and its tests pass.
+- Tests that check the app only uses relative paths.
+
+### Changed
+- The service worker and manifest use relative paths, so the app works in a folder as well as at a site's root.
+- The page names https://ringcalc.amplify.app as its main address, so search engines treat the GitHub Pages copy as a mirror.
+
 ## [1.1.0] - 2026-12-03
 
 This release is about the project around the app: everything a public open-source repository needs. The calculator itself is unchanged.
