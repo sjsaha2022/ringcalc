@@ -19,6 +19,7 @@ Add each change under **Unreleased** as you make it. When you release, rename th
 - Big numbers in words under the answer, such as 12.75 crore or 127.5 million, from 1 lakh or 1 million up. They appear while you type too, use lakhs and crores when that setting is on (or with an Indian script), show ≈ when rounded, and are read out by screen readers. A setting turns them off. With an Indian script the words are in that script's main language: Hindi (करोड़), Bengali, Gujarati, Punjabi, Kannada, Odia, Malayalam, Tamil and Telugu, including Telugu's plural forms.
 - A fallback copy of the site on GitHub Pages, https://sjsaha2022.github.io/ringcalc/, published automatically when the app changes and its tests pass.
 - Tests that check the app only uses relative paths.
+- Tablet layouts. On iPads and Android tablets the calculator fills the screen instead of showing a small phone-sized frame: wide keys upright, and the two-column layout sideways, with larger keys, numbers and toolbar. They apply to touch screens only, so desktop browsers keep the framed look.
 - A strict Content Security Policy: only the page's own scripts and styles can run, so injected code is blocked. `npm run csp` updates it, and the tests fail if it's out of date.
 
 ### Changed

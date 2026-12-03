@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <!-- Content Security Policy: only this page's own scripts and styles may run. Written by tools/csp.mjs (npm run csp) -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-Mq5wMOoCydV+zkETYrtDFc1cBzonCK1Dzc/7frMl9CI=' 'sha256-io7yAdo9+pXhtZhgyIAydpwKsNPA/5/Vp7WniuI6cX8='; style-src 'sha256-1Ciwm4jKxk2dARpol0EwH/xNfVINRUcyHdaTu4GFY/o='; img-src 'self' data:; font-src 'self'; connect-src 'self'; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-Mq5wMOoCydV+zkETYrtDFc1cBzonCK1Dzc/7frMl9CI=' 'sha256-S9aoAKDoYq8KqcQQzS1iLUfkRm+0qs5JIlpu/DF2oCw='; style-src 'sha256-KXLioAowI+IBTJVb1sFAivIdfuhXSZ/jbibwRulPa/w='; img-src 'self' data:; font-src 'self'; connect-src 'self'; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
 <title>ringcalc</title>
 <meta name="description" content="A fast, simple calculator that works offline. Keyboard friendly, remembers your history, comes in fun themes and installs to your home screen.">
 <meta name="theme-color" content="#0b0d1a">
@@ -362,7 +362,8 @@
 
   /* ================= Landscape and short screens: two columns ================= */
   /* Numbers on the left, keypad on the right; scientific keys sit under the numbers */
-  @media (orientation: landscape) and (max-height: 540px) {
+  @media (orientation: landscape) and (max-height: 540px),
+         (orientation: landscape) and (pointer: coarse) and (min-height: 541px) { /* and tablets on their side */
     body { background: var(--shell); }
     .app { max-width: none; max-height: none; padding: 0; }
     .shell { padding: 0; border-radius: 0; background: none; box-shadow: none; }
@@ -387,6 +388,61 @@
     [data-mode="sci"] .keys .key { font-size: 28px; }
     .key.sk, [data-mode="sci"] .key.sk { height: clamp(28px, 9vh, 40px); font-size: 15px; }
     [data-mode="sci"] .sci-inner { padding-bottom: 0; }
+  }
+
+  /* ================= Tablets: fill the screen, with keys and numbers sized to match ================= */
+  /* Touch screens only, so desktop browsers keep the framed look. 521px up covers 7-inch
+     Android tablets through the 13-inch iPad, and iPad Split View panes wider than a phone. */
+  @media (orientation: portrait) and (pointer: coarse) and (min-width: 521px) {
+    body { background: var(--shell); }
+    .app { max-width: none; max-height: none; padding: 0; }
+    .shell { padding: 0; border-radius: 0; background: none; box-shadow: none; }
+    .shell::after { display: none; }
+    .face {
+      border-radius: 0;
+      padding: max(16px, env(safe-area-inset-top)) max(32px, env(safe-area-inset-right))
+               max(28px, env(safe-area-inset-bottom)) max(32px, env(safe-area-inset-left));
+    }
+    /* Wide pills rather than giant circles: the height follows the screen's */
+    .keys, [data-mode="sci"] .keys { gap: 14px; }
+    .key, [data-mode="sci"] .keys .key { aspect-ratio: auto; height: clamp(64px, 8.5vh, 112px); font-size: 40px; }
+    [data-mode="sci"] .keys .key { height: clamp(56px, 7vh, 96px); }
+    .key.zero, [data-mode="sci"] .keys .key.zero { padding-left: calc((100% - 14px) / 4 - .3em); }
+    .sci-keys, .mem-keys { gap: 12px; }
+    .mem-keys { margin-top: 12px; }
+    [data-mode="sci"] .sci-inner { padding-bottom: 14px; }
+    [data-mode="sci"] .display { min-height: 140px; }
+  }
+  @media (pointer: coarse) and (min-width: 521px) and (min-height: 541px) {
+    .key.fn, [data-mode="sci"] .keys .key.fn { font-size: 32px; }
+    .key.op, .key.eq, [data-mode="sci"] .keys .key.op, [data-mode="sci"] .keys .key.eq { font-size: 46px; }
+    [data-mode="sci"] .keys .key { font-size: 36px; }
+    .key.sk, [data-mode="sci"] .key.sk { height: clamp(44px, 5.5vh, 64px); font-size: 20px; }
+    #prev { font-size: 26px; min-height: 34px; }
+    #preview { font-size: 30px; min-height: 40px; }
+    #preview.both { font-size: 26px; }
+    .tag { font-size: 14px; }
+    .tag.mem { left: 60px; }
+    .bar { min-height: 56px; }
+    .glyph { width: 52px; height: 52px; }
+    .glyph svg { width: 28px; height: 28px; }
+    .seg { font-size: 16px; border-radius: 12px; }
+    .seg button { min-height: 38px; padding: 0 24px; border-radius: 10px; }
+    .seg .thumb { border-radius: 10px; }
+  }
+  @media (orientation: landscape) and (pointer: coarse) and (min-height: 541px) {
+    .face {
+      grid-template-columns: minmax(0, 1fr) minmax(0, min(52vw, 760px));
+      column-gap: 32px;
+      padding: max(16px, env(safe-area-inset-top)) max(32px, env(safe-area-inset-right))
+               max(24px, env(safe-area-inset-bottom)) max(32px, env(safe-area-inset-left));
+    }
+    .keys, [data-mode="sci"] .keys { gap: 14px; }
+    .key, [data-mode="sci"] .keys .key { font-size: 40px; }
+    .key.zero, [data-mode="sci"] .keys .key.zero { padding-left: calc((100% - 14px) / 4 - .3em); }
+    .sci-keys, .mem-keys { gap: 12px; }
+    .mem-keys { margin-top: 12px; }
+    .key.sk, [data-mode="sci"] .key.sk { height: clamp(44px, 7vh, 64px); }
   }
 
   /* ================= Sheets: frosted panels that slide up from the bottom ================= */
@@ -975,6 +1031,9 @@
   // scientific keys leave little room: on a short or zoomed phone, or an iPhone, whose notch
   // and home bar take space at the top and bottom, the top of the display was cut off.
   const prevBox = $('prev');
+  // The same test as the tablet layouts in the stylesheet: bigger numbers there
+  const TABLET = window.matchMedia('(pointer: coarse) and (min-width: 521px) and (min-height: 541px)');
+  if (TABLET.addEventListener) TABLET.addEventListener('change', () => fit());
   const tooWide = () => exprEl.scrollWidth > exprEl.clientWidth + 1;
   // Content overflows the display's top (it is laid out from the bottom up), or the previous
   // sum runs into the DEG and M tags in the top-left corner
@@ -989,7 +1048,7 @@
     return top < limit;
   }
   function fit() {
-    const max = mode === 'sci' ? 60 : window.innerHeight < 700 ? 60 : 76;
+    const max = TABLET.matches ? (mode === 'sci' ? 96 : 120) : mode === 'sci' ? 60 : window.innerHeight < 700 ? 60 : 76;
     let size = max;
     exprEl.classList.remove('wrap');
     exprEl.style.fontSize = size + 'px';
