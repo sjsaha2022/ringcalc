@@ -20,7 +20,7 @@ Add each change under **Unreleased** as you make it. When you release, rename th
 - A fallback copy of the site on GitHub Pages, https://sjsaha2022.github.io/ringcalc/, published automatically when the app changes and its tests pass.
 - Tests that check the app only uses relative paths.
 - Tablet layouts. On iPads and Android tablets the calculator fills the screen instead of showing a small phone-sized frame: wide keys upright, and the two-column layout sideways, with larger keys, numbers and toolbar. They apply to touch screens only, so desktop browsers keep the framed look.
-- A tape of recent sums above the number in landscape, newest at the bottom, fading out towards the top. Tap one to use its answer again. It only uses spare room, so it steps aside when the scientific keys need the space.
+- A tape of recent sums above the number in landscape and on upright tablets, newest at the bottom, fading out towards the top. Tap one to use its answer again. It only uses spare room, so it steps aside when the scientific keys need the space.
 - A strict Content Security Policy: only the page's own scripts and styles can run, so injected code is blocked. `npm run csp` updates it, and the tests fail if it's out of date.
 
 ### Changed

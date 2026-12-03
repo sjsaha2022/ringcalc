@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <!-- Content Security Policy: only this page's own scripts and styles may run. Written by tools/csp.mjs (npm run csp) -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-Mq5wMOoCydV+zkETYrtDFc1cBzonCK1Dzc/7frMl9CI=' 'sha256-ST2Y2iP+hXvdsFWo6v8u0FyUAoB5JoiT+zZPLmffT3E='; style-src 'sha256-ivXejiNeU/K022bV9WD5CX4f9+7u1+nE7ykcpsnVmSY='; img-src 'self' data:; font-src 'self'; connect-src 'self'; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-Mq5wMOoCydV+zkETYrtDFc1cBzonCK1Dzc/7frMl9CI=' 'sha256-ST2Y2iP+hXvdsFWo6v8u0FyUAoB5JoiT+zZPLmffT3E='; style-src 'sha256-7PHxA3ikGIyey2F4ljhU4+MsryHSmAsN3k8Fa//m5l4='; img-src 'self' data:; font-src 'self'; connect-src 'self'; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
 <title>ringcalc</title>
 <meta name="description" content="A fast, simple calculator that works offline. Keyboard friendly, remembers your history, comes in fun themes and installs to your home screen.">
 <meta name="theme-color" content="#0b0d1a">
@@ -366,13 +366,15 @@
   .tape {
     display: none; flex-direction: column-reverse; /* newest (first) at the bottom, scrolled there */
     min-height: 0; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: none;
-    margin: 0 6px 12px; padding: 0 0 10px; list-style: none; gap: 10px;
-    border-bottom: 1px solid var(--hair); /* past above the line, the current sum below it */
+    margin: 0 6px; padding: 0; list-style: none; gap: 10px;
     -webkit-mask-image: linear-gradient(to bottom, transparent, #000 56px);
     mask-image: linear-gradient(to bottom, transparent, #000 56px);
   }
   .tape::-webkit-scrollbar { display: none; }
   .tape li { flex-shrink: 0; }
+  /* Past above the line, the current sum below it. On the newest entry rather than the list,
+     so a squeezed or empty tape takes no room at all. */
+  .tape li:first-child { padding-bottom: 10px; margin-bottom: 12px; border-bottom: 1px solid var(--hair); }
   .tape button {
     display: block; width: 100%; padding: 2px 0; border: 0; border-radius: 8px; background: none;
     text-align: right; color: var(--ink); font-family: var(--sys); font-variant-numeric: tabular-nums;
@@ -382,7 +384,6 @@
   .tape .e, .tape .r { display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .tape .e { font-size: 13px; color: var(--muted); opacity: .8; }
   .tape .r { font-size: 17px; color: var(--muted); }
-  .tape:empty { border: 0; margin: 0; padding: 0; }
   @media (hover: hover) { .tape button:hover .r { opacity: 1; } }
 
   /* ================= Landscape and short screens: two columns ================= */
@@ -452,6 +453,10 @@
     .mem-keys { margin-top: 12px; }
     [data-mode="sci"] .sci-inner { padding-bottom: 14px; }
     [data-mode="sci"] .display { min-height: 140px; }
+    /* The tape of recent sums gets the spare height above the number; the display is only
+       as tall as its lines, and the tape gives way first when room runs short */
+    .tape { display: flex; flex: 1 1 0; }
+    .display, [data-mode="sci"] .display { flex: 0 1 auto; }
     .key.fn, [data-mode="sci"] .keys .key.fn { font-size: 32px; }
     .key.op, .key.eq, [data-mode="sci"] .keys .key.op, [data-mode="sci"] .keys .key.eq { font-size: 46px; }
     [data-mode="sci"] .keys .key { font-size: 36px; }
@@ -469,6 +474,8 @@
     .seg { font-size: 16px; border-radius: 12px; }
     .seg button { min-height: 38px; padding: 0 24px; border-radius: 10px; }
     .seg .thumb { border-radius: 10px; }
+    .tape .e { font-size: 16px; }
+    .tape .r { font-size: 22px; }
   }
   @media (orientation: landscape) and (pointer: coarse) and (min-height: 541px) {
     .face {
@@ -480,8 +487,7 @@
     .sci-keys, .mem-keys { gap: 12px; }
     .mem-keys { margin-top: 12px; }
     .key.sk, [data-mode="sci"] .key.sk { height: clamp(44px, 7vh, 64px); }
-    .tape .e { font-size: 16px; }
-    .tape .r { font-size: 22px; }
+
   }
 
   /* ================= Sheets: frosted panels that slide up from the bottom ================= */
