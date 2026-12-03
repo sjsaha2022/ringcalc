@@ -88,6 +88,8 @@ export function makeCalc() {
     // What a screen reader is told after =
     get announced() { return getEl('announce').textContent.replace(/[‎‏]/g, ''); },
     get state() { return calc.state(); },
+    // A page element by id, as the app sees it
+    el: id => getEl(id),
     get storage() { return store; },
   };
 }

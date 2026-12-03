@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <!-- Content Security Policy: only this page's own scripts and styles may run. Written by tools/csp.mjs (npm run csp) -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-Mq5wMOoCydV+zkETYrtDFc1cBzonCK1Dzc/7frMl9CI=' 'sha256-S9aoAKDoYq8KqcQQzS1iLUfkRm+0qs5JIlpu/DF2oCw='; style-src 'sha256-KXLioAowI+IBTJVb1sFAivIdfuhXSZ/jbibwRulPa/w='; img-src 'self' data:; font-src 'self'; connect-src 'self'; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-Mq5wMOoCydV+zkETYrtDFc1cBzonCK1Dzc/7frMl9CI=' 'sha256-ST2Y2iP+hXvdsFWo6v8u0FyUAoB5JoiT+zZPLmffT3E='; style-src 'sha256-ivXejiNeU/K022bV9WD5CX4f9+7u1+nE7ykcpsnVmSY='; img-src 'self' data:; font-src 'self'; connect-src 'self'; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
 <title>ringcalc</title>
 <meta name="description" content="A fast, simple calculator that works offline. Keyboard friendly, remembers your history, comes in fun themes and installs to your home screen.">
 <meta name="theme-color" content="#0b0d1a">
@@ -360,6 +360,31 @@
     }
   }
 
+  /* ================= Tape: recent sums above the number, in landscape ================= */
+  /* Like an adding machine's paper roll: newest at the bottom, just above the current sum,
+     older ones fading out towards the top. Quieter than the display, and only in spare room. */
+  .tape {
+    display: none; flex-direction: column-reverse; /* newest (first) at the bottom, scrolled there */
+    min-height: 0; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: none;
+    margin: 0 6px 12px; padding: 0 0 10px; list-style: none; gap: 10px;
+    border-bottom: 1px solid var(--hair); /* past above the line, the current sum below it */
+    -webkit-mask-image: linear-gradient(to bottom, transparent, #000 56px);
+    mask-image: linear-gradient(to bottom, transparent, #000 56px);
+  }
+  .tape::-webkit-scrollbar { display: none; }
+  .tape li { flex-shrink: 0; }
+  .tape button {
+    display: block; width: 100%; padding: 2px 0; border: 0; border-radius: 8px; background: none;
+    text-align: right; color: var(--ink); font-family: var(--sys); font-variant-numeric: tabular-nums;
+    cursor: pointer; -webkit-tap-highlight-color: transparent;
+  }
+  .tape button:focus-visible { outline: 2px solid var(--op); outline-offset: 2px; }
+  .tape .e, .tape .r { display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .tape .e { font-size: 13px; color: var(--muted); opacity: .8; }
+  .tape .r { font-size: 17px; color: var(--muted); }
+  .tape:empty { border: 0; margin: 0; padding: 0; }
+  @media (hover: hover) { .tape button:hover .r { opacity: 1; } }
+
   /* ================= Landscape and short screens: two columns ================= */
   /* Numbers on the left, keypad on the right; scientific keys sit under the numbers */
   @media (orientation: landscape) and (max-height: 540px),
@@ -371,9 +396,12 @@
     .face {
       border-radius: 0;
       display: grid;
-      grid-template-columns: minmax(0, 1fr) minmax(0, min(46vw, 460px));
-      grid-template-rows: auto minmax(0, 1fr) auto;
-      grid-template-areas: "bar keys" "display keys" "sci keys";
+      /* The keypad column is as wide as its keys need; the numbers get the rest */
+      grid-template-columns: minmax(0, 1fr) auto;
+      /* The tape of recent sums takes whatever height is spare, and gives it up first */
+      grid-template-rows: auto minmax(0, 1fr) minmax(0, max-content) auto;
+      grid-template-areas: "bar keys" "tape keys" "display keys" "sci keys";
+      container-type: size; /* so the keys can size themselves from its height (cqh) */
       column-gap: 20px;
       padding: max(8px, env(safe-area-inset-top)) max(16px, env(safe-area-inset-right))
                max(10px, env(safe-area-inset-bottom)) max(16px, env(safe-area-inset-left));
@@ -382,10 +410,22 @@
     .bar { grid-area: bar; }
     .display, [data-mode="sci"] .display { grid-area: display; min-height: 0; padding-bottom: 6px; }
     .sci-wrap { grid-area: sci; }
-    .keys, [data-mode="sci"] .keys { grid-area: keys; grid-template-rows: repeat(5, minmax(0, 1fr)); gap: 8px; }
-    .key, [data-mode="sci"] .keys .key { aspect-ratio: auto; height: auto; }
-    .key.zero, [data-mode="sci"] .keys .key.zero { padding-left: calc((100% - 8px) / 4 - .3em); }
-    [data-mode="sci"] .keys .key { font-size: 28px; }
+    /* Keys keep their portrait proportions: the screen's height sets their size (five rows
+       must fit), and they are at most a little wider than tall, never stretched. --k is a key's
+       height, --kw its width; neither lets the keypad take more than about half the width. */
+    .keys, [data-mode="sci"] .keys {
+      grid-area: keys; align-self: center;
+      --g: 8px;
+      --kmax: calc((52cqw - 3 * var(--g)) / 4);
+      --k: min(calc((100cqh - 4 * var(--g)) / 5), var(--kmax));
+      --kw: min(calc(var(--k) * 1.12), var(--kmax));
+      grid-template-columns: repeat(4, var(--kw)); grid-template-rows: repeat(5, var(--k)); gap: var(--g);
+    }
+    .key, [data-mode="sci"] .keys .key { aspect-ratio: auto; height: auto; font-size: calc(var(--k) * .42); }
+    .key.fn, [data-mode="sci"] .keys .key.fn { font-size: calc(var(--k) * .34); }
+    .key.op, .key.eq, [data-mode="sci"] .keys .key.op, [data-mode="sci"] .keys .key.eq { font-size: calc(var(--k) * .5); }
+    .key.zero, [data-mode="sci"] .keys .key.zero { padding-left: calc((100% - var(--g)) / 4 - .3em); }
+    .tape { display: flex; grid-area: tape; }
     .key.sk, [data-mode="sci"] .key.sk { height: clamp(28px, 9vh, 40px); font-size: 15px; }
     [data-mode="sci"] .sci-inner { padding-bottom: 0; }
   }
@@ -412,11 +452,11 @@
     .mem-keys { margin-top: 12px; }
     [data-mode="sci"] .sci-inner { padding-bottom: 14px; }
     [data-mode="sci"] .display { min-height: 140px; }
-  }
-  @media (pointer: coarse) and (min-width: 521px) and (min-height: 541px) {
     .key.fn, [data-mode="sci"] .keys .key.fn { font-size: 32px; }
     .key.op, .key.eq, [data-mode="sci"] .keys .key.op, [data-mode="sci"] .keys .key.eq { font-size: 46px; }
     [data-mode="sci"] .keys .key { font-size: 36px; }
+  }
+  @media (pointer: coarse) and (min-width: 521px) and (min-height: 541px) {
     .key.sk, [data-mode="sci"] .key.sk { height: clamp(44px, 5.5vh, 64px); font-size: 20px; }
     #prev { font-size: 26px; min-height: 34px; }
     #preview { font-size: 30px; min-height: 40px; }
@@ -432,17 +472,16 @@
   }
   @media (orientation: landscape) and (pointer: coarse) and (min-height: 541px) {
     .face {
-      grid-template-columns: minmax(0, 1fr) minmax(0, min(52vw, 760px));
       column-gap: 32px;
       padding: max(16px, env(safe-area-inset-top)) max(32px, env(safe-area-inset-right))
                max(24px, env(safe-area-inset-bottom)) max(32px, env(safe-area-inset-left));
     }
-    .keys, [data-mode="sci"] .keys { gap: 14px; }
-    .key, [data-mode="sci"] .keys .key { font-size: 40px; }
-    .key.zero, [data-mode="sci"] .keys .key.zero { padding-left: calc((100% - 14px) / 4 - .3em); }
+    .keys, [data-mode="sci"] .keys { --g: 14px; }
     .sci-keys, .mem-keys { gap: 12px; }
     .mem-keys { margin-top: 12px; }
     .key.sk, [data-mode="sci"] .key.sk { height: clamp(44px, 7vh, 64px); }
+    .tape .e { font-size: 16px; }
+    .tape .r { font-size: 22px; }
   }
 
   /* ================= Sheets: frosted panels that slide up from the bottom ================= */
@@ -596,6 +635,7 @@
         </button>
       </nav>
 
+      <ol class="tape" id="tape" aria-label="Recent calculations"></ol>
       <div class="display" id="display" title="Swipe sideways to delete · click to copy">
         <div class="tag" id="angleTag" aria-hidden="true">DEG</div>
         <div class="tag mem" id="memTag" aria-hidden="true" hidden>M</div>
@@ -1066,6 +1106,7 @@
     const open = openCount(tokens);
     if (open > 0) html += `<span class="ghost">${')'.repeat(open)}</span>`; // brackets = will close for you
     exprEl.innerHTML = html;
+    renderTape();
     fit();
     prevEl.textContent = prevTokens ? exprText(prevTokens) + ' =' : prevLegacy;
 
@@ -1456,6 +1497,37 @@
     saveHistory();
   }
 
+  // Puts a past answer back on the display, with its sum above it
+  function recall(h) {
+    tokens = [num(h.result)]; justEvaluated = true;
+    if (Array.isArray(h.tokens)) { prevTokens = h.tokens; prevLegacy = ''; } else { prevTokens = null; prevLegacy = L(String(h.expr || '')) + ' ='; }
+    render();
+  }
+  const histExpr = h => (Array.isArray(h.tokens) ? exprText(h.tokens) : L(String(h.expr || ''))) + ' =';
+
+  // The tape of recent sums shown above the number in landscape. Leaves out the sum already on
+  // the display's top line. Rebuilt only when something it shows has changed.
+  const TAPE_MAX = 12;
+  let tapeKey = '';
+  function renderTape() {
+    const shown = history.filter(h => h.tokens !== prevTokens).slice(0, TAPE_MAX);
+    const skipped = history.findIndex(h => h.tokens === prevTokens);
+    const key = [skipped, shown.length, shown[0] && shown[0].result, history.length, numerals.id, comma, lakh].join('|');
+    if (key === tapeKey) return;
+    tapeKey = key;
+    const tape = $('tape');
+    tape.replaceChildren();
+    for (const h of shown) {
+      const li = document.createElement('li'), b = document.createElement('button');
+      b.type = 'button';
+      const e = document.createElement('span'); e.className = 'e'; e.textContent = histExpr(h);
+      const r = document.createElement('span'); r.className = 'r'; r.textContent = fmtRaw(h.result);
+      b.append(e, r);
+      b.addEventListener('click', () => recall(h));
+      li.append(b); tape.append(li);
+    }
+  }
+
   function renderHistory() {
     const list = $('histList');
     list.textContent = '';
@@ -1471,21 +1543,17 @@
       const li = document.createElement('li');
       const b = document.createElement('button');
       b.className = 'row';
-      const e = document.createElement('span'); e.className = 'e'; e.textContent = (Array.isArray(h.tokens) ? exprText(h.tokens) : L(String(h.expr || ''))) + ' =';
+      const e = document.createElement('span'); e.className = 'e'; e.textContent = histExpr(h);
       const r = document.createElement('span'); r.className = 'r'; r.textContent = fmtRaw(h.result);
       b.append(e, r);
-      b.addEventListener('click', () => {
-        tokens = [num(h.result)]; justEvaluated = true;
-        if (Array.isArray(h.tokens)) { prevTokens = h.tokens; prevLegacy = ''; } else { prevTokens = null; prevLegacy = L(String(h.expr || '')) + ' ='; }
-        closeSheet(); render();
-      });
+      b.addEventListener('click', () => { recall(h); closeSheet(); });
       li.append(b); list.append(li);
     });
   }
   function openHistory() { renderHistory(); showSheet($('histView'), $('histClose')); }
   $('histBtn').addEventListener('click', openHistory);
   $('histClose').addEventListener('click', () => closeSheet());
-  $('histClear').addEventListener('click', () => { history = []; saveHistory(); renderHistory(); $('histClose').focus(); });
+  $('histClear').addEventListener('click', () => { history = []; saveHistory(); renderHistory(); render(); $('histClose').focus(); });
 
   // ---------- Themes (choice kept in this browser) ----------
   let theme = THEMES.some(t => t.id === document.documentElement.dataset.theme)

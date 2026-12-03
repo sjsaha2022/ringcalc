@@ -358,3 +358,36 @@ describe('big numbers in words', () => {
     assert.equal(JSON.parse(c.storage.get('calculator-numerals')).words, false);
   });
 });
+
+describe('tape of recent sums (shown in landscape)', () => {
+  // Each entry is <li><button><span class="e">sum =</span><span class="r">answer</span></button></li>
+  const tape = c => getTape(c);
+  const getTape = c => c.tapeEl.children.map(li => {
+    const [e, r] = li.children[0].children;
+    return `${e.textContent} ${r.textContent}`;
+  });
+  const withTape = () => { const c = makeCalc(); c.tapeEl = c.el('tape'); return c; };
+
+  test('lists earlier sums, newest first, leaving out the one already above the number', () => {
+    const c = withTape();
+    c.type('2+3=').keys('clear').type('10×4=').keys('clear').type('9-1=');
+    assert.deepEqual(tape(c), ['10 × 4 = 40', '2 + 3 = 5']);
+  });
+  test('after AC, the last sum moves onto the tape', () => {
+    const c = withTape();
+    c.type('2+3=').keys('clear');
+    assert.deepEqual(tape(c), ['2 + 3 = 5']);
+  });
+  test('is empty with no history', () => assert.deepEqual(tape(withTape()), []));
+  test('follows the digit set', () => {
+    const c = withTape();
+    c.type('1000+234=').keys('clear');
+    c.raw.applyNumerals('deva');
+    assert.deepEqual(tape(c), ['१,००० + २३४ = १,२३४']);
+  });
+  test('keeps at most 12', () => {
+    const c = withTape();
+    for (let n = 1; n <= 15; n++) c.type(`${n}+1=`).keys('clear');
+    assert.equal(tape(c).length, 12);
+  });
+});

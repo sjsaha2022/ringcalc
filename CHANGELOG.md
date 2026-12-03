@@ -20,6 +20,7 @@ Add each change under **Unreleased** as you make it. When you release, rename th
 - A fallback copy of the site on GitHub Pages, https://sjsaha2022.github.io/ringcalc/, published automatically when the app changes and its tests pass.
 - Tests that check the app only uses relative paths.
 - Tablet layouts. On iPads and Android tablets the calculator fills the screen instead of showing a small phone-sized frame: wide keys upright, and the two-column layout sideways, with larger keys, numbers and toolbar. They apply to touch screens only, so desktop browsers keep the framed look.
+- A tape of recent sums above the number in landscape, newest at the bottom, fading out towards the top. Tap one to use its answer again. It only uses spare room, so it steps aside when the scientific keys need the space.
 - A strict Content Security Policy: only the page's own scripts and styles can run, so injected code is blocked. `npm run csp` updates it, and the tests fail if it's out of date.
 
 ### Changed
@@ -37,6 +38,7 @@ Add each change under **Unreleased** as you make it. When you release, rename th
 - Pressing minus after xʸ replaced the power instead of starting a negative one, so 2^−2 worked out as 2 − 2.
 - −8^(1÷3) said "Not defined" instead of giving −2.
 - In Scientific mode on iPhones, and on short or zoomed screens, the top of the display could be cut off: the number shrank to fit the width but not the height. It now fits both, and refits whenever the display changes size, such as when the scientific keys slide open.
+- In landscape, keys were stretched into wide ovals (1.34 times wider than tall on a phone). Their size now comes from the screen's height, and they keep their portrait shape, at most a little wider than tall, on every phone and tablet.
 - In the Paper theme on iPhones, the bottom of the big number was cut off, so 0 looked like ∩. The line had a fixed height that suited Inter but not Iowan Old Style, the serif font iPhones use for Paper. The line now takes its height from the font, and is never squeezed when space is short.
 
 ## [1.1.0] - 2026-12-03
