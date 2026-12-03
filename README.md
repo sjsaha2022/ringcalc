@@ -50,7 +50,7 @@ npm test
 
 The test suite needs Node 20 or later and nothing else. It runs the app's own script from `public/index.html` against a small fake page and presses keys the way a person would. It covers sums, percent, errors, editing, scientific functions, digit sets, Roman numerals and what's saved in the browser.
 
-Run the tests before every deploy.
+GitHub Actions runs them on Node 20 and 22 for every push to `main` and every pull request (`.github/workflows/test.yml`). Run them before every deploy too.
 
 ## Deploy
 
