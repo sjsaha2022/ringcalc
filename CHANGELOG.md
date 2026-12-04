@@ -12,6 +12,10 @@ Add each change under **Unreleased** as you make it. When you release, rename th
 
 ## [Unreleased]
 
+## [1.6.0] - 2026-12-04
+
+Uttar Pradesh and Rajasthan in Land mode. 333 automated tests, up from 328.
+
 ### Added
 - Land presets for Uttar Pradesh (pucca bigha) and Rajasthan (pucca and kachha bigha), in bigha, biswa and biswansi. UP's kachcha bigha is quoted differently from place to place, so it stays with Custom.
 
@@ -146,7 +150,8 @@ The first release, live at https://ringcalc.amplify.app.
 - **75 automated tests**, run by GitHub Actions on Node 20 and 22.
 - **Project files:** an MIT licence and a README with status badges.
 
-[Unreleased]: https://github.com/sjsaha2022/ringcalc/compare/v1.5.0...HEAD
+[Unreleased]: https://github.com/sjsaha2022/ringcalc/compare/v1.6.0...HEAD
+[1.6.0]: https://github.com/sjsaha2022/ringcalc/compare/v1.5.0...v1.6.0
 [1.5.0]: https://github.com/sjsaha2022/ringcalc/compare/v1.4.0...v1.5.0
 [1.4.0]: https://github.com/sjsaha2022/ringcalc/compare/v1.3.0...v1.4.0
 [1.3.0]: https://github.com/sjsaha2022/ringcalc/compare/v1.2.0...v1.3.0
