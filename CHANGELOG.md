@@ -20,6 +20,7 @@ Add each change under **Unreleased** as you make it. When you release, rename th
 - The service worker is now `offline.js` instead of `sw.js`. Amplify's CDN kept sending browsers its first copy of `sw.js`, so a browser checking for an update could be handed the very first worker and taken back to the very first version of the app. The new name has no old copies. `sw.js` stays, and only hands over to `offline.js`, for any browser still registered under the old name. Browsers now also check for a new worker without going through their own cache.
 
 ### Fixed
+- In the light themes (Candy and Paper), on a computer or phone set to dark mode, the Mode list and the other drop-down lists opened dark with dark text, so only the highlighted choice could be read. Lists and date pickers now follow the theme's light or dark look.
 - After a deploy, people who had used the app before saw the previous version the first time they opened it, and the new one only from the next time. The browser's own cache was allowed to answer with its old copy while it fetched the new one. The app's page is now always checked with the server first; when nothing has changed that's a quick "not modified" answer, not a new download.
 - In the loan amount calculator, a local name hid the helper that shows digits in the chosen script. Nothing used it there yet; it's renamed so a later change can't trip on it.
 
