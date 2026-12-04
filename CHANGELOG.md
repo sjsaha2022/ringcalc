@@ -12,6 +12,9 @@ Add each change under **Unreleased** as you make it. When you release, rename th
 
 ## [Unreleased]
 
+### Added
+- The Agri mode in Hindi and Bengali: with Devanagari or Bengali digits chosen, every label, region name, unit name, result, prompt and note is in that language, so it can be used without English. Other scripts keep English labels until a speaker of the language has checked the farm and land words.
+
 ## [1.7.0] - 2026-12-04
 
 Harvest-matched instalments, age at maturity, and weight and yield. 360 automated tests, up from 333.

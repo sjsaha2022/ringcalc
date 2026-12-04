@@ -882,3 +882,38 @@ describe('agri: weight and yield', () => {
   test('Punjab: per kanal', () => assert.ok(land().yieldUnits('punjab', {}).list.some(([, n]) => n === 'quintal per kanal')));
   test('Custom region waits for its bigha size', () => assert.ok(land().yield('custom', 'q/local', { Y: '5' }).wait));
 });
+
+describe('agri in Hindi and Bengali', () => {
+  const inScript = id => { const c = makeCalc(); c.raw.applyNumerals(id); return c.raw.land; };
+  test('Bengali digits: West Bengal 1 acre in Bengali words and digits', () => {
+    const r = inScript('beng').compute('wb', 'toLocal', { A: '১' });
+    assert.equal(r.main, '৩ বিঘা ০ কাঠা ৮ ছটাক');
+    assert.equal(r.label, 'স্থানীয় মাপে');
+    assert.equal(r.rows.map(([k]) => k).join('|'), 'বর্গফুট|হেক্টর|বর্গমিটার');
+  });
+  test('Devanagari digits: Patna chain in Hindi', () => {
+    const r = inScript('deva').compute('patna', 'toLocal', { A: '1' });
+    assert.equal(r.main, '१ बीघा १२ कट्ठा ० धुर');
+  });
+  test('Hindi: acres and decimals', () => assert.equal(inScript('deva').compute('wb', 'toStd', { u0: '1' }).sub, '० एकड़ ३३.०६ डिसमिल'));
+  test('Bengali: maund and seer', () => {
+    const r = inScript('beng').weight('q', { W: '1', M: '40' });
+    assert.ok(r.rows.some(([k, v]) => k === 'মণ ও সের' && v === '২ মণ ২০ সের'));
+  });
+  test('Hindi: yield unit names', () => {
+    const names = inScript('deva').yieldUnits('wb', {}).list.map(x => x[1]);
+    assert.ok(names.includes('क्विंटल प्रति एकड़') && names.includes('क्विंटल प्रति बीघा'));
+  });
+  test('Bengali: errors and prompts too', () => {
+    assert.equal(inScript('beng').compute('wb', 'toStd', { u0: 'x' }).error, 'শুধু সংখ্যা লিখুন');
+    assert.equal(inScript('beng').weight('md', { W: '1' }).waitText, 'ওপরে লিখুন ১ মণে কত কেজি');
+  });
+  test('other scripts keep English', () => assert.equal(inScript('gujr').compute('wb', 'toLocal', { A: '1' }).main, '૩ bigha ૦ katha ૮ chatak'));
+  test('every Hindi and Bengali entry is filled in', () => {
+    const html = readFileSync(new URL('../public/index.html', import.meta.url), 'utf8');
+    const m = html.match(/const AGRI_T = \{\s*hi: (\{.*\}),\s*bn: (\{.*\}),/);
+    const hi = JSON.parse(m[1]), bn = JSON.parse(m[2]);
+    assert.deepEqual(Object.keys(hi), Object.keys(bn));
+    for (const d of [hi, bn]) for (const [k, v] of Object.entries(d)) assert.ok(v && v !== k, k);
+  });
+});

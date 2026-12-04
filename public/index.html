@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <!-- Content Security Policy: only this page's own scripts and styles may run. Written by tools/csp.mjs (npm run csp) -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-Mq5wMOoCydV+zkETYrtDFc1cBzonCK1Dzc/7frMl9CI=' 'sha256-0QXma6qRo7Imt7y8q2U12tJv2hYmcu/n1CBbx1kT5QI='; style-src 'sha256-1teYhU4SN81KiXdQ0ODNGIydVe2ZPeXyczl80Ak/Joc='; img-src 'self' data:; font-src 'self'; connect-src 'self'; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-Mq5wMOoCydV+zkETYrtDFc1cBzonCK1Dzc/7frMl9CI=' 'sha256-UG23hCrM9PnkF+LcDf66vaLmEuwncciwjq+r1RR6Tik='; style-src 'sha256-1teYhU4SN81KiXdQ0ODNGIydVe2ZPeXyczl80Ak/Joc='; img-src 'self' data:; font-src 'self'; connect-src 'self'; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
 <title>ringcalc</title>
 <meta name="description" content="A fast, simple calculator that works offline. Keyboard friendly, remembers your history, comes in fun themes and installs to your home screen.">
 <meta name="theme-color" content="#0b0d1a">
@@ -825,26 +825,26 @@
 
         <p class="fin-note">For personal reference only. Use your bank's systems for official figures.</p>
       </section>
-      <section class="land" id="land" aria-label="Agri converters">
-        <div class="fin-tabs" role="tablist" aria-label="Agri converter">
-          <button type="button" role="tab" id="ltab-area" data-ltab="area" aria-controls="lpanel-area" aria-selected="true">Area</button>
-          <button type="button" role="tab" id="ltab-weight" data-ltab="weight" aria-controls="lpanel-weight" aria-selected="false" tabindex="-1">Weight</button>
-          <button type="button" role="tab" id="ltab-yield" data-ltab="yield" aria-controls="lpanel-yield" aria-selected="false" tabindex="-1">Yield</button>
+      <section class="land" id="land" aria-label="Agri converters" data-ta="Agri converters">
+        <div class="fin-tabs" role="tablist" aria-label="Agri converter" data-ta="Agri converter">
+          <button type="button" role="tab" id="ltab-area" data-ltab="area" aria-controls="lpanel-area" aria-selected="true" data-t="Area">Area</button>
+          <button type="button" role="tab" id="ltab-weight" data-ltab="weight" aria-controls="lpanel-weight" aria-selected="false" tabindex="-1" data-t="Weight">Weight</button>
+          <button type="button" role="tab" id="ltab-yield" data-ltab="yield" aria-controls="lpanel-yield" aria-selected="false" tabindex="-1" data-t="Yield">Yield</button>
         </div>
         <div class="fin-panel" id="lRegionBox">
-        <label class="field"><span>Region</span><select id="lRegion"></select></label>
+        <label class="field"><span data-t="Region">Region</span><select id="lRegion"></select></label>
         <p class="land-def" id="lDef"></p>
         <div class="row3" id="lCustom" hidden>
-          <label class="field"><span>Sq ft / bigha</span><input id="lcB" inputmode="decimal" autocomplete="off"></label>
-          <label class="field"><span>Katha / bigha</span><input id="lcK" inputmode="decimal" autocomplete="off"></label>
-          <label class="field"><span>Chatak / katha</span><input id="lcC" inputmode="decimal" autocomplete="off"></label>
+          <label class="field"><span data-t="Sq ft / bigha">Sq ft / bigha</span><input id="lcB" inputmode="decimal" autocomplete="off"></label>
+          <label class="field"><span data-t="Katha / bigha">Katha / bigha</span><input id="lcK" inputmode="decimal" autocomplete="off"></label>
+          <label class="field"><span data-t="Chatak / katha">Chatak / katha</span><input id="lcC" inputmode="decimal" autocomplete="off"></label>
         </div>
         </div>
-        <label class="field" id="lMaund" hidden><span>Kg in 1 maund, in your area</span><input id="lM" inputmode="decimal" autocomplete="off" placeholder="Optional"><small class="hint">Maund sizes differ by place and trade; blank leaves maund out</small></label>
+        <label class="field" id="lMaund" hidden><span data-t="Kg in 1 maund, in your area">Kg in 1 maund, in your area</span><input id="lM" inputmode="decimal" autocomplete="off" placeholder="Optional" data-tp="Optional"><small class="hint" data-t="Maund sizes differ by place and trade; blank leaves maund out">Maund sizes differ by place and trade; blank leaves maund out</small></label>
         <div class="fin-panel" id="lpanel-area" role="tabpanel" aria-labelledby="ltab-area">
-          <div class="chips" role="radiogroup" aria-label="Convert">
-            <button type="button" role="radio" data-ldir="toStd" aria-checked="true">Local units → acres</button>
-            <button type="button" role="radio" data-ldir="toLocal" aria-checked="false">Acres → local units</button>
+          <div class="chips" role="radiogroup" aria-label="Convert" data-ta="Convert">
+            <button type="button" role="radio" data-ldir="toStd" aria-checked="true" data-t="Local units → acres">Local units → acres</button>
+            <button type="button" role="radio" data-ldir="toLocal" aria-checked="false" data-t="Acres → local units">Acres → local units</button>
           </div>
           <div class="row3" id="lLocalIn">
             <label class="field"><span id="lU0L">Bigha</span><input id="lU0" inputmode="decimal" autocomplete="off"></label>
@@ -852,24 +852,24 @@
             <label class="field" id="lU2F"><span id="lU2L">Chatak</span><input id="lU2" inputmode="decimal" autocomplete="off"></label>
           </div>
           <div class="row2" id="lStdIn" hidden>
-            <label class="field"><span>Acres</span><input id="lA" inputmode="decimal" autocomplete="off"></label>
-            <label class="field"><span>Decimals</span><input id="lD" inputmode="decimal" autocomplete="off"></label>
+            <label class="field"><span data-t="Acres">Acres</span><input id="lA" inputmode="decimal" autocomplete="off"></label>
+            <label class="field"><span data-t="Decimals">Decimals</span><input id="lD" inputmode="decimal" autocomplete="off"></label>
           </div>
           <div class="fin-out" id="out-land" aria-live="polite"></div>
         </div>
         <div class="fin-panel" id="lpanel-weight" role="tabpanel" aria-labelledby="ltab-weight" hidden>
           <div class="row2">
-            <label class="field"><span>Quantity</span><input id="wV" inputmode="decimal" autocomplete="off"></label>
-            <label class="field"><span>Unit</span><select id="wU">
-              <option value="kg">kg</option><option value="q">quintal</option><option value="t">tonne</option><option value="md">maund</option>
+            <label class="field"><span data-t="Quantity">Quantity</span><input id="wV" inputmode="decimal" autocomplete="off"></label>
+            <label class="field"><span data-t="Unit">Unit</span><select id="wU">
+              <option value="kg" data-t="kg">kg</option><option value="q" data-t="quintal">quintal</option><option value="t" data-t="tonne">tonne</option><option value="md" data-t="maund">maund</option>
             </select></label>
           </div>
           <div class="fin-out" id="out-weight" aria-live="polite"></div>
         </div>
         <div class="fin-panel" id="lpanel-yield" role="tabpanel" aria-labelledby="ltab-yield" hidden>
           <div class="row2 wide2">
-            <label class="field"><span>Yield</span><input id="yV" inputmode="decimal" autocomplete="off"></label>
-            <label class="field"><span>Unit</span><select id="yU"></select></label>
+            <label class="field"><span data-t="Yield">Yield</span><input id="yV" inputmode="decimal" autocomplete="off"></label>
+            <label class="field"><span data-t="Unit">Unit</span><select id="yU"></select></label>
           </div>
           <div class="fin-out" id="out-yield" aria-live="polite"></div>
         </div>
@@ -941,7 +941,7 @@
   // Shown at the foot of Settings. VERSION follows package.json; BUILD goes up with every
   // deploy and must match CACHE in sw.js (calculator-v + BUILD): npm test checks both.
   const VERSION = '1.7.0';
-  const BUILD = 25;
+  const BUILD = 26;
   const MAX_DIGITS = 15;
   const MAX_TOKENS = 120;
   const HIST_KEY = 'calculator-history';
@@ -2308,6 +2308,15 @@
   });
   finEl.querySelectorAll('.chips').forEach(arrowRadios);
 
+  // Agri mode in Hindi and Bengali, chosen with the Devanagari or Bengali digits. Other scripts keep
+  // English until someone who speaks the language has checked the farm and land words.
+  const AGRI_T = {
+    hi: {"bigha": "बीघा", "katha": "कट्ठा", "chatak": "छटाँक", "dhur": "धुर", "lessa": "लेसा", "kanal": "कनाल", "marla": "मरला", "guntha": "गुंठा", "cent": "सेंट", "acre": "एकड़", "decimal": "डिसमिल", "hectare": "हेक्टेयर", "biswa": "बिस्वा", "biswansi": "बिस्वांसी", "sq ft": "वर्ग फुट", "kg": "किलो", "quintal": "क्विंटल", "tonne": "टन", "maund": "मन", "seer": "सेर", "per": "प्रति", "West Bengal": "पश्चिम बंगाल", "Jharkhand, Bengal measure (e.g. Ranchi)": "झारखंड, बंगाल माप (जैसे राँची)", "Bihar and Jharkhand, Patna chain": "बिहार और झारखंड, पटना माप", "Assam": "असम", "Punjab and Haryana": "पंजाब और हरियाणा", "Maharashtra, Karnataka and Telangana": "महाराष्ट्र, कर्नाटक और तेलंगाना", "Kerala and Tamil Nadu": "केरल और तमिलनाडु", "Uttar Pradesh, pucca bigha": "उत्तर प्रदेश, पक्का बीघा", "Rajasthan, pucca bigha": "राजस्थान, पक्का बीघा", "Rajasthan, kachha bigha": "राजस्थान, कच्चा बीघा", "Custom: my area’s bigha": "अपने क्षेत्र का बीघा", "Agri converters": "कृषि माप", "Agri converter": "कृषि माप", "Area": "रकबा", "Weight": "वज़न", "Yield": "उपज", "Region": "क्षेत्र", "Sq ft / bigha": "वर्ग फुट / बीघा", "Katha / bigha": "कट्ठा / बीघा", "Chatak / katha": "छटाँक / कट्ठा", "Kg in 1 maund, in your area": "आपके क्षेत्र में १ मन = कितने किलो", "Optional": "वैकल्पिक", "Maund sizes differ by place and trade; blank leaves maund out": "मन का माप जगह और व्यापार के हिसाब से बदलता है; खाली छोड़ें तो मन नहीं दिखेगा", "Convert": "बदलें", "Local units → acres": "स्थानीय माप → एकड़", "Acres → local units": "एकड़ → स्थानीय माप", "Acres": "एकड़", "Decimals": "डिसमिल", "Quantity": "मात्रा", "Unit": "इकाई", "In local units": "स्थानीय माप में", "Equals": "बराबर", "In decimals": "डिसमिल में", "Hectares": "हेक्टेयर", "Square feet": "वर्ग फुट", "Square metres": "वर्ग मीटर", "Kilograms": "किलो", "Quintals": "क्विंटल", "Tonnes": "टन", "Maunds": "मन", "Maund and seer": "मन और सेर", "Fill in the boxes above": "ऊपर के खाने भरें", "Fill in your area’s bigha size above": "ऊपर अपने क्षेत्र के बीघा का माप भरें", "Fill in the bigha size above": "ऊपर बीघा का माप भरें", "Fill in kg in 1 maund above": "ऊपर लिखें कि १ मन में कितने किलो", "Numbers only, please": "केवल अंक लिखें", "Bigha size: numbers more than 0, please": "बीघा का माप: ० से बड़ी संख्या लिखें", "Maund: kg more than 0, please": "मन: ० से ज़्यादा किलो लिखें", "Local units vary, even within a district. The land record (RoR, khatian) is the official area.": "स्थानीय माप एक ही ज़िले में भी बदलते हैं। आधिकारिक रकबा भू-अभिलेख (खतियान, खतौनी) में दर्ज रकबा है।", "Unit conversion only. Yields and prices are what you type, not norms.": "केवल इकाई बदलती है। उपज और भाव आपके लिखे हुए हैं, कोई मानक नहीं।"},
+    bn: {"bigha": "বিঘা", "katha": "কাঠা", "chatak": "ছটাক", "dhur": "ধুর", "lessa": "লেছা", "kanal": "কানাল", "marla": "মারলা", "guntha": "গুন্ঠা", "cent": "সেন্ট", "acre": "একর", "decimal": "ডেসিমাল", "hectare": "হেক্টর", "biswa": "বিসওয়া", "biswansi": "বিসওয়াংসি", "sq ft": "বর্গফুট", "kg": "কেজি", "quintal": "কুইন্টাল", "tonne": "টন", "maund": "মণ", "seer": "সের", "per": "প্রতি", "West Bengal": "পশ্চিমবঙ্গ", "Jharkhand, Bengal measure (e.g. Ranchi)": "ঝাড়খণ্ড, বাংলা মাপ (যেমন রাঁচি)", "Bihar and Jharkhand, Patna chain": "বিহার ও ঝাড়খণ্ড, পাটনা মাপ", "Assam": "অসম", "Punjab and Haryana": "পাঞ্জাব ও হরিয়ানা", "Maharashtra, Karnataka and Telangana": "মহারাষ্ট্র, কর্ণাটক ও তেলেঙ্গানা", "Kerala and Tamil Nadu": "কেরল ও তামিলনাড়ু", "Uttar Pradesh, pucca bigha": "উত্তরপ্রদেশ, পাকা বিঘা", "Rajasthan, pucca bigha": "রাজস্থান, পাকা বিঘা", "Rajasthan, kachha bigha": "রাজস্থান, কাঁচা বিঘা", "Custom: my area’s bigha": "নিজের এলাকার বিঘা", "Agri converters": "কৃষি মাপ", "Agri converter": "কৃষি মাপ", "Area": "জমির মাপ", "Weight": "ওজন", "Yield": "ফলন", "Region": "অঞ্চল", "Sq ft / bigha": "বর্গফুট / বিঘা", "Katha / bigha": "কাঠা / বিঘা", "Chatak / katha": "ছটাক / কাঠা", "Kg in 1 maund, in your area": "আপনার এলাকায় ১ মণ = কত কেজি", "Optional": "ঐচ্ছিক", "Maund sizes differ by place and trade; blank leaves maund out": "মণের মাপ জায়গা ও ব্যবসা অনুযায়ী আলাদা; ফাঁকা রাখলে মণ দেখানো হবে না", "Convert": "রূপান্তর", "Local units → acres": "স্থানীয় মাপ → একর", "Acres → local units": "একর → স্থানীয় মাপ", "Acres": "একর", "Decimals": "ডেসিমাল", "Quantity": "পরিমাণ", "Unit": "একক", "In local units": "স্থানীয় মাপে", "Equals": "সমান", "In decimals": "ডেসিমালে", "Hectares": "হেক্টর", "Square feet": "বর্গফুট", "Square metres": "বর্গমিটার", "Kilograms": "কেজি", "Quintals": "কুইন্টাল", "Tonnes": "টন", "Maunds": "মণ", "Maund and seer": "মণ ও সের", "Fill in the boxes above": "ওপরের ঘরগুলো পূরণ করুন", "Fill in your area’s bigha size above": "ওপরে আপনার এলাকার বিঘার মাপ লিখুন", "Fill in the bigha size above": "ওপরে বিঘার মাপ লিখুন", "Fill in kg in 1 maund above": "ওপরে লিখুন ১ মণে কত কেজি", "Numbers only, please": "শুধু সংখ্যা লিখুন", "Bigha size: numbers more than 0, please": "বিঘার মাপ: ০-এর বেশি সংখ্যা লিখুন", "Maund: kg more than 0, please": "মণ: ০-এর বেশি কেজি লিখুন", "Local units vary, even within a district. The land record (RoR, khatian) is the official area.": "একই জেলাতেও স্থানীয় মাপ আলাদা হতে পারে। সরকারি মাপ জমির রেকর্ডে (খতিয়ান) লেখা মাপ।", "Unit conversion only. Yields and prices are what you type, not norms.": "শুধু একক রূপান্তর। ফলন ও দাম আপনার লেখা, কোনো মানদণ্ড নয়।"},
+  };
+  const tl = str => (AGRI_T[amountLang()] || {})[str] ?? str;
+  const perUnit = (w, a) => `${tl(w)} ${tl('per')} ${tl(a)}`;
+
   // ---------- Land mode: local land units to acres and back ----------
   // Acre, decimal (also called dismil, cent or shatak), hectare and square metre are the same
   // everywhere. Bigha and katha are not: they differ by state and sometimes by district, so each
@@ -2336,15 +2345,15 @@
     const reg = LAND_REGIONS.find(r => r.id === regionId) || LAND_REGIONS[0];
     if (reg.units) return { units: reg.units };
     const b = parseIn(v.cB), k = parseIn(v.cK), c = parseIn(v.cC);
-    if (b === null || k === null || c === null) return { wait: 'Fill in your area’s bigha size above' };
-    if ([b, k, c].some(x => Number.isNaN(x) || x <= 0)) return { error: 'Bigha size: numbers more than 0, please' };
+    if (b === null || k === null || c === null) return { wait: tl('Fill in your area’s bigha size above') };
+    if ([b, k, c].some(x => Number.isNaN(x) || x <= 0)) return { error: tl('Bigha size: numbers more than 0, please') };
     return { units: [['bigha', b], ['katha', b / k], ['chatak', b / k / c]] };
   }
   // "1 bigha = 20 katha = 14,400 sq ft · 1 katha = 16 chatak = 720 sq ft"
   function landDefinition(units) {
     return units.map(([name, size], i) => i < units.length - 1
-      ? `1 ${name} = ${lnum(r4(size / units[i + 1][1]))} ${units[i + 1][0]} = ${lnum(r2(size))} sq ft`
-      : `1 ${name} = ${lnum(r2(size))} sq ft`).join(' · ');
+      ? `${lnum(1)} ${tl(name)} = ${lnum(r4(size / units[i + 1][1]))} ${tl(units[i + 1][0])} = ${lnum(r2(size))} ${tl('sq ft')}`
+      : `${lnum(1)} ${tl(name)} = ${lnum(r2(size))} ${tl('sq ft')}`).join(' · ');
   }
   // Square feet as whole units down the ladder, the last to two decimals: 3 bigha 0 katha 8 chatak
   function landBreakdown(sqft, units) {
@@ -2354,16 +2363,16 @@
     for (let i = 0; i < units.length - 1; i++) {
       const per = units[i][1] / last, q = Math.floor(s / per + 1e-9);
       s = r2(s - q * per);
-      parts.push(`${lnum(q)} ${units[i][0]}`);
+      parts.push(`${lnum(q)} ${tl(units[i][0])}`);
     }
-    parts.push(`${lnum(s)} ${units[units.length - 1][0]}`);
+    parts.push(`${lnum(s)} ${tl(units[units.length - 1][0])}`);
     return parts.join(' ');
   }
   function acreDecimal(sqft) {
     const acres = sqft / LAND.acre;
     let a = Math.floor(acres + 1e-9), d = r2((acres - a) * 100);
     if (d >= 100) { a++; d = 0; }
-    return `${lnum(a)} acre ${lnum(d)} decimal`;
+    return `${lnum(a)} ${tl('acre')} ${lnum(d)} ${tl('decimal')}`;
   }
 
   // Works out the conversion from what's typed: { wait } or { error } or what to show
@@ -2375,18 +2384,18 @@
     if (dir === 'toLocal') {
       const a = parseIn(v.A), d = parseIn(v.D);
       if (a === null && d === null) return { wait: true };
-      if (Number.isNaN(a) || Number.isNaN(d)) return { error: 'Numbers only, please' };
+      if (Number.isNaN(a) || Number.isNaN(d)) return { error: tl('Numbers only, please') };
       const sqft = (a || 0) * LAND.acre + (d || 0) * LAND.decimal;
-      return { label: 'In local units', main: landBreakdown(sqft, units), sub: `= ${lnum(r4(sqft / units[0][1]))} ${units[0][0]}`,
-        rows: [['Square feet', lnum(r2(sqft))], ['Hectares', lnum(r4(sqft / LAND.hectare))], ['Square metres', lnum(r2(sqft / LAND.sqm))]] };
+      return { label: tl('In local units'), main: landBreakdown(sqft, units), sub: `= ${lnum(r4(sqft / units[0][1]))} ${tl(units[0][0])}`,
+        rows: [[tl('Square feet'), lnum(r2(sqft))], [tl('Hectares'), lnum(r4(sqft / LAND.hectare))], [tl('Square metres'), lnum(r2(sqft / LAND.sqm))]] };
     }
     const vals = units.map((_, i) => parseIn(v['u' + i]));
     if (vals.every(x => x === null)) return { wait: true };
-    if (vals.some(x => Number.isNaN(x))) return { error: 'Numbers only, please' };
+    if (vals.some(x => Number.isNaN(x))) return { error: tl('Numbers only, please') };
     const sqft = vals.reduce((t, x, i) => t + (x || 0) * units[i][1], 0);
-    return { label: 'Area', main: `${lnum(r4(sqft / LAND.acre))} acre`, sub: acreDecimal(sqft),
-      rows: [['In decimals', lnum(r2(sqft / LAND.decimal))], ['Hectares', lnum(r4(sqft / LAND.hectare))],
-        ['Square feet', lnum(r2(sqft))], ['Square metres', lnum(r2(sqft / LAND.sqm))]] };
+    return { label: tl('Area'), main: `${lnum(r4(sqft / LAND.acre))} ${tl('acre')}`, sub: acreDecimal(sqft),
+      rows: [[tl('In decimals'), lnum(r2(sqft / LAND.decimal))], [tl('Hectares'), lnum(r4(sqft / LAND.hectare))],
+        [tl('Square feet'), lnum(r2(sqft))], [tl('Square metres'), lnum(r2(sqft / LAND.sqm))]] };
   }
 
   // ---------- Weight and yield ----------
@@ -2395,49 +2404,49 @@
   function maundOf(v) {
     const m = parseIn(v.M);
     if (m === null) return { kg: null };
-    return Number.isNaN(m) || m <= 0 ? { error: 'Maund: kg more than 0, please' } : { kg: m };
+    return Number.isNaN(m) || m <= 0 ? { error: tl('Maund: kg more than 0, please') } : { kg: m };
   }
   function weightCompute(unit, v) {
     const md = maundOf(v);
     if (md.error) return { error: md.error };
     const per = { kg: 1, q: 100, t: 1000, md: md.kg };
-    if (unit === 'md' && !md.kg) return { wait: true, waitText: 'Fill in kg in 1 maund above' };
+    if (unit === 'md' && !md.kg) return { wait: true, waitText: tl('Fill in kg in 1 maund above') };
     const x = parseIn(v.W);
     if (x === null) return { wait: true };
-    if (Number.isNaN(x)) return { error: 'Numbers only, please' };
+    if (Number.isNaN(x)) return { error: tl('Numbers only, please') };
     const kg = x * per[unit];
-    const rows = [['Kilograms', lnum(r4(kg))], ['Quintals', lnum(r4(kg / 100))], ['Tonnes', lnum(r4(kg / 1000))]];
+    const rows = [[tl('Kilograms'), lnum(r4(kg))], [tl('Quintals'), lnum(r4(kg / 100))], [tl('Tonnes'), lnum(r4(kg / 1000))]];
     if (md.kg) {
       const mds = kg / md.kg, whole = Math.floor(mds + 1e-9), seer = r2((mds - whole) * 40);
-      rows.push(['Maunds', lnum(r4(mds))], ['Maund and seer', `${lnum(whole)} maund ${lnum(seer)} seer`]);
+      rows.push([tl('Maunds'), lnum(r4(mds))], [tl('Maund and seer'), `${lnum(whole)} ${tl('maund')} ${lnum(seer)} ${tl('seer')}`]);
     }
-    const main = unit === 'q' ? `${lnum(r4(kg))} kg` : `${lnum(r4(kg / 100))} quintal`;
-    return { label: 'Equals', main, rows: rows.filter(([k]) => !(unit === 'q' ? k === 'Kilograms' : k === 'Quintals')) };
+    const main = unit === 'q' ? `${lnum(r4(kg))} ${tl('kg')}` : `${lnum(r4(kg / 100))} ${tl('quintal')}`;
+    return { label: tl('Equals'), main, rows: rows.filter(([k]) => !(unit === 'q' ? k === tl('Kilograms') : k === tl('Quintals'))) };
   }
   // Yield units: [id, name, kg in one, sq ft in one]. "Per bigha" (or kanal) follows the region chosen.
   function yieldUnits(regionId, v) {
     const md = maundOf(v), u = landUnits(regionId, v);
-    const list = [['q/acre', 'quintal per acre', 100, LAND.acre], ['kg/acre', 'kg per acre', 1, LAND.acre],
-      ['q/ha', 'quintal per hectare', 100, LAND.hectare], ['kg/ha', 'kg per hectare', 1, LAND.hectare], ['t/ha', 'tonne per hectare', 1000, LAND.hectare]];
+    const list = [['q/acre', perUnit('quintal', 'acre'), 100, LAND.acre], ['kg/acre', perUnit('kg', 'acre'), 1, LAND.acre],
+      ['q/ha', perUnit('quintal', 'hectare'), 100, LAND.hectare], ['kg/ha', perUnit('kg', 'hectare'), 1, LAND.hectare], ['t/ha', perUnit('tonne', 'hectare'), 1000, LAND.hectare]];
     const local = u.units && u.units[0][0] !== 'acre' ? u.units[0] : regionId === 'custom' ? ['bigha', null] : null;
-    if (local) list.push(['q/local', `quintal per ${local[0]}`, 100, local[1]], ['kg/local', `kg per ${local[0]}`, 1, local[1]]);
-    if (local) list.push(['md/local', `maund per ${local[0]}`, md.kg, local[1]]);
-    list.push(['md/acre', 'maund per acre', md.kg, LAND.acre]);
+    if (local) list.push(['q/local', perUnit('quintal', local[0]), 100, local[1]], ['kg/local', perUnit('kg', local[0]), 1, local[1]]);
+    if (local) list.push(['md/local', perUnit('maund', local[0]), md.kg, local[1]]);
+    list.push(['md/acre', perUnit('maund', 'acre'), md.kg, LAND.acre]);
     return { list, local: u, maund: md };
   }
   function yieldCompute(regionId, unit, v) {
     const { list, local, maund } = yieldUnits(regionId, v);
     const me = list.find(x => x[0] === unit) || list[0];
     if (maund.error) return { error: maund.error };
-    if (me[0].endsWith('/local') && !me[3]) return local.error ? { error: local.error } : { wait: true, waitText: local.wait || 'Fill in the bigha size above' };
-    if (me[0].startsWith('md/') && !me[2]) return { wait: true, waitText: 'Fill in kg in 1 maund above' };
+    if (me[0].endsWith('/local') && !me[3]) return local.error ? { error: local.error } : { wait: true, waitText: local.wait || tl('Fill in the bigha size above') };
+    if (me[0].startsWith('md/') && !me[2]) return { wait: true, waitText: tl('Fill in kg in 1 maund above') };
     const x = parseIn(v.Y);
     if (x === null) return { wait: true };
-    if (Number.isNaN(x)) return { error: 'Numbers only, please' };
+    if (Number.isNaN(x)) return { error: tl('Numbers only, please') };
     const kgPerSqft = x * me[2] / me[3];
     const show = list.filter(([id, , kg, sq]) => id !== me[0] && kg && sq);
     const head = show.find(([id]) => id === (me[0] === 'q/ha' ? 'q/acre' : 'q/ha'));
-    return { label: 'Equals', main: `${lnum(r2(kgPerSqft * head[3] / head[2]))} ${head[1].replace('quintal', 'q')}`,
+    return { label: tl('Equals'), main: `${lnum(r2(kgPerSqft * head[3] / head[2]))} ${head[1].replace(/^quintal /, 'q ')}`,
       rows: show.filter(x => x !== head).map(([, name, kg, sq]) => [name[0].toUpperCase() + name.slice(1), lnum(r2(kgPerSqft * sq / kg))]) };
   }
 
@@ -2450,10 +2459,17 @@
   if (!['kg', 'q', 't', 'md'].includes(land.wUnit)) land.wUnit = 'q';
   const saveLand = () => { try { localStorage.setItem(LAND_KEY, JSON.stringify(land)); } catch (e) {} };
   const landEl = $('land');
-  LAND_REGIONS.forEach(r => { const o = document.createElement('option'); o.value = r.id; o.textContent = r.name; $('lRegion').append(o); });
+  const regionOptions = LAND_REGIONS.map(r => { const o = document.createElement('option'); o.value = r.id; o.textContent = r.name; $('lRegion').append(o); return o; });
   LAND_INPUTS.forEach(id => { const v = land.values[id]; if (typeof v === 'string') $(id).value = v; });
 
   function renderLand() {
+    // Words in the chosen language: labels marked data-t, and the region names
+    const lang = amountLang();
+    landEl.lang = lang === 'en' ? 'en' : lang;
+    landEl.querySelectorAll('[data-t]').forEach(el => { el.textContent = tl(el.dataset.t); });
+    landEl.querySelectorAll('[data-tp]').forEach(el => { el.placeholder = tl(el.dataset.tp); });
+    landEl.querySelectorAll('[data-ta]').forEach(el => { el.setAttribute('aria-label', tl(el.dataset.ta)); });
+    regionOptions.forEach((o, i) => { o.textContent = tl(LAND_REGIONS[i].name); });
     $('lRegion').value = land.region;
     $('lCustom').hidden = land.region !== 'custom';
     landEl.querySelectorAll('[data-ldir]').forEach(b => checkRadio(b, b.dataset.ldir === land.dir));
@@ -2462,21 +2478,22 @@
     const v = { cB: $('lcB').value, cK: $('lcK').value, cC: $('lcC').value, u0: $('lU0').value, u1: $('lU1').value, u2: $('lU2').value, A: $('lA').value, D: $('lD').value };
     const u = landUnits(land.region, v);
     const units = u.units || [['bigha', 0], ['katha', 0], ['chatak', 0]];
-    units.forEach(([name], i) => { $('lU' + i + 'L').textContent = name[0].toUpperCase() + name.slice(1); });
+    units.forEach(([name], i) => { const w = tl(name); $('lU' + i + 'L').textContent = w[0].toUpperCase() + w.slice(1); });
     $('lU2F').hidden = units.length < 3;
-    $('lDef').textContent = u.units ? landDefinition(u.units) + ' · 1 acre = 100 decimal = 43,560 sq ft' : '';
+    $('lDef').textContent = u.units ? landDefinition(u.units) + ` · ${lnum(1)} ${tl('acre')} = ${lnum(100)} ${tl('decimal')} = ${lnum(43560)} ${tl('sq ft')}` : '';
     $('lDef').hidden = !u.units;
-    showResult($('out-land'), landCompute(land.region, land.dir, v));
+    const say = r => (r.wait ? { ...r, waitText: r.waitText || tl('Fill in the boxes above') } : r);
+    showResult($('out-land'), say(landCompute(land.region, land.dir, v)));
 
     landEl.querySelectorAll('[data-ltab]').forEach(b => { const on = b.dataset.ltab === land.tab; b.setAttribute('aria-selected', String(on)); b.tabIndex = on ? 0 : -1; });
     ['area', 'weight', 'yield'].forEach(t => { $('lpanel-' + t).hidden = t !== land.tab; });
     $('lRegionBox').hidden = land.tab === 'weight';
     $('lMaund').hidden = land.tab === 'area';
-    $('lNote').textContent = land.tab === 'area' ? 'Local units vary, even within a district. The land record (RoR, khatian) is the official area.'
-      : 'Unit conversion only. Yields and prices are what you type, not norms.';
+    $('lNote').textContent = tl(land.tab === 'area' ? 'Local units vary, even within a district. The land record (RoR, khatian) is the official area.'
+      : 'Unit conversion only. Yields and prices are what you type, not norms.');
     Object.assign(v, { M: $('lM').value, W: $('wV').value, Y: $('yV').value });
     $('wU').value = land.wUnit;
-    showResult($('out-weight'), weightCompute(land.wUnit, v));
+    showResult($('out-weight'), say(weightCompute(land.wUnit, v)));
     // The yield units list changes with the region (per bigha, per kanal ...)
     const yl = yieldUnits(land.region, v).list;
     if (!yl.some(x => x[0] === land.yUnit)) land.yUnit = 'q/acre';
@@ -2486,7 +2503,7 @@
       $('yU').dataset.sig = sig;
     }
     $('yU').value = land.yUnit;
-    showResult($('out-yield'), yieldCompute(land.region, land.yUnit, v));
+    showResult($('out-yield'), say(yieldCompute(land.region, land.yUnit, v)));
   }
 
   landEl.addEventListener('input', e => { if (e.target.id && e.target.tagName === 'INPUT') { land.values[e.target.id] = e.target.value; saveLand(); renderLand(); } });
