@@ -563,3 +563,29 @@ describe('fixes from the December code review', () => {
     assert.equal(makeCalc({ saved, languages: ['en-IN'] }).type('1234567=').display, '1,234,567');
   });
 });
+
+describe('Basic / Scientific switch in the chosen script\'s language', () => {
+  test('English with Western digits', () => assert.deepEqual(makeCalc().modeLabels, ['Basic', 'Scientific']));
+  test('Bengali digits: Bengali words, marked as Bengali', () => {
+    const c = makeCalc(); c.raw.applyNumerals('beng');
+    assert.deepEqual(c.modeLabels, ['সাধারণ', 'বৈজ্ঞানিক']);
+    assert.equal(c.modeLang, 'bn');
+  });
+  test('Devanagari digits: Hindi words', () => {
+    const c = makeCalc(); c.raw.applyNumerals('deva');
+    assert.deepEqual(c.modeLabels, ['सामान्य', 'वैज्ञानिक']);
+  });
+  test('back to English when Western digits are chosen again', () => {
+    const c = makeCalc(); c.raw.applyNumerals('taml'); c.raw.applyNumerals('latn');
+    assert.deepEqual(c.modeLabels, ['Basic', 'Scientific']);
+    assert.equal(c.modeLang, '');
+  });
+  test('a saved script shows its words from the start', () => {
+    const saved = { 'calculator-numerals': JSON.stringify({ id: 'gujr' }) };
+    assert.deepEqual(makeCalc({ saved }).modeLabels, ['સામાન્ય', 'વૈજ્ઞાનિક']);
+  });
+  test('scripts without checked words keep English', () => {
+    const c = makeCalc(); c.raw.applyNumerals('khmr');
+    assert.deepEqual(c.modeLabels, ['Basic', 'Scientific']);
+  });
+});

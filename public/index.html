@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <!-- Content Security Policy: only this page's own scripts and styles may run. Written by tools/csp.mjs (npm run csp) -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-Mq5wMOoCydV+zkETYrtDFc1cBzonCK1Dzc/7frMl9CI=' 'sha256-nWTMWoHSbXYHDuOVOYtLcl7kazOuquXBKK4pgGUNKVE='; style-src 'sha256-bTK2dH3DbKoWB0YhD0TFgJbgbGnu1EQs9n/6k4an36E='; img-src 'self' data:; font-src 'self'; connect-src 'self'; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-Mq5wMOoCydV+zkETYrtDFc1cBzonCK1Dzc/7frMl9CI=' 'sha256-FSzzbvzMyRaZcLMHo39ilhEuqB4kGljVzySUWcOMnYI='; style-src 'sha256-bTK2dH3DbKoWB0YhD0TFgJbgbGnu1EQs9n/6k4an36E='; img-src 'self' data:; font-src 'self'; connect-src 'self'; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
 <title>ringcalc</title>
 <meta name="description" content="A fast, simple calculator that works offline. Keyboard friendly, remembers your history, comes in fun themes and installs to your home screen.">
 <meta name="theme-color" content="#0b0d1a">
@@ -824,6 +824,24 @@
     { id: 'taml',    name: 'Tamil',          zero: 0xBE6, indian: true, words: ['லட்சம்', 'கோடி', 'லட்சம் கோடி'] },
     { id: 'laoo',    name: 'Lao',            zero: 0xED0 },
   ];
+  // The Basic / Scientific switch in the language of each script, with that language's code for
+  // screen readers. Scripts used for several languages, or whose words haven't been checked,
+  // keep English.
+  const MODE_NAMES = {
+    arab: ['ar', 'أساسي', 'علمي'],
+    arabext: ['fa', 'ساده', 'علمی'],
+    deva: ['hi', 'सामान्य', 'वैज्ञानिक'],
+    beng: ['bn', 'সাধারণ', 'বৈজ্ঞানিক'],
+    hanidec: ['zh', '标准', '科学'],
+    thai: ['th', 'พื้นฐาน', 'วิทยาศาสตร์'],
+    gujr: ['gu', 'સામાન્ય', 'વૈજ્ઞાનિક'],
+    telu: ['te', 'సాధారణ', 'శాస్త్రీయ'],
+    guru: ['pa', 'ਸਧਾਰਨ', 'ਵਿਗਿਆਨਕ'],
+    knda: ['kn', 'ಸಾಮಾನ್ಯ', 'ವೈಜ್ಞಾನಿಕ'],
+    orya: ['or', 'ସାଧାରଣ', 'ବୈଜ୍ଞାନିକ'],
+    mlym: ['ml', 'സാധാരണ', 'ശാസ്ത്രീയ'],
+    taml: ['ta', 'அடிப்படை', 'அறிவியல்'],
+  };
   NUMERALS.forEach(n => {
     n.digits = n.digits ? [...n.digits] : Array.from({ length: 10 }, (_, d) => String.fromCodePoint(n.zero + d));
     n.dec = n.dec || '.'; n.grp = n.grp || ',';
@@ -1776,6 +1794,9 @@
       else if (b.dataset.k === '.') b.textContent = decSign();
     });
     document.querySelectorAll('#numList .row').forEach(b => checkRadio(b, b.dataset.num === numerals.id));
+    // Basic and Scientific in the script's language
+    const [lang, basic, sci] = MODE_NAMES[numerals.id] || ['', 'Basic', 'Scientific'];
+    document.querySelectorAll('.seg button').forEach(b => { b.textContent = b.dataset.mode === 'sci' ? sci : basic; b.lang = lang; });
     saveNumerals();
     render();
     if (openSheet === $('histView')) renderHistory();
