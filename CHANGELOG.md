@@ -12,7 +12,9 @@ Add each change under **Unreleased** as you make it. When you release, rename th
 
 ## [Unreleased]
 
-ringcalc becomes a calculator for Indian agri lending and land, in Indian languages.
+## [2.0.0] - 2026-12-04
+
+ringcalc becomes a calculator for Indian agri lending and land, in Indian languages. Major version, as six digit sets are removed. 384 automated tests, up from 360.
 
 ### Added
 - A Language setting: English, Hindi, Bengali, Marathi, Telugu, Tamil, Gujarati, Urdu, Kannada, Odia, Malayalam, Punjabi and Assamese. It sets the mode names, the Agri screen and the words for lakh and crore, and every Indian language groups in lakhs. A Native digits switch shows the language's own digits instead of Western ones, so a language no longer needs its digits.
@@ -176,7 +178,8 @@ The first release, live at https://ringcalc.amplify.app.
 - **75 automated tests**, run by GitHub Actions on Node 20 and 22.
 - **Project files:** an MIT licence and a README with status badges.
 
-[Unreleased]: https://github.com/sjsaha2022/ringcalc/compare/v1.7.0...HEAD
+[Unreleased]: https://github.com/sjsaha2022/ringcalc/compare/v2.0.0...HEAD
+[2.0.0]: https://github.com/sjsaha2022/ringcalc/compare/v1.7.0...v2.0.0
 [1.7.0]: https://github.com/sjsaha2022/ringcalc/compare/v1.6.0...v1.7.0
 [1.6.0]: https://github.com/sjsaha2022/ringcalc/compare/v1.5.0...v1.6.0
 [1.5.0]: https://github.com/sjsaha2022/ringcalc/compare/v1.4.0...v1.5.0
