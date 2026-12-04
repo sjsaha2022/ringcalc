@@ -3,7 +3,9 @@
 [![Tests](https://github.com/sjsaha2022/ringcalc/actions/workflows/test.yml/badge.svg?branch=main)](https://github.com/sjsaha2022/ringcalc/actions/workflows/test.yml)
 [![MIT License](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 
-A fast, simple calculator that runs in the browser, works offline and installs to your phone's or tablet's home screen.
+A calculator for Indian agri lending and land, in English and 12 Indian languages. It runs in the browser, works offline and installs to your phone's or tablet's home screen.
+
+Built for the arithmetic around crop, tractor and livelihood loans: EMIs that fall due with the harvest, local land units, crop weights and yields, amounts in lakh and crore. It holds no bank or government rules, only arithmetic, and is for personal reference, not official figures.
 
 A personal hobby project, maintained in spare time.
 
@@ -19,9 +21,9 @@ A personal hobby project, maintained in spare time.
 - **Clear errors.** It says "Can't divide by 0", "Not defined" or "Number too large" instead of showing `NaN`.
 - **History.** It keeps your last 30 sums.
 - **Seven themes:** Midnight, Sunset, Neon Arcade, Deep Ocean, Forest, Candy and Paper.
-- **17 digit sets**, including Devanagari, Bengali, Eastern Arabic, Persian, Thai and Chinese, each with its usual grouping (for example lakh grouping: १२,३४,५६७). You can also show whole-number answers as Roman numerals, use a **decimal comma** (1.234,5) as in much of Europe and Latin America, or group Western digits in **lakhs and crores** (12,34,567).
-- **Big numbers in words**, so you don't have to count zeros: 12,75,00,000 shows **12.75 crore** underneath, or 127,500,000 shows **127.5 million**. It works while you type, too, so a missing zero is easy to spot. With an Indian script the unit is in that language: **१२.७५ करोड़**, **১২.৭৫ কোটি**, **௧௨.௭௫ கோடி**.
-- **Amounts in words**, as on a cheque, when you switch it on: 12,75,000 shows **Rupees Twelve Lakh Seventy-Five Thousand Only**, to the paisa. In Hindi with Devanagari digits (**बारह लाख पचहत्तर हज़ार रुपये मात्र**) and Bengali with Bengali digits (**বারো লাখ পঁচাত্তর হাজার টাকা মাত্র**).
+- **English and 12 Indian languages:** Hindi, Bengali, Marathi, Telugu, Tamil, Gujarati, Urdu, Kannada, Odia, Malayalam, Punjabi and Assamese. The language sets the mode names, the Agri screen (right to left for Urdu) and the words for lakh and crore; **Native digits** shows the language's own digits (१२,३४,५६७) instead of Western ones. Hindi and Bengali are shown alone; in the other languages, which a speaker hasn't checked yet, the Agri screen keeps the English in small type beneath each word. You can also show whole-number answers as Roman numerals, use a **decimal comma** (1.234,5) as in much of Europe and Latin America, or group Western digits in **lakhs and crores** (12,34,567).
+- **Big numbers in words**, so you don't have to count zeros: 12,75,00,000 shows **12.75 crore** underneath, or 127,500,000 shows **127.5 million**. It works while you type, too, so a missing zero is easy to spot. In an Indian language the unit is in that language: **12.75 करोड़**, **১২.৭৫ কোটি**, **௧௨.௭௫ கோடி**.
+- **Amounts in words**, as on a cheque, when you switch it on: 12,75,000 shows **Rupees Twelve Lakh Seventy-Five Thousand Only**, to the paisa. In Hindi (**बारह लाख पचहत्तर हज़ार रुपये मात्र**) and Bengali (**বারো লাখ পঁচাত্তর হাজার টাকা মাত্র**) when chosen as the language.
 - **Made for phones.** Swipe the display to delete, hold ⌫ to clear everything, and turn the phone sideways for a two-column layout, with your recent sums on a tape above the number; tap one to use its answer again.
 - **Fits tablets too.** On iPads and Android tablets, from 7 to 13 inches, it fills the screen with bigger keys and numbers, upright or sideways, and in iPad Split View, with the tape of recent sums in the space above the number. Desktop browsers keep the framed look.
 - **Keyboard support.** Type sums directly. `Enter` gives the answer, `Esc` clears, `H` opens history, `T` changes theme and `M` switches mode. In Scientific mode, `( ) ^ ! p e` work too.

@@ -1,7 +1,7 @@
 {
   "name": "ringcalc",
   "short_name": "ringcalc",
-  "description": "A fast, simple calculator that works offline.",
+  "description": "A calculator for Indian agri lending and land, in English and 12 Indian languages. Works offline.",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",

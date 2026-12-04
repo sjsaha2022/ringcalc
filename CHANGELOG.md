@@ -12,9 +12,19 @@ Add each change under **Unreleased** as you make it. When you release, rename th
 
 ## [Unreleased]
 
+ringcalc becomes a calculator for Indian agri lending and land, in Indian languages.
+
 ### Added
-- The Agri mode in Hindi and Bengali: with Devanagari or Bengali digits chosen, every label, region name, unit name, result, prompt and note is in that language, so it can be used without English.
-- The Agri mode in Gujarati, Telugu, Punjabi, Kannada, Odia, Malayalam and Tamil, with the English in small type beneath each word, since these translations haven't yet been checked by a speaker of the language. Arabic, Persian, Chinese and Thai digits keep English labels.
+- A Language setting: English, Hindi, Bengali, Marathi, Telugu, Tamil, Gujarati, Urdu, Kannada, Odia, Malayalam, Punjabi and Assamese. It sets the mode names, the Agri screen and the words for lakh and crore, and every Indian language groups in lakhs. A Native digits switch shows the language's own digits instead of Western ones, so a language no longer needs its digits.
+- The Agri mode in every one of those languages. Hindi and Bengali stand alone; the others, not yet checked by a speaker, carry the English in small type beneath each word. Urdu reads right to left.
+- On a first visit, a phone set to one of these languages starts in it, with Western digits.
+
+### Changed
+- Amount in words follows the language (Hindi or Bengali), not the digits.
+- The app's description now says what it is for.
+
+### Removed
+- The Eastern Arabic, Chinese, Thai, Burmese, Khmer and Lao digit sets. A browser that had one of them chosen opens in English with Western digits. One that had an Indian script (or Persian / Urdu digits) opens in that language with its digits, as before.
 
 ## [1.7.0] - 2026-12-04
 

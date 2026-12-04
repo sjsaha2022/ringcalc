@@ -129,9 +129,7 @@ describe('numerals', () => {
   };
   test('Devanagari uses lakh grouping', () => assert.equal(show('deva', '1234567='), '१२,३४,५६७'));
   test('Bengali with a decimal', () => assert.equal(show('beng', '12345.5='), '১২,৩৪৫.৫'));
-  test('Eastern Arabic uses its own separators', () => assert.equal(show('arab', '1234.5='), '١٬٢٣٤٫٥'));
-  test('Thai keeps Western grouping', () => assert.equal(show('thai', '1234567='), '๑,๒๓๔,๕๖๗'));
-  test('Chinese groups with thin spaces', () => assert.equal(show('hanidec', '1234567='), '一\u2009二三四\u2009五六七'));
+  test('Urdu digits use their own separators', () => assert.equal(show('arabext', '1234.5='), '۱٬۲۳۴٫۵'));
   test('digit sets only change the display, not the maths', () => {
     assert.equal(show('deva', '12+3×4='), '२४');
   });
@@ -175,8 +173,7 @@ describe('decimal comma', () => {
     assert.equal(c.type('1000.5+1').preview, '= 1.001,5');
   });
   test('works with Indian grouping', () => assert.equal(show('1234567.25=', 'deva'), '१२.३४.५६७,२५'));
-  test('leaves Arabic separators alone', () => assert.equal(show('1234.5=', 'arab'), '١٬٢٣٤٫٥'));
-  test('Chinese keeps thin-space grouping', () => assert.equal(show('1234.5=', 'hanidec'), '一 二三四,五'));
+  test('leaves Urdu separators alone', () => assert.equal(show('1234.5=', 'arabext'), '۱٬۲۳۴٫۵'));
   test('e notation uses the comma too', () => assert.equal(show('1234567890123×1000000000000='), '1,23456789e24'));
   test('only the display changes, not the maths', () => assert.equal(show('0.1+0.2='), '0,3'));
   test('the setting is remembered', () => {
@@ -348,7 +345,9 @@ describe('big numbers in words', () => {
     for (const [id, s, want] of cases) test(`${id}: ${s}`, () => assert.equal(answer(s, script(id)), want));
   });
   test('Western digits with lakh grouping keep English words', () => assert.equal(answer('25000000=', lakhs), '2.5 crore'));
-  test('other scripts keep Western units in English', () => assert.equal(answer('3200000=', r => r.applyNumerals('thai')), '๓.๒ million'));
+  test('English keeps Western units', () => assert.equal(answer('3200000=', r => r.applyNumerals('latn')), '3.2 million'));
+  test('Hindi with Western digits: Hindi words, lakh grouping', () => assert.equal(answer('25000000=', r => r.setLanguage('hi', false)), '2.5 करोड़'));
+  test('Marathi: कोटी', () => assert.equal(answer('25000000=', r => r.setLanguage('mr', true)), '२.५ कोटी'));
   test('a screen reader hears the words too', () => {
     const c = makeCalc(); c.raw.setLakh(true);
     assert.equal(c.type('1234567+0=').announced, '12,34,567, about 12.35 lakh');
@@ -585,9 +584,14 @@ describe('Basic / Scientific switch in the chosen script\'s language', () => {
     const saved = { 'calculator-numerals': JSON.stringify({ id: 'gujr' }) };
     assert.deepEqual(makeCalc({ saved }).modeLabels, ['સામાન્ય', 'વૈજ્ઞાનિક', 'નાણાકીય', 'કૃષિ']);
   });
-  test('scripts without checked words keep English', () => {
-    const c = makeCalc(); c.raw.applyNumerals('khmr');
-    assert.deepEqual(c.modeLabels, ['Basic', 'Scientific', 'Finance', 'Agri']);
+  test('Hindi words with Western digits', () => {
+    const c = makeCalc(); c.raw.setLanguage('hi', false);
+    assert.deepEqual(c.modeLabels.join(), 'सामान्य,वैज्ञानिक,वित्तीय,कृषि');
+    assert.equal(c.modeLang, 'hi');
+  });
+  test('Urdu mode names', () => {
+    const c = makeCalc(); c.raw.setLanguage('ur');
+    assert.deepEqual(c.modeLabels.join(), 'بنیادی,سائنسی,مالیاتی,زراعت');
   });
 });
 
@@ -909,12 +913,23 @@ describe('agri in Hindi and Bengali', () => {
     assert.equal(inScript('beng').weight('md', { W: '1' }).waitText, 'ওপরে লিখুন ১ মণে কত কেজি');
   });
   test('Gujarati: Gujarati words', () => assert.equal(inScript('gujr').compute('wb', 'toLocal', { A: '1' }).main, '૩ વીઘા ૦ કઠ્ઠા ૮ છટાંક'));
-  test('scripts outside India keep English', () => assert.equal(inScript('thai').compute('wb', 'toLocal', { A: '1' }).main, '๓ bigha ๐ katha ๘ chatak'));
+  test('English stays English', () => assert.equal(inScript('latn').compute('wb', 'toLocal', { A: '1' }).main, '3 bigha 0 katha 8 chatak'));
+  test('Hindi with Western digits: Hindi words, 1 2 3', () => {
+    const c = makeCalc(); c.raw.setLanguage('hi', false);
+    assert.equal(c.raw.land.compute('wb', 'toLocal', { A: '1' }).main, '3 बीघा 0 कट्ठा 8 छटाँक');
+    assert.equal(c.raw.land.weight('md', { W: '1' }).waitText, 'ऊपर लिखें कि 1 मन में कितने किलो');
+  });
+  test('Assamese and Urdu', () => {
+    const c = makeCalc(); c.raw.setLanguage('as', true);
+    assert.equal(c.raw.land.compute('wb', 'toLocal', { A: '1' }).main, '৩ বিঘা ০ কঠা ৮ ছটাক');
+    c.raw.setLanguage('ur', false);
+    assert.equal(c.raw.land.compute('wb', 'toLocal', { A: '1' }).main, '3 بیگھہ 0 کٹھا 8 چھٹانک');
+  });
   test('every language has every entry, filled in', () => {
     const html = readFileSync(new URL('../public/index.html', import.meta.url), 'utf8');
     const block = html.match(/const AGRI_T = \{\n([\s\S]*?)\n  \};/)[1];
     const langs = Object.fromEntries([...block.matchAll(/^    (\w+): (\{.*\}),$/gm)].map(m => [m[1], JSON.parse(m[2])]));
-    assert.deepEqual(Object.keys(langs).join(), 'hi,bn,gu,te,pa,kn,or,ml,ta');
+    assert.deepEqual(Object.keys(langs).join(), 'hi,bn,mr,te,ta,gu,ur,kn,or,ml,pa,as');
     const keys = Object.keys(langs.hi).sort().join('|');
     for (const [l, d] of Object.entries(langs)) {
       assert.equal(Object.keys(d).sort().join('|'), keys, l);
@@ -945,4 +960,50 @@ describe('agri: English beneath words not yet checked', () => {
     assert.ok(!out.children.some(x => x.className && x.className.includes('gloss')));
   });
   test('the unit boxes carry English in Kannada', () => assert.deepEqual(texts(page('knda').el('lU0L')).join('|'), 'ಬಿಘಾ|bigha'));
+});
+
+describe('language and digits, chosen separately', () => {
+  const saved = v => makeCalc({ saved: { 'calculator-numerals': JSON.stringify(v) } });
+  const stored = c => JSON.parse(c.storage.get('calculator-numerals'));
+  test('an Indian script saved before 1.8.0 becomes its language, with its digits', () => {
+    const c = saved({ id: 'beng' });
+    assert.equal(c.modeLabels[0], 'সাধারণ');
+    assert.equal(c.type('12+3=').display, '১৫');
+    assert.equal(stored(c).lang, 'bn'); assert.equal(stored(c).native, true);
+  });
+  test('Urdu digits saved before 1.8.0 become Urdu', () => assert.equal(saved({ id: 'arabext' }).modeLabels[0], 'بنیادی'));
+  test('a world script saved before 1.8.0 becomes English, Western digits', () => {
+    for (const id of ['arab', 'hanidec', 'thai', 'khmr']) {
+      const c = saved({ id });
+      assert.equal(c.modeLabels[0], 'Basic', id);
+      assert.equal(c.type('12+3=').display, '15', id);
+    }
+  });
+  test('a language with Western digits stays that way', () => {
+    const c = saved({ lang: 'ta', native: false });
+    assert.equal(c.modeLabels[0], 'அடிப்படை');
+    assert.equal(c.type('1234567=').display, '12,34,567');
+  });
+  test('first visit on a Hindi phone: Hindi words, Western digits, lakhs', () => {
+    const c = makeCalc({ languages: ['hi-IN', 'en-IN'] });
+    assert.equal(c.modeLabels[0], 'सामान्य');
+    assert.equal(c.type('1234567=').display, '12,34,567');
+  });
+  test('first visit on an English (India) phone stays English', () => assert.equal(makeCalc({ languages: ['en-IN'] }).modeLabels[0], 'Basic'));
+  test('English has no native digits to switch on', () => {
+    const c = makeCalc(); c.raw.setLanguage('en', true);
+    assert.equal(c.type('12=').display, '12');
+    assert.equal(c.el('nativeRow').hidden, true);
+  });
+  test('the native digits switch shows the language\'s digits', () => {
+    const c = makeCalc(); c.raw.setLanguage('te', false);
+    assert.equal(c.el('nativeRow').hidden, false);
+    assert.equal(c.el('nativeSub').textContent, 'Shows ౧౨౩ instead of 123');
+  });
+  test('Urdu turns the Agri screen right to left', () => {
+    const c = makeCalc(); c.raw.setLanguage('ur');
+    assert.equal(c.el('land').dir, 'rtl');
+    c.raw.setLanguage('hi');
+    assert.equal(c.el('land').dir, 'ltr');
+  });
 });
