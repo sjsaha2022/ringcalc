@@ -1085,3 +1085,65 @@ describe('the digits switch in the top bar', () => {
     assert.equal(c.el('nativeSwitch').checked, true);
   });
 });
+
+describe('repayment schedule', () => {
+  const { FIN, compute } = makeCalc().raw.fin;
+  const near = (a, b, tol = 0.005) => assert.ok(Math.abs(a - b) <= tol, `${a} is not ${b}`);
+  const sum = (rows, k) => rows.reduce((t, x) => t + x[k], 0);
+
+  test('₹1 lakh at 12% for a year: the first month is ₹1,000 interest, and the loan is cleared', () => {
+    const s = FIN.schedule(100000, 12, FIN.emi(100000, 12, 12), 12);
+    assert.equal(s.length, 12);
+    near(s[0].interest, 1000);
+    near(sum(s, 'principal'), 100000, 1e-6);
+    assert.equal(s.at(-1).balance, 0);
+    s.slice(1).forEach((x, i) => assert.ok(x.balance < s[i].balance, 'the balance falls every month'));
+  });
+  test('interest in the schedule adds up to the total interest shown', () => {
+    const r = compute('emi', { P: '2500000', R: '9', N: '240' }, { find: 'emi' });
+    assert.equal(r.schedule.length, 240);
+    assert.equal('₹ ' + sum(r.schedule, 'interest').toFixed(2).replace(/\B(?=(\d{3})+(?!\d))/g, ','), Object.fromEntries(r.rows)['Total interest']);
+  });
+  test('quarterly instalments: one row a quarter', () => {
+    const r = compute('emi', { P: '500000', R: '10', N: '60' }, { find: 'emi', every: 3 });
+    assert.equal(r.schedule.length, 20);
+    near(r.schedule[0].interest, 500000 * 0.025);
+  });
+  test('tenure: the last row is the smaller last EMI', () => {
+    const r = compute('emi', { P: '100000', R: '12', E: '10000' }, { find: 'tenure' });
+    assert.equal(r.schedule.length, 11);
+    assert.equal('₹ ' + r.schedule.at(-1).pay.toFixed(2).replace(/\B(?=(\d{3})+(?!\d))/, ','), Object.fromEntries(r.rows)['Last EMI']);
+    assert.equal(r.schedule.at(-1).balance, 0);
+  });
+  test('loan amount: the schedule starts from the loan worked out', () => {
+    const r = compute('emi', { E: '10000', R: '10', N: '60' }, { find: 'loan' });
+    near(sum(r.schedule, 'principal'), FIN.loan(10000, 10, 60), 1e-6);
+  });
+  test('at 0% every instalment is all principal', () => {
+    const s = FIN.schedule(1200, 0, 100, 12);
+    assert.ok(s.every(x => x.interest === 0 && x.principal === 100));
+  });
+  test('only EMI results have a schedule', () => {
+    assert.equal(compute('gst', { A: '1000', G: '18' }, { how: 'add' }).schedule, undefined);
+    assert.equal(compute('emi', { P: '', R: '9', N: '240' }, { find: 'emi' }).schedule, undefined);
+  });
+});
+
+describe('sharing a result', () => {
+  test('what was typed, then the answer, then where it came from', () => {
+    const { compute, shareText } = makeCalc().raw.fin;
+    const r = compute('emi', { P: '2500000', R: '9', N: '240' }, { find: 'emi' });
+    const text = shareText(r, [['Loan amount (₹)', '2,500,000'], ['Interest (% a year)', '9']], 'https://ringcalc.amplify.app/').replace(/[‎‏]/g, '');
+    assert.equal(text.split('\n').slice(0, 4).join('\n'), 'Loan amount (₹): 2,500,000\nInterest (% a year): 9\n\nEMI: ₹ 22,493.15');
+    assert.match(text, /\nTotal payable: ₹ 5,398,355\.74\n/);
+    assert.ok(text.endsWith('\n\nWorked out on ringcalc · https://ringcalc.amplify.app/'));
+  });
+  test('in the chosen language', () => {
+    const c = makeCalc();
+    c.raw.setLanguage('hi', false);
+    const r = c.raw.fin.compute('emi', { P: '100000', R: '12', N: '12' }, { find: 'emi' });
+    const text = c.raw.fin.shareText(r, [], 'https://ringcalc.amplify.app/');
+    assert.ok(text.startsWith('ईएमआई: '), text.split('\n')[0]);
+    assert.match(text, /ringcalc पर हिसाब किया गया · https/);
+  });
+});

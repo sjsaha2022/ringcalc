@@ -12,6 +12,13 @@ Add each change under **Unreleased** as you make it. When you release, rename th
 
 ## [Unreleased]
 
+### Added
+- A repayment schedule under every EMI, loan amount and tenure answer. Tap **Repayment schedule** to see each instalment's interest and principal and the balance left after it, monthly, quarterly, half-yearly or yearly. The last row is whatever clears the loan, so the balance ends at 0.
+- A **Share** button on every Finance and Agri answer. On a phone it opens the share sheet, so the figures go straight to WhatsApp, SMS or email; elsewhere it copies them. The text lists what was typed in, then the answer and its details, in the chosen language and digits, with a link to the app.
+
+### Fixed
+- In the loan amount calculator, a local name hid the helper that shows digits in the chosen script. Nothing used it there yet; it's renamed so a later change can't trip on it.
+
 ## [2.1.0] - 2026-12-04
 
 The Finance mode and the calculator's messages now speak the chosen language, as the Agri mode does. 396 automated tests, up from 384.

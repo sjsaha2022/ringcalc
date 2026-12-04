@@ -15,7 +15,7 @@ A personal hobby project, maintained in spare time.
 
 ## Features
 
-- **Basic, Scientific, Finance and Agri modes,** chosen from a dropdown. Basic is the default. Scientific adds brackets, powers and roots, trig in degrees or radians, logs, factorials, π, e, Ans and Rand. Finance works out an EMI (monthly, quarterly, half-yearly or yearly), a loan amount or a tenure, the age at the last instalment, converts flat rates to reducing ones and back, finds interest for a number of days, and adds or takes out GST. It holds no bank or government rules, only arithmetic, and is for personal reference, not official figures. Agri converts weights (kg, quintal, tonne, and maund at your area's size), yields per acre, hectare or bigha, and land: bigha, katha, chatak, kanal, marla, guntha and cent to acres, decimals and hectares and back, for several states or with your own area's bigha size; the land record stays the official area.
+- **Basic, Scientific, Finance and Agri modes,** chosen from a dropdown. Basic is the default. Scientific adds brackets, powers and roots, trig in degrees or radians, logs, factorials, π, e, Ans and Rand. Finance works out an EMI (monthly, quarterly, half-yearly or yearly), a loan amount or a tenure, the age at the last instalment, converts flat rates to reducing ones and back, finds interest for a number of days, and adds or takes out GST. EMI answers come with a repayment schedule, and every Finance and Agri answer has a **Share** button that sends what was typed and the answer to WhatsApp or any other app. It holds no bank or government rules, only arithmetic, and is for personal reference, not official figures. Agri converts weights (kg, quintal, tonne, and maund at your area's size), yields per acre, hectare or bigha, and land: bigha, katha, chatak, kanal, marla, guntha and cent to acres, decimals and hectares and back, for several states or with your own area's bigha size; the land record stays the official area.
 - **Memory keys** in Scientific mode: M+ and M− work out the sum and add it to memory or take it away, MR recalls it and MC clears it. An M on the display shows when something's stored, and memory is kept between visits.
 - **Sums you can read.** It shows the whole sum as you type, with a live answer underneath. Order of operations is followed, brackets close themselves, and `50 + 10%` gives 55.
 - **Clear errors.** It says "Can't divide by 0", "Not defined" or "Number too large" instead of showing `NaN`.
@@ -59,7 +59,7 @@ Then open http://localhost:5175. Any static file server pointed at `public/` wor
 npm test
 ```
 
-The test suite needs Node 20 or later and nothing else. It runs the app's own script from `public/index.html` against a small fake page and presses keys the way a person would. It covers sums, percent, errors, editing, scientific functions, digit sets, Roman numerals and what's saved in the browser.
+The test suite needs Node 20 or later and nothing else. It runs the app's own script from `public/index.html` against a small fake page and presses keys the way a person would. It covers sums, percent, errors, editing, scientific functions, digit sets, Roman numerals, what's saved in the browser, the Finance and Agri calculators, repayment schedules, sharing and every language's words.
 
 GitHub Actions runs them on Node 20 and 22 for every push to `main` and every pull request (`.github/workflows/test.yml`). Run them before every deploy too.
 
