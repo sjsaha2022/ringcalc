@@ -601,8 +601,8 @@ describe('version in Settings', () => {
   const build = Number(page.match(/const BUILD = (\d+);/)[1]);
   const version = page.match(/const VERSION = '([^']+)';/)[1];
   test('Settings shows the version and build', () => assert.equal(makeCalc().el('version').textContent, `ringcalc ${version} · build ${build}`));
-  test('BUILD matches CACHE in sw.js (raise both together)', () => {
-    assert.equal(read('../public/sw.js').match(/const CACHE = 'calculator-v(\d+)';/)[1], String(build));
+  test('BUILD matches CACHE in offline.js (raise both together)', () => {
+    assert.equal(read('../public/offline.js').match(/const CACHE = 'calculator-v(\d+)';/)[1], String(build));
   });
   test('VERSION matches package.json', () => assert.equal(version, JSON.parse(read('../package.json')).version));
 });

@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <!-- Content Security Policy: only this page's own scripts and styles may run. Written by tools/csp.mjs (npm run csp) -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-Mq5wMOoCydV+zkETYrtDFc1cBzonCK1Dzc/7frMl9CI=' 'sha256-EeLoqeJi8LHZip8hAOPLjdRuQrcT89vmCWSuUA16rcY='; style-src 'sha256-w0v5yD18GPSc2i8e+6CtYos7t7yQLKAZadzpLaNEUqg='; img-src 'self' data:; font-src 'self'; connect-src 'self'; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-Mq5wMOoCydV+zkETYrtDFc1cBzonCK1Dzc/7frMl9CI=' 'sha256-2sY9c7RZzorR7LYcO0uR/oO/PPRhGeVpZu0W4J1xZpA='; style-src 'sha256-w0v5yD18GPSc2i8e+6CtYos7t7yQLKAZadzpLaNEUqg='; img-src 'self' data:; font-src 'self'; connect-src 'self'; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
 <title>ringcalc</title>
 <meta name="description" content="A calculator for Indian agri lending and land: harvest-matched EMIs, bigha and katha to acres, crop weights and yields, in English and 12 Indian languages. Works offline and installs to your home screen.">
 <meta name="theme-color" content="#0b0d1a">
@@ -977,9 +977,9 @@
 <script>
 (() => {
   // Shown at the foot of Settings. VERSION follows package.json; BUILD goes up with every
-  // deploy and must match CACHE in sw.js (calculator-v + BUILD): npm test checks both.
+  // deploy and must match CACHE in offline.js (calculator-v + BUILD): npm test checks both.
   const VERSION = '2.1.0';
-  const BUILD = 29;
+  const BUILD = 30;
   const MAX_DIGITS = 15;
   const MAX_TOKENS = 120;
   const HIST_KEY = 'calculator-history';
@@ -2790,7 +2790,7 @@
   // ---------- Offline support ----------
   // HTTPS, or localhost while developing (npm start), so the offline copy can be tested there too
   if ('serviceWorker' in navigator && window.isSecureContext) {
-    window.addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));
+    window.addEventListener('load', () => navigator.serviceWorker.register('offline.js', { updateViaCache: 'none' }).catch(() => {}));
   }
 })();
 </script>

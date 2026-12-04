@@ -7,14 +7,14 @@ import { existsSync, readFileSync } from 'node:fs';
 const read = f => readFileSync(new URL(`../public/${f}`, import.meta.url), 'utf8');
 
 test('the service worker caches relative paths', () => {
-  const sw = read('sw.js');
+  const sw = read('offline.js');
   const core = sw.match(/const CORE = \[([\s\S]*?)\];/);
-  assert.ok(core, 'CORE list not found in sw.js');
+  assert.ok(core, 'CORE list not found in offline.js');
   const paths = [...core[1].matchAll(/'([^']*)'/g)].map(m => m[1]);
   assert.ok(paths.length > 0);
-  for (const p of paths) assert.ok(!p.startsWith('/'), `sw.js caches "${p}"`);
-  for (const p of paths.filter(p => p !== './')) assert.ok(existsSync(new URL(`../public/${p}`, import.meta.url)), `sw.js caches "${p}", which isn't in public/`);
-  assert.ok(!/caches\.match\('\//.test(sw), 'sw.js falls back to a root path');
+  for (const p of paths) assert.ok(!p.startsWith('/'), `offline.js caches "${p}"`);
+  for (const p of paths.filter(p => p !== './')) assert.ok(existsSync(new URL(`../public/${p}`, import.meta.url)), `offline.js caches "${p}", which isn't in public/`);
+  assert.ok(!/caches\.match\('\//.test(sw), 'offline.js falls back to a root path');
 });
 
 test('the manifest starts and scopes the app relative to itself', () => {

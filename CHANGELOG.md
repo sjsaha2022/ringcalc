@@ -16,6 +16,9 @@ Add each change under **Unreleased** as you make it. When you release, rename th
 - A repayment schedule under every EMI, loan amount and tenure answer. Tap **Repayment schedule** to see each instalment's interest and principal and the balance left after it, monthly, quarterly, half-yearly or yearly. The last row is whatever clears the loan, so the balance ends at 0.
 - A **Share** button on every Finance and Agri answer. On a phone it opens the share sheet, so the figures go straight to WhatsApp, SMS or email; elsewhere it copies them. The text lists what was typed in, then the answer and its details, in the chosen language and digits, with a link to the app.
 
+### Changed
+- The service worker is now `offline.js` instead of `sw.js`. Amplify's CDN kept sending browsers its first copy of `sw.js`, so a browser checking for an update could be handed the very first worker and taken back to the very first version of the app. The new name has no old copies. `sw.js` stays, and only hands over to `offline.js`, for any browser still registered under the old name. Browsers now also check for a new worker without going through their own cache.
+
 ### Fixed
 - After a deploy, people who had used the app before saw the previous version the first time they opened it, and the new one only from the next time. The browser's own cache was allowed to answer with its old copy while it fetched the new one. The app's page is now always checked with the server first; when nothing has changed that's a quick "not modified" answer, not a new download.
 - In the loan amount calculator, a local name hid the helper that shows digits in the chosen script. Nothing used it there yet; it's renamed so a later change can't trip on it.

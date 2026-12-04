@@ -14,7 +14,7 @@ Fixes #<!-- issue number, if there is one -->
 - [ ] Maths changes have new tests in `tests/calc.test.mjs`, including edge cases (zero, negatives, very large numbers, errors).
 - [ ] Visual changes are checked on a phone-sized screen, upright and sideways, in a light and a dark theme.
 - [ ] Buttons have clear labels and everything works from the keyboard.
-- [ ] If a cached file changed, `CACHE` in `public/sw.js` and `BUILD` in `public/index.html` are updated to the same number.
+- [ ] If a cached file changed, `CACHE` in `public/offline.js` and `BUILD` in `public/index.html` are updated to the same number.
 - [ ] If the `<script>` or `<style>` blocks changed, `npm run csp` has been run.
 - [ ] There's a line about this change under **Unreleased** in `CHANGELOG.md`.
 - [ ] No new dependencies, build step or `eval`.

@@ -36,7 +36,8 @@ There's no framework, no build step and no dependencies. The whole app is one HT
 ```
 public/              the site, served as-is
   index.html         the app
-  sw.js              service worker: network first, cache as the offline fallback
+  offline.js         service worker: network first, cache as the offline fallback
+  sw.js              the worker's old name: hands over to offline.js
   manifest.webmanifest
   fonts/             Inter (SIL Open Font License, see Inter-LICENSE.txt)
   og.png, icon-*.png made by tools/make_images.py
@@ -74,7 +75,7 @@ Deploys happen automatically when you push to GitHub. Each one runs the tests fi
 
 Only `public/` is served. To deploy from your machine instead, run `aws amplifygen3 deploy` from the project folder for preview, or add `-e production` for production.
 
-The link-preview tags in `index.html` use the full production address, so update them if the domain changes. When you change any file the app caches, change `CACHE` in `public/sw.js` as well, so installed copies update.
+The link-preview tags in `index.html` use the full production address, so update them if the domain changes. When you change any file the app caches, change `CACHE` in `public/offline.js` as well, so installed copies update.
 
 ## Regenerate the images
 

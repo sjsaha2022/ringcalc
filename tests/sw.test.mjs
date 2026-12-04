@@ -1,12 +1,12 @@
 // The service worker answers from the network, but falls back to the cache when the
-// network fails or is too slow. These tests run public/sw.js in a vm with a fake
+// network fails or is too slow. These tests run public/offline.js in a vm with a fake
 // cache, fetch and clock, so "too slow" doesn't mean waiting in real time.
 import { describe, test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import vm from 'node:vm';
 
-const SOURCE = readFileSync(new URL('../public/sw.js', import.meta.url), 'utf8');
+const SOURCE = readFileSync(new URL('../public/offline.js', import.meta.url), 'utf8');
 const SLOW_MS = Number(SOURCE.match(/const SLOW_MS = (\d+);/)[1]);
 const BASE = 'https://example.test/app/';
 
@@ -34,7 +34,7 @@ function load({ cached = {}, cacheNames = [] } = {}) {
   const fetched = [], inits = [];
   const ctx = {
     self: {
-      location: new URL(BASE + 'sw.js'),
+      location: new URL(BASE + 'offline.js'),
       addEventListener: (type, fn) => { listeners[type] = fn; },
       skipWaiting: () => Promise.resolve(),
       clients: { claim: () => Promise.resolve() },
@@ -237,6 +237,17 @@ describe('service worker', () => {
 
   test("the stale home copy isn't saved when the app installs", () => {
     assert.ok(!SOURCE.match(/const CORE = \[[^\]]*'\.\/'/), "CORE doesn't list './'");
+  });
+
+  test('the page registers the worker as offline.js, checking it past the browser cache', () => {
+    const html = readFileSync(new URL('../public/index.html', import.meta.url), 'utf8');
+    assert.match(html, /serviceWorker\.register\('offline\.js', \{ updateViaCache: 'none' \}\)/);
+  });
+  test('the old name, sw.js, hands over to offline.js', () => {
+    const old = readFileSync(new URL('../public/sw.js', import.meta.url), 'utf8');
+    const imported = [];
+    vm.runInNewContext(old, { importScripts: (...f) => imported.push(...f) });
+    assert.deepEqual(imported, ['offline.js']);
   });
 
   test('the app icons are saved for offline use', () => {
