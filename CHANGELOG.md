@@ -12,6 +12,10 @@ Add each change under **Unreleased** as you make it. When you release, rename th
 
 ## [Unreleased]
 
+## [1.4.0] - 2026-12-04
+
+A Finance mode for everyday loan arithmetic. 309 automated tests, up from 287.
+
 ### Added
 - A Finance mode beside Basic and Scientific, with four calculators: EMI (or, from an EMI, the loan amount or the tenure, with a smaller last EMI shown), flat to reducing rate and back, interest for a number of days or between two dates (simple, 365-day year), and adding or taking out GST at any rate you type. Amounts follow the digit set, lakh grouping and Amount in words; what you type is kept between visits. Only arithmetic is built in, no bank or government rules, and the screen says it is for personal reference, not official figures.
 
@@ -129,7 +133,8 @@ The first release, live at https://ringcalc.amplify.app.
 - **75 automated tests**, run by GitHub Actions on Node 20 and 22.
 - **Project files:** an MIT licence and a README with status badges.
 
-[Unreleased]: https://github.com/sjsaha2022/ringcalc/compare/v1.3.0...HEAD
+[Unreleased]: https://github.com/sjsaha2022/ringcalc/compare/v1.4.0...HEAD
+[1.4.0]: https://github.com/sjsaha2022/ringcalc/compare/v1.3.0...v1.4.0
 [1.3.0]: https://github.com/sjsaha2022/ringcalc/compare/v1.2.0...v1.3.0
 [1.2.0]: https://github.com/sjsaha2022/ringcalc/compare/v1.1.0...v1.2.0
 [1.1.0]: https://github.com/sjsaha2022/ringcalc/compare/v1.0.0...v1.1.0
