@@ -12,6 +12,10 @@ Add each change under **Unreleased** as you make it. When you release, rename th
 
 ## [Unreleased]
 
+## [1.5.0] - 2026-12-04
+
+A Land mode for local land units. 328 automated tests, up from 309.
+
 ### Added
 - A Land mode that converts local land units to acres and decimals and back, with the answer also in hectares, square feet and square metres. Regions built in: West Bengal; Jharkhand, Bengal measure; Bihar and Jharkhand, Patna chain; Assam; Punjab and Haryana (kanal, marla); Maharashtra, Karnataka and Telangana (guntha); Kerala and Tamil Nadu (cent). A Custom region takes your own bigha size, katha per bigha and chatak per katha, because these units differ from place to place. The sizes used are always shown on screen, and the screen says the land record is the official area.
 
@@ -139,7 +143,8 @@ The first release, live at https://ringcalc.amplify.app.
 - **75 automated tests**, run by GitHub Actions on Node 20 and 22.
 - **Project files:** an MIT licence and a README with status badges.
 
-[Unreleased]: https://github.com/sjsaha2022/ringcalc/compare/v1.4.0...HEAD
+[Unreleased]: https://github.com/sjsaha2022/ringcalc/compare/v1.5.0...HEAD
+[1.5.0]: https://github.com/sjsaha2022/ringcalc/compare/v1.4.0...v1.5.0
 [1.4.0]: https://github.com/sjsaha2022/ringcalc/compare/v1.3.0...v1.4.0
 [1.3.0]: https://github.com/sjsaha2022/ringcalc/compare/v1.2.0...v1.3.0
 [1.2.0]: https://github.com/sjsaha2022/ringcalc/compare/v1.1.0...v1.2.0
