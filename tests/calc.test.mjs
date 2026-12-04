@@ -1170,3 +1170,37 @@ describe('sharing a result', () => {
     assert.match(text, /ringcalc पर हिसाब किया गया · https/);
   });
 });
+
+describe('the scroll wheels for Finance and Agri boxes', () => {
+  const { KINDS, FOR } = makeCalc().raw.wheel;
+  const round = (kind, v) => KINDS[kind].join(KINDS[kind].split(v), v);
+
+  test('every number box in Finance and Agri has a wheel', () => {
+    ['fP', 'fE', 'fR', 'fN', 'flR', 'flN', 'dP', 'dR', 'dD', 'gA', 'gG', 'aN',
+      'lcB', 'lcK', 'lcC', 'lM', 'lU0', 'lU1', 'lU2', 'lA', 'lD', 'wV', 'yV'].forEach(id => assert.ok(KINDS[FOR[id]], id));
+  });
+  test('money turns in crore, lakh and thousand, and keeps the paise', () => {
+    assert.deepEqual([...KINDS.money.split(12345678)], [1, 23, 45, 678]);
+    assert.equal(round('money', 550000), 550000);
+    assert.equal(round('money', 1234.56), 1234.56);
+    assert.equal(KINDS.money.join([0, 5, 50, 0], 0), 550000);
+  });
+  test('a tenure in months turns as years and months', () => {
+    assert.deepEqual([...KINDS.months.split(185)], [15, 5]);
+    assert.equal(KINDS.months.join([20, 0], 0), 240);
+  });
+  test('rates turn to the hundredth', () => {
+    assert.deepEqual([...KINDS.pct.split(8.65)], [8, 65]);
+    assert.equal(round('pct', 10.05), 10.05);
+  });
+  test('GST offers the usual rates, and keeps an unusual one already typed', () => {
+    assert.deepEqual([...KINDS.gst.list(18)], [0, 0.25, 3, 5, 12, 18, 28, 40]);
+    assert.equal(round('gst', 18), 18);
+    assert.equal(round('gst', 7.5), 7.5);
+  });
+  test('land and weight boxes keep two decimals', () => {
+    assert.equal(round('dec', 3.25), 3.25);
+    assert.equal(round('big', 14400), 14400);
+    assert.equal(round('big', 2500.5), 2500.5);
+  });
+});

@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <!-- Content Security Policy: only this page's own scripts and styles may run. Written by tools/csp.mjs (npm run csp) -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-Mq5wMOoCydV+zkETYrtDFc1cBzonCK1Dzc/7frMl9CI=' 'sha256-IOLn81UvLd3JrnQa6wHSijwBa+KEWw+Y5b7VJC3pJO8='; style-src 'sha256-PwA0QZMrS9aU/IdnAIRjutjLK47bYVuryE4vyy2iuIQ='; img-src 'self' data:; font-src 'self'; connect-src 'self'; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-Mq5wMOoCydV+zkETYrtDFc1cBzonCK1Dzc/7frMl9CI=' 'sha256-qi0yUjh6d0xB658RJDyf2MypYMo1VVH1N8Vmh1nXE7Q='; style-src 'sha256-S9eKv2dyYyMljHC/usc0vtSwXYyfmaPZLGpEazcbtG8='; img-src 'self' data:; font-src 'self'; connect-src 'self'; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
 <title>ringcalc</title>
 <meta name="description" content="A calculator for Indian agri lending and land: harvest-matched EMIs, bigha and katha to acres, crop weights and yields, in English and 12 Indian languages. Works offline and installs to your home screen.">
 <meta name="theme-color" content="#0b0d1a">
@@ -315,6 +315,8 @@
   .digit-pill button::after { content: ''; position: absolute; inset: -6px -1px; } /* a bigger touch target */
   /* The chosen side looks like the chosen tab in Finance and Agri: the function-key tint */
   .digit-pill button[aria-checked="true"] { background: var(--k-fn); color: var(--ink); box-shadow: 0 1px 3px rgba(0, 0, 0, .2); }
+  /* Paper's parchment tint is too faint up here; its burnt-orange accent marks the choice instead */
+  [data-theme="paper"] .digit-pill button[aria-checked="true"] { background: var(--op); color: var(--op-ink); }
   .digit-pill button:focus-visible { outline: 2px solid var(--op); outline-offset: 1px; }
   /* Narrow phones: a long mode name, such as Tamil's for Agri, still fits beside the digits */
   @media (max-width: 374px) {
@@ -566,7 +568,32 @@
   .field input[type="date"] { font-size: 15px; padding: 10px 8px; }
   .field input:focus { outline: 2px solid var(--op); outline-offset: 0; }
   .field .hint { font-size: 12px; color: var(--muted); min-height: 15px; }
+  /* A box that can be scrolled to a value as well as typed in: the wheel button sits inside it */
+  .field > .spin { position: relative; display: block; font-size: inherit; color: inherit; }
+  .spin input { padding-right: 42px; }
+  .spin-btn {
+    position: absolute; right: 3px; top: 50%; transform: translateY(-50%);
+    width: 38px; height: 38px; padding: 0; border: 0; border-radius: 10px; cursor: pointer;
+    display: grid; place-items: center; background: none; color: var(--muted);
+    transition: background-color .2s, color .2s;
+  }
+  .spin-btn svg { width: 22px; height: 22px; }
+  .spin-btn:hover, .spin-btn:active { background: var(--fill); color: var(--op); }
+  .spin-btn:focus-visible { outline: 2px solid var(--op); outline-offset: -2px; }
+  [dir="rtl"] .spin input { padding-right: 12px; padding-left: 42px; }
+  [dir="rtl"] .spin-btn { right: auto; left: 3px; }
+  /* Three boxes to a row leave little room: a slimmer button gives the digits more */
+  .row3 .spin input { padding-left: 8px; padding-right: 30px; }
+  .row3 .spin-btn { width: 28px; right: 1px; }
+  .row3 .spin-btn svg { width: 18px; height: 18px; }
+  [dir="rtl"] .row3 .spin input { padding-left: 30px; padding-right: 8px; }
+  [dir="rtl"] .row3 .spin-btn { right: auto; left: 1px; }
   .fin-out { background: var(--fill); border-radius: 16px; padding: 14px 16px; }
+  /* The open calculator fills the screen, and its answer card takes the room that's left, like
+     the display in Basic: the answer at the foot, near the thumb; the prompt in the middle */
+  .fin-panel[role="tabpanel"] { flex: 1 0 auto; }
+  .fin-panel[role="tabpanel"] > .fin-out { flex: 1 0 auto; min-height: 120px; display: flex; flex-direction: column; justify-content: flex-end; }
+  .fin-panel[role="tabpanel"] > .fin-out:has(> .wait) { justify-content: center; text-align: center; }
   .fin-out .lbl { font-size: 13px; color: var(--muted); }
   .fin-out .big { font: 400 34px var(--font); color: var(--ink); text-align: right; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
   .fin-out .sub { font-size: 14px; color: var(--muted); text-align: right; }
@@ -633,6 +660,48 @@
   .textbtn:disabled { color: var(--muted); opacity: .5; cursor: default; }
   .textbtn:focus-visible, .row:focus-visible, .tile:focus-visible { outline: 2px solid var(--op); outline-offset: 2px; }
   .sheet-body { overflow-y: auto; padding: 4px 16px 20px; }
+  /* The scroll wheel: drums turning behind a brushed-metal band that holds the chosen value */
+  .wheel-value { margin: 0 16px 10px; text-align: center; font: 400 28px var(--font); color: var(--ink); font-variant-numeric: tabular-nums; min-height: 34px; }
+  .wheel-value small { display: block; font: 400 14px var(--sys); color: var(--muted); min-height: 18px; }
+  .wheels {
+    --row: 40px; --head: 22px; --rows: 5; --above: calc(var(--row) * (var(--rows) - 1) / 2);
+    flex-shrink: 0;
+    position: relative; display: flex; justify-content: center; align-items: flex-start; gap: 2px;
+    margin: 0 16px 22px; padding: 6px 10px 8px; border-radius: 18px; overflow: hidden;
+    background: linear-gradient(180deg,
+      color-mix(in srgb, var(--ink) 3%, var(--shell)), color-mix(in srgb, var(--ink) 12%, var(--shell)) 50%, color-mix(in srgb, var(--ink) 3%, var(--shell)));
+    box-shadow: inset 0 14px 18px -10px rgba(0, 0, 0, .45), inset 0 -14px 18px -10px rgba(0, 0, 0, .45), inset 0 0 0 1px var(--hair);
+  }
+  .wheels::before {
+    content: ''; position: absolute; left: 8px; right: 8px; top: calc(6px + var(--head) + var(--above)); height: var(--row);
+    border-radius: 10px; pointer-events: none;
+    background:
+      repeating-linear-gradient(90deg, rgba(255, 255, 255, .05) 0 1px, transparent 1px 3px),
+      linear-gradient(180deg, color-mix(in srgb, #fff 28%, var(--k-fn)), var(--k-fn) 48%, color-mix(in srgb, #000 16%, var(--k-fn)));
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, .4), inset 0 -1px 0 rgba(0, 0, 0, .25), 0 2px 5px rgba(0, 0, 0, .28);
+  }
+  .wheel-col { position: relative; display: flex; flex-direction: column; align-items: stretch; min-width: 0; }
+  .wheel-col > b { height: var(--head); font: 600 11px/var(--head) var(--sys); color: var(--muted); text-align: center; text-transform: uppercase; letter-spacing: .04em; white-space: nowrap; }
+  .wheel {
+    height: calc(var(--row) * var(--rows)); overflow-y: scroll; scroll-snap-type: y mandatory; overscroll-behavior: contain;
+    scrollbar-width: none; perspective: 520px; outline: none; border-radius: 10px;
+    -webkit-mask-image: linear-gradient(transparent, #000 32%, #000 68%, transparent); mask-image: linear-gradient(transparent, #000 32%, #000 68%, transparent);
+  }
+  .wheel::-webkit-scrollbar { display: none; }
+  .wheel:focus-visible { box-shadow: inset 0 0 0 2px var(--op); }
+  .wheel > i { display: block; height: var(--above); }
+  .wheel > div {
+    height: var(--row); line-height: var(--row); padding: 0 8px; text-align: center; white-space: nowrap;
+    font: 400 23px/var(--row) var(--font); color: var(--ink); font-variant-numeric: tabular-nums;
+    scroll-snap-align: center; cursor: pointer; backface-visibility: hidden; will-change: transform;
+  }
+  .wheel-sep { position: relative; z-index: 1; margin-top: calc(var(--head) + var(--above)); height: var(--row); font: 400 23px/var(--row) var(--font); color: var(--ink); }
+  /* A phone on its side: three rows to a drum, so the whole wheel fits */
+  @media (max-height: 540px) {
+    .wheels { --rows: 3; margin-bottom: 12px; }
+    .wheel-value { font-size: 22px; min-height: 0; margin-bottom: 6px; }
+    .wheel-value small { display: inline; margin-left: 8px; }
+  }
   .caption { font: 400 13px var(--sys); color: var(--muted); margin: 0 4px 8px; text-transform: uppercase; letter-spacing: .04em; }
 
   /* Grouped list, inset with hairline separators */
@@ -725,7 +794,7 @@
   .hud svg { width: 18px; height: 18px; color: var(--eq); flex: none; }
 
   @media (prefers-reduced-motion: reduce) {
-    .sheet, .scrim, .hud, .key, .glyph, .sci-wrap, .switch, .switch::after, .digit-pill button { transition: none; }
+    .sheet, .scrim, .hud, .key, .glyph, .sci-wrap, .switch, .switch::after, .digit-pill button, .spin-btn { transition: none; }
     .display.slide #expr, .shake { animation: none; }
   }
   [hidden] { display: none !important; }
@@ -943,6 +1012,17 @@
 
 <div class="scrim" id="scrim" hidden></div>
 
+<section class="sheet" id="wheelView" role="dialog" aria-modal="true" aria-labelledby="wheelTitle" hidden>
+  <div class="grabber" aria-hidden="true"></div>
+  <header class="sheet-head">
+    <span></span>
+    <h2 id="wheelTitle"></h2>
+    <button class="textbtn strong" id="wheelDone">Done</button>
+  </header>
+  <div class="wheel-value" id="wheelValue" aria-hidden="true"></div>
+  <div class="wheels" id="wheels" dir="ltr"></div>
+</section>
+
 <section class="sheet" id="histView" role="dialog" aria-modal="true" aria-labelledby="histTitle" hidden>
   <div class="grabber" aria-hidden="true"></div>
   <header class="sheet-head">
@@ -1009,7 +1089,7 @@
   // Shown at the foot of Settings. VERSION follows package.json; BUILD goes up with every
   // deploy and must match CACHE in offline.js (calculator-v + BUILD): npm test checks both.
   const VERSION = '2.1.0';
-  const BUILD = 33;
+  const BUILD = 34;
   const MAX_DIGITS = 15;
   const MAX_TOKENS = 120;
   const HIST_KEY = 'calculator-history';
@@ -2811,6 +2891,151 @@
   });
   landEl.querySelectorAll('.chips').forEach(arrowRadios);
 
+  // ---------- Scroll wheels: every number box can be turned to a value as well as typed ----------
+  // Each kind of box has its own drums: money in crore, lakh and thousand, rates in whole and
+  // hundredths, tenures in years and months. A part a wheel can't show, such as paise, is kept.
+  const WHEEL_ROW = 40;
+  const zeros = w => i => String(i).padStart(w, "0");
+  const GST_RATES = [0, 0.25, 3, 5, 12, 18, 28, 40];
+  const THOUSAND = { hi: 'हज़ार', bn: 'হাজার', mr: 'हजार', te: 'వేలు', ta: 'ஆயிரம்', gu: 'હજાર', ur: 'ہزار', kn: 'ಸಾವಿರ', or: 'ହଜାର', ml: 'ആയിരം', pa: 'ਹਜ਼ਾਰ', as: 'হাজাৰ' };
+  const unitName = i => (language.words ? language.words[i] : ['lakh', 'crore'][i]);
+  const thousandName = () => THOUSAND[language.id] || 'thousand';
+  const round2 = x => Math.round(x * 100) / 100;
+  // parts: wheels ({ n, fmt, head }) and fixed signs between them ({ sep }). split turns a value
+  // into one position per wheel; join turns positions back into a value, keeping what's hidden.
+  const WHEEL_KINDS = {
+    money: {
+      parts: () => [{ n: 100, fmt: String, head: unitName(1) }, { sep: ',' }, { n: 100, fmt: zeros(2), head: unitName(0) }, { sep: ',' },
+        { n: 100, fmt: zeros(2), head: thousandName() }, { sep: ',' }, { n: 1000, fmt: zeros(3), head: '' }],
+      split: v => { const n = Math.min(Math.floor(v), 999999999); return [Math.floor(n / 1e7), Math.floor(n / 1e5) % 100, Math.floor(n / 1e3) % 100, n % 1000]; },
+      join: (p, v) => p[0] * 1e7 + p[1] * 1e5 + p[2] * 1e3 + p[3] + round2(v - Math.floor(v)),
+    },
+    big: {
+      parts: () => [{ n: 1000, fmt: String, head: thousandName() }, { sep: ',' }, { n: 1000, fmt: zeros(3), head: '' }, { sep: '.' }, { n: 100, fmt: zeros(2), head: '' }],
+      split: v => { const n = Math.min(Math.floor(v), 999999); return [Math.floor(n / 1000), n % 1000, Math.min(99, Math.round((Math.min(v, 999999.99) - n) * 100))]; },
+      join: p => p[0] * 1000 + p[1] + p[2] / 100,
+    },
+    dec: {
+      parts: () => [{ n: 1000, fmt: String, head: '' }, { sep: '.' }, { n: 100, fmt: zeros(2), head: '' }],
+      split: v => { const n = Math.min(Math.floor(v), 999); return [n, Math.min(99, Math.round((Math.min(v, 999.99) - n) * 100))]; },
+      join: p => p[0] + p[1] / 100,
+    },
+    pct: {
+      parts: () => [{ n: 51, fmt: String, head: '' }, { sep: '.' }, { n: 100, fmt: zeros(2), head: '' }, { sep: '%' }],
+      split: v => { const n = Math.min(Math.floor(v), 50); return [n, Math.min(99, Math.round((Math.min(v, 50.99) - n) * 100))]; },
+      join: p => p[0] + p[1] / 100,
+    },
+    months: {
+      parts: () => [{ n: 41, fmt: i => plural(i, 'year'), head: '', words: true }, { n: 12, fmt: i => plural(i, 'month'), head: '', words: true }],
+      split: v => { const n = Math.min(Math.round(v), 40 * 12 + 11); return [Math.floor(n / 12), n % 12]; },
+      join: p => p[0] * 12 + p[1],
+    },
+    days: {
+      parts: () => [{ n: 3651, fmt: String, head: '' }],
+      split: v => [Math.min(Math.round(v), 3650)],
+      join: p => p[0],
+    },
+    gst: {
+      list: v => [...new Set([...GST_RATES, v])].sort((a, b) => a - b),
+      parts(v) { const l = this.list(v); return [{ n: l.length, fmt: i => String(l[i]), head: '' }, { sep: '%' }]; },
+      split(v) { return [this.list(v).indexOf(v)]; },
+      join(p, v) { return this.list(v)[p[0]]; },
+    },
+  };
+  const WHEEL_FOR = {
+    fP: 'money', fE: 'money', dP: 'money', gA: 'money', fR: 'pct', flR: 'pct', dR: 'pct',
+    fN: 'months', flN: 'months', aN: 'months', dD: 'days', gG: 'gst',
+    lcB: 'big', wV: 'big', yV: 'big', lcK: 'dec', lcC: 'dec', lM: 'dec', lU0: 'dec', lU1: 'dec', lU2: 'dec', lA: 'dec', lD: 'dec',
+  };
+  // A value as a box holds it: plain digits in the chosen set, no grouping
+  const boxText = v => L(String(round2(v)));
+
+  // One drum. onPick runs whenever a new row reaches the band.
+  function makeWheel({ n, fmt, words: isWords }, at, onPick) {
+    const w = mk('div', 'wheel');
+    w.tabIndex = 0; w.setAttribute('role', 'spinbutton');
+    w.setAttribute('aria-valuemin', '0'); w.setAttribute('aria-valuemax', String(n - 1));
+    const rows = Array.from({ length: n }, (_, i) => { const r = mk('div', '', isWords ? fmt(i) : L(fmt(i))); r.dataset.i = i; return r; });
+    w.append(mk('i'), ...rows, mk('i'));
+    let idx = at, raf = 0, painted = [];
+    const label = () => { w.setAttribute('aria-valuenow', String(idx)); w.setAttribute('aria-valuetext', rows[idx].textContent); };
+    // Rows tilt away and fade as they leave the band, as on a turning drum
+    const paint = () => {
+      raf = 0;
+      const c = w.scrollTop / WHEEL_ROW, lo = Math.max(0, Math.floor(c) - 3), hi = Math.min(n - 1, Math.ceil(c) + 3);
+      painted.forEach(i => { if (i < lo || i > hi) { rows[i].style.transform = ''; rows[i].style.opacity = ''; } });
+      painted = [];
+      for (let i = lo; i <= hi; i++) {
+        const d = i - c;
+        rows[i].style.transform = `rotateX(${(-d * 22).toFixed(1)}deg)`;
+        rows[i].style.opacity = String(Math.max(0.2, 1 - Math.abs(d) * 0.28).toFixed(2));
+        painted.push(i);
+      }
+      const now = Math.min(n - 1, Math.max(0, Math.round(c)));
+      if (now !== idx) { idx = now; label(); buzz(4); onPick(now); }
+    };
+    w.addEventListener('scroll', () => { if (!raf) raf = requestAnimationFrame(paint); }, { passive: true });
+    const go = i => w.scrollTo({ top: Math.min(n - 1, Math.max(0, i)) * WHEEL_ROW, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+    w.addEventListener('click', e => { const r = e.target.closest && e.target.closest('[data-i]'); if (r) go(Number(r.dataset.i)); });
+    w.addEventListener('keydown', e => {
+      const step = { ArrowUp: -1, ArrowDown: 1, PageUp: -10, PageDown: 10, Home: -n, End: n }[e.key];
+      if (!step) return;
+      e.preventDefault(); e.stopPropagation();
+      go(idx + step);
+    });
+    label();
+    // Called once the sheet is showing, when the drum can be turned to where it starts
+    w.place = () => { w.scrollTop = idx * WHEEL_ROW; paint(); };
+    return w;
+  }
+
+  function openWheel(input) {
+    const kind = WHEEL_KINDS[WHEEL_FOR[input.id]];
+    if (!kind) return;
+    const typed = parseIn(input.value), start = Number.isFinite(typed) ? typed : 0;
+    const pos = kind.split(start), parts = kind.parts(start), name = ownText(input.closest('.field').querySelector('span'));
+    $('wheelTitle').textContent = name;
+    const show = v => {
+      const big = mk('span', '', fmtRaw(String(round2(v))) + (WHEEL_FOR[input.id] === 'pct' || WHEEL_FOR[input.id] === 'gst' ? '%' : ''));
+      const extra = WHEEL_FOR[input.id] === 'months' ? years(v) : (WHEEL_FOR[input.id] === 'money' ? moneyWords(v) : '');
+      $('wheelValue').replaceChildren(big, mk('small', '', extra));
+    };
+    const wheels = [];
+    let w = 0;
+    $('wheels').replaceChildren(...parts.map(p => {
+      if (p.sep) { const s = mk('span', 'wheel-sep', p.sep === '%' ? '%' : L(p.sep)); s.setAttribute('aria-hidden', 'true'); return s; }
+      const j = w++;
+      const col = mk('div', 'wheel-col'), head = mk('b', '', p.head);
+      head.setAttribute('aria-hidden', 'true');
+      const wheel = makeWheel(p, pos[j], i => {
+        pos[j] = i;
+        const v = kind.join(pos, start);
+        input.value = boxText(v);
+        input.dispatchEvent(new Event('input', { bubbles: true }));
+        show(v);
+      });
+      wheel.setAttribute('aria-label', [name, p.head].filter(Boolean).join(', '));
+      wheels.push(wheel);
+      col.append(head, wheel);
+      return col;
+    }));
+    show(start);
+    showSheet($('wheelView'), wheels[0]);
+    wheels.forEach(x => x.place());
+  }
+  $('wheelDone').addEventListener('click', () => closeSheet());
+
+  const WHEEL_ICON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><rect x="5" y="2.5" width="14" height="19" rx="4"/><path d="M8.5 7h7M7.5 12h9M8.5 17h7" /></svg>';
+  document.querySelectorAll('.finance input[inputmode], .land input[inputmode]').forEach(input => {
+    if (!WHEEL_FOR[input.id]) return;
+    const box = mk('span', 'spin'), b = mk('button', 'spin-btn');
+    b.type = 'button'; b.innerHTML = WHEEL_ICON;
+    b.setAttribute('aria-label', 'Scroll to choose'); b.title = 'Scroll to choose';
+    input.replaceWith(box);
+    box.append(input, b);
+    b.addEventListener('click', e => { e.preventDefault(); openWheel(input); });
+  });
+
   $('version').textContent = `ringcalc ${VERSION} · build ${BUILD}`;
   applyLanguage();
   applyTheme(theme, false);
@@ -2828,6 +3053,7 @@
     setWords: on => { words = !!on; saveNumerals(); render(); },
     setAmount: on => { amount = !!on; saveNumerals(); render(); renderFinance(); },
     fin: { FIN, compute: finCompute, parseIn, daysBetween, shareText },
+    wheel: { KINDS: WHEEL_KINDS, FOR: WHEEL_FOR },
     land: { LAND, REGIONS: LAND_REGIONS, compute: landCompute, weight: weightCompute, yield: yieldCompute, yieldUnits },
     state: () => ({ tokens: JSON.parse(JSON.stringify(tokens)), justEvaluated, mode, angle, second, memory }),
   };

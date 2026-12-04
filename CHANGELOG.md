@@ -13,11 +13,14 @@ Add each change under **Unreleased** as you make it. When you release, rename th
 ## [Unreleased]
 
 ### Added
+- A scroll wheel for every number box in Finance and Agri. Tap the wheel button inside a box and turn drums to the value, as on an iPhone, behind a brushed-metal band; the box and the answer follow as they turn, and typing still works as before. Each box gets drums that suit it: money in crore, lakh and thousand; rates in whole and hundredths; tenures in years and months; days; GST at the usual rates; land, weight and yield to two decimals. A part a wheel can't show, such as paise, is kept. The drums use the chosen digits and language, tick on phones that can, and turn with the arrow keys too. Date boxes keep the phone's own date picker.
 - A digits choice in the top bar, joined to the Mode picker in one capsule (Basic ▾ | 123 १२३): 123 and an Indian language's own digits, side by side, with the one in use tinted like the chosen tab in Finance and Agri. It shows in every language, English included. In English it offers the digits of the phone's Indian language (Hindi's if it has none), and choosing them switches the app to that language; choosing 123 again goes back to English. In a language chosen in Settings, 123 keeps the language and only changes the digits.
 - A repayment schedule under every EMI, loan amount and tenure answer. Tap **Repayment schedule** to see each instalment's interest and principal and the balance left after it, monthly, quarterly, half-yearly or yearly. The last row is whatever clears the loan, so the balance ends at 0.
 - A **Share** button on every Finance and Agri answer. On a phone it opens the share sheet, so the figures go straight to WhatsApp, SMS or email; elsewhere it copies them. The text lists what was typed in, then the answer and its details, in the chosen language and digits, with a link to the app.
 
 ### Changed
+- Finance and Agri fill the screen: the answer card takes the room below the boxes, with the answer at its foot like the display in Basic, instead of leaving a large blank space at the bottom.
+- In the Paper theme, the chosen side of the digits choice is burnt orange, the theme's accent.
 - The digits button in the top bar is gone; the choice beside Mode replaces it. It only appeared once an Indian language was chosen in Settings, and showed only the digits in use, so few people found it or knew what a tap would do.
 - The service worker is now `offline.js` instead of `sw.js`. Amplify's CDN kept sending browsers its first copy of `sw.js`, so a browser checking for an update could be handed the very first worker and taken back to the very first version of the app. The new name has no old copies. `sw.js` stays, and only hands over to `offline.js`, for any browser still registered under the old name. Browsers now also check for a new worker without going through their own cache.
 
