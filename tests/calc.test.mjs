@@ -1071,18 +1071,41 @@ describe('finance and calculator messages in the language', () => {
   });
 });
 
-describe('the digits switch in the top bar', () => {
-  test('hidden in English', () => assert.equal(makeCalc().el('digitBtn').hidden, true));
-  test('shows the digits in use, and follows the switch in settings', () => {
-    const c = makeCalc(); c.raw.setLanguage('bn', false);
-    const b = c.el('digitBtn');
-    assert.equal(b.hidden, false);
-    assert.equal(b.textContent, '123');
-    assert.equal(b.getAttribute('aria-pressed'), 'false');
-    c.raw.setLanguage('bn', true);
-    assert.equal(b.textContent, '১২৩');
-    assert.equal(b.getAttribute('aria-pressed'), 'true');
-    assert.equal(c.el('nativeSwitch').checked, true);
+describe('the digits choice on the display', () => {
+  const state = c => [c.el('digitLatn').getAttribute('aria-checked'), c.el('digitOwn').getAttribute('aria-checked')].join();
+  test('in English it offers Hindi digits, beside 123', () => {
+    const c = makeCalc();
+    assert.equal(c.el('digitOwn').textContent, '१२३');
+    assert.equal(state(c), 'true,false');
+  });
+  test('in English on a Bengali phone it offers Bengali digits', () => {
+    const c = makeCalc({ languages: ['en-IN', 'bn-IN'] });
+    assert.equal(c.el('digitOwn').textContent, '১২৩');
+  });
+  test('choosing them from English switches to that language with its digits, and 123 goes back to English', () => {
+    const c = makeCalc({ languages: ['en-IN', 'bn-IN'] });
+    c.el('digitOwn').click();
+    c.type('12+3=');
+    assert.equal(c.display, '১৫');
+    assert.equal(state(c), 'false,true');
+    c.el('digitLatn').click();
+    assert.equal(c.display, '15');
+    assert.equal(JSON.parse(c.storage.get('calculator-numerals')).lang, 'en');
+  });
+  test('in a language chosen in Settings, 123 keeps the language', () => {
+    const c = makeCalc(); c.raw.setLanguage('bn', true);
+    assert.equal(state(c), 'false,true');
+    c.el('digitLatn').click();
+    const saved = JSON.parse(c.storage.get('calculator-numerals'));
+    assert.deepEqual([saved.lang, saved.native], ['bn', false]);
+    assert.equal(c.el('nativeSwitch').checked, false);
+  });
+  test('the way back to English is remembered between visits', () => {
+    const c = makeCalc({ languages: ['en-IN', 'hi-IN'] });
+    c.el('digitOwn').click();
+    const again = makeCalc({ saved: { 'calculator-numerals': c.storage.get('calculator-numerals') } });
+    again.el('digitLatn').click();
+    assert.equal(JSON.parse(again.storage.get('calculator-numerals')).lang, 'en');
   });
 });
 

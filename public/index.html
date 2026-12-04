@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <!-- Content Security Policy: only this page's own scripts and styles may run. Written by tools/csp.mjs (npm run csp) -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-Mq5wMOoCydV+zkETYrtDFc1cBzonCK1Dzc/7frMl9CI=' 'sha256-zzcPDweYmm2YhOD0oKaPMnGIG36iCv0wULcB9y5Qvww='; style-src 'sha256-vgLS4mursI+4RgwP+8Ttd4QZ5B7ziAzJhHv2UIzdKwg='; img-src 'self' data:; font-src 'self'; connect-src 'self'; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-Mq5wMOoCydV+zkETYrtDFc1cBzonCK1Dzc/7frMl9CI=' 'sha256-lErBxT1hM+jCOno8la+wgoT1lHk1ol8CApvnv0lDCEE='; style-src 'sha256-qRIuUTmCFU2TCs0OZXO518feXFU0hAlm6flZt9j0P08='; img-src 'self' data:; font-src 'self'; connect-src 'self'; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
 <title>ringcalc</title>
 <meta name="description" content="A calculator for Indian agri lending and land: harvest-matched EMIs, bigha and katha to acres, crop weights and yields, in English and 12 Indian languages. Works offline and installs to your home screen.">
 <meta name="theme-color" content="#0b0d1a">
@@ -191,9 +191,6 @@
   }
   .glyph svg { width: 24px; height: 24px; }
   .bar-end { display: flex; align-items: center; gap: 2px; }
-  /* The digits switch: shows the digits in use, 123 or the language's own */
-  .glyph.digits { width: auto; min-width: 44px; padding: 0 10px; border-radius: 22px; font: 600 14px/1 var(--sys); letter-spacing: .02em; }
-  .glyph.digits[aria-pressed="true"] { background: var(--fill); }
   .glyph:hover { background: var(--fill); }
   .glyph:active { transform: scale(.9); }
   .glyph:focus-visible { outline: 2px solid var(--op); outline-offset: 0; }
@@ -234,7 +231,18 @@
   #expr .ghost { color: var(--muted); opacity: .45; } /* brackets that will close for you */
   .display { position: relative; }
   /* DEG and M sit side by side in the top-left corner, however wide the font makes them */
-  .tags { position: absolute; left: 6px; top: 2px; display: flex; gap: 6px; }
+  .tags { position: absolute; left: 6px; top: 2px; display: flex; align-items: center; gap: 6px; }
+  /* The digits choice, in the corner beside the number it changes: 123 or an Indian language's
+     own. Two small keys in a well, the one in use raised like a key */
+  .digit-pill { display: inline-flex; gap: 2px; padding: 2px; border-radius: 9px; background: var(--fill); }
+  .digit-pill button {
+    position: relative; font: 600 13px/1 var(--sys); letter-spacing: .03em; color: var(--muted);
+    background: none; border: 0; border-radius: 7px; padding: 5px 9px; cursor: pointer;
+    transition: background-color .2s, color .2s;
+  }
+  .digit-pill button::after { content: ''; position: absolute; inset: -8px -1px; } /* a bigger touch target */
+  .digit-pill button[aria-checked="true"] { background: var(--k-num); color: var(--ink); box-shadow: 0 1px 2px rgba(0, 0, 0, .18); }
+  .digit-pill button:focus-visible { outline: 2px solid var(--op); outline-offset: 1px; }
   .tag {
     font: 600 12px var(--sys); letter-spacing: .08em; color: var(--muted);
     padding: 3px 7px; border-radius: 6px; background: var(--fill);
@@ -703,7 +711,7 @@
   .hud svg { width: 18px; height: 18px; color: var(--eq); flex: none; }
 
   @media (prefers-reduced-motion: reduce) {
-    .sheet, .scrim, .hud, .key, .glyph, .sci-wrap, .switch, .switch::after { transition: none; }
+    .sheet, .scrim, .hud, .key, .glyph, .sci-wrap, .switch, .switch::after, .digit-pill button { transition: none; }
     .display.slide #expr, .shake { animation: none; }
   }
   [hidden] { display: none !important; }
@@ -728,7 +736,6 @@
           </select>
         </label>
         <div class="bar-end">
-        <button class="glyph digits" id="digitBtn" type="button" aria-pressed="false" hidden title="Digits: tap to switch"></button>
         <button class="glyph" id="themeBtn" aria-label="Settings" title="Settings: theme, numerals, Roman answers (T cycles themes)">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/><circle cx="12" cy="12" r="3"/></svg>
         </button>
@@ -737,9 +744,13 @@
 
       <ol class="tape" id="tape" aria-label="Recent calculations"></ol>
       <div class="display" id="display" title="Swipe sideways to delete · click to copy">
-        <div class="tags" aria-hidden="true">
-          <div class="tag" id="angleTag">DEG</div>
-          <div class="tag mem" id="memTag" hidden>M</div>
+        <div class="tags">
+          <div class="digit-pill" id="digitPill" role="radiogroup" aria-label="Digits">
+            <button type="button" role="radio" id="digitLatn" lang="en" aria-checked="true">123</button>
+            <button type="button" role="radio" id="digitOwn" aria-checked="false" tabindex="-1"></button>
+          </div>
+          <div class="tag" id="angleTag" aria-hidden="true">DEG</div>
+          <div class="tag mem" id="memTag" aria-hidden="true" hidden>M</div>
         </div>
         <div id="prev"><bdi id="prevText"></bdi></div>
         <div id="expr">0</div>
@@ -981,7 +992,7 @@
   // Shown at the foot of Settings. VERSION follows package.json; BUILD goes up with every
   // deploy and must match CACHE in offline.js (calculator-v + BUILD): npm test checks both.
   const VERSION = '2.1.0';
-  const BUILD = 31;
+  const BUILD = 32;
   const MAX_DIGITS = 15;
   const MAX_TOKENS = 120;
   const HIST_KEY = 'calculator-history';
@@ -1439,7 +1450,7 @@
   const tooWide = () => exprEl.scrollWidth > exprEl.clientWidth + 1;
   // Content overflows the display's top (it is laid out from the bottom up), or the previous
   // sum runs into the DEG and M tags in the top-left corner
-  const tags = [...displayEl.querySelectorAll('.tag')];
+  const tags = [...displayEl.querySelectorAll('.tag, .digit-pill')];
   // The highest the text may reach: the display's top, or the bottom of the DEG and M tags
   // when the text (given) runs into them, or always when no text is given
   function limitTop(text) {
@@ -2085,6 +2096,12 @@
   $('themeClose').addEventListener('click', () => closeSheet());
 
   // ---------- Numerals (choice kept in this browser) ----------
+  // The Indian language this device prefers, if any: the one the digits choice offers in English
+  const prefs = [].concat(navigator.languages || navigator.language || []).map(String);
+  const deviceLang = LANGUAGES.find(x => x.id !== 'en' && prefs.some(l => l.split('-')[0].toLowerCase() === x.id)) || LANGUAGES.find(x => x.id === 'hi');
+  // Set when the digits choice brought an English screen into an Indian language, so choosing
+  // 123 there goes back to English rather than leaving the words in that language
+  let viaPill = false;
   try {
     const s = JSON.parse(localStorage.getItem(NUMERALS_KEY));
     if (s) {
@@ -2092,17 +2109,16 @@
       const l = s.lang || SCRIPT_LANG[s.id] || 'en';
       language = LANGUAGES.find(x => x.id === l) || LANGUAGES[0];
       nativeDigits = s.lang ? !!s.native : !!SCRIPT_LANG[s.id];
-      roman = !!s.roman; comma = !!s.comma; lakh = !!s.lakh; words = s.words !== false; amount = !!s.amount;
+      roman = !!s.roman; comma = !!s.comma; lakh = !!s.lakh; words = s.words !== false; amount = !!s.amount; viaPill = !!s.pill && language.id !== 'en';
     } else {
       // First visit: a phone set to an Indian region (en-IN, hi-IN, bn-IN ...) starts with lakhs and crores,
       // and one set to an Indian language starts in it, with Western digits
-      const prefs = [].concat(navigator.languages || navigator.language || []).map(String);
       lakh = prefs.some(l => /-IN\b/i.test(l));
       const first = prefs.map(l => l.split('-')[0].toLowerCase()).find(b => LANGUAGES.some(x => x.id === b));
       if (first) language = LANGUAGES.find(x => x.id === first);
     }
   } catch (e) {}
-  const saveNumerals = () => { try { localStorage.setItem(NUMERALS_KEY, JSON.stringify({ lang: language.id, native: nativeDigits, roman, comma, lakh, words, amount })); } catch (e) {} };
+  const saveNumerals = () => { try { localStorage.setItem(NUMERALS_KEY, JSON.stringify({ lang: language.id, native: nativeDigits, roman, comma, lakh, words, amount, pill: viaPill })); } catch (e) {} };
 
   // Chooses a language and whether to show its own digits, then redraws everything that depends on them
   function setLanguage(id, native = nativeDigits) {
@@ -2126,14 +2142,16 @@
     document.querySelectorAll('#numList .row').forEach(b => checkRadio(b, b.dataset.lang === language.id));
     $('nativeRow').hidden = language.id === 'en';
     $('nativeSwitch').checked = nativeDigits;
-    // The same choice in the top bar, one tap away: it shows the digits in use
-    const db = $('digitBtn'), ownDigits = (NUMERALS.find(n => n.id === language.script) || NUMERALS[0]).digits.slice(1, 4).join('');
-    db.hidden = language.id === 'en';
-    db.textContent = nativeDigits ? ownDigits : '123';
-    db.lang = nativeDigits ? language.id : 'en';
-    db.setAttribute('aria-pressed', String(nativeDigits));
-    db.setAttribute('aria-label', `${tl('Digits')}: ${nativeDigits ? ownDigits : '123'}`);
-    db.title = nativeDigits ? `${ownDigits} → 123` : `123 → ${ownDigits}`;
+    // The same choice on the display, one tap away, with both sides in view. In English it
+    // offers the digits of the device's Indian language (Hindi's if none)
+    const offer = language.id === 'en' ? deviceLang : language;
+    const ownDigits = (NUMERALS.find(n => n.id === offer.script) || NUMERALS[0]).digits.slice(1, 4).join('');
+    $('digitPill').setAttribute('aria-label', tl('Digits'));
+    $('digitOwn').textContent = ownDigits;
+    $('digitOwn').lang = offer.id;
+    $('digitOwn').title = language.id === 'en' ? `${offer.own} ${ownDigits}` : ownDigits;
+    $('digitOwn').setAttribute('aria-label', `${offer.own} ${ownDigits}`);
+    checkRadio($('digitLatn'), !nativeDigits); checkRadio($('digitOwn'), nativeDigits);
     const own = NUMERALS.find(n => n.id === language.script) || NUMERALS[0];
     $('nativeSub').textContent = `Shows ${own.digits.slice(1, 4).join('')} instead of 123`;
     // The mode names in the language
@@ -2155,11 +2173,21 @@
     b.innerHTML = `<span class="tick" aria-hidden="true">${CHECK_ICON}</span><span class="nm"></span><span class="sample"></span>`;
     b.querySelector('.nm').textContent = l.name;
     const own = b.querySelector('.sample'); own.textContent = l.id === 'en' ? '' : l.own; own.lang = l.id;
-    b.addEventListener('click', () => setLanguage(l.id));
+    b.addEventListener('click', () => { viaPill = false; setLanguage(l.id); });
     li.append(b); $('numList').append(li);
   });
-  $('nativeSwitch').addEventListener('change', e => setLanguage(language.id, e.target.checked));
-  $('digitBtn').addEventListener('click', () => setLanguage(language.id, !nativeDigits));
+  $('nativeSwitch').addEventListener('change', e => { viaPill = false; setLanguage(language.id, e.target.checked); });
+  // On the display: a tap here mustn't also copy the answer or start a swipe
+  const pill = $('digitPill');
+  ['pointerdown', 'click'].forEach(ev => pill.addEventListener(ev, e => e.stopPropagation()));
+  $('digitLatn').addEventListener('click', () => {
+    const back = viaPill; viaPill = false;
+    setLanguage(back ? 'en' : language.id, false);
+  });
+  $('digitOwn').addEventListener('click', () => {
+    if (language.id === 'en') { viaPill = true; setLanguage(deviceLang.id, true); } else setLanguage(language.id, true);
+  });
+  arrowRadios(pill);
 
   $('romanSwitch').checked = roman;
   $('romanSwitch').addEventListener('change', e => { roman = e.target.checked; saveNumerals(); render(); });

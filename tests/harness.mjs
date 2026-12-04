@@ -27,8 +27,10 @@ class FakeEl {
   appendChild(el) { this.children.push(el); return el; }
   replaceChildren(...els) { this.children = els; }
   remove() {}
-  addEventListener() {}
+  addEventListener(type, fn) { ((this.listeners ||= {})[type] ||= []).push(fn); }
   removeEventListener() {}
+  // A tap, as far as the app's own listeners on this element go
+  click() { (this.listeners?.click || []).forEach(fn => fn({ target: this, stopPropagation() {} })); }
   setAttribute(k, v) { this.attrs[k] = String(v); }
   getAttribute(k) { return this.attrs[k] ?? null; }
   removeAttribute(k) { delete this.attrs[k]; }
