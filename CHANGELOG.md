@@ -14,7 +14,7 @@ Add each change under **Unreleased** as you make it. When you release, rename th
 
 ## [2.2.1] - 2026-12-04
 
-Fixes from an outside review of 2.2.0: a wrong answer with the decimal comma, a heavy scroll wheel, readability in four themes, and smaller slips in Finance, Agri and the translations. 436 automated tests, up from 417.
+Fixes from an outside review of 2.2.0: a wrong answer with the decimal comma, a heavy scroll wheel, readability in five themes, and smaller slips in Finance, Agri and the translations. 436 automated tests, up from 417.
 
 ### Added
 - A [guide](docs/GUIDE.md) to every feature, in plain words with pictures, linked from the README.
