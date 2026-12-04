@@ -31,7 +31,7 @@ function load({ cached = {}, cacheNames = [] } = {}) {
   const listeners = {};
   const timers = [];
   let network;
-  const fetched = [];
+  const fetched = [], inits = [];
   const ctx = {
     self: {
       location: new URL(BASE + 'sw.js'),
@@ -40,7 +40,7 @@ function load({ cached = {}, cacheNames = [] } = {}) {
       clients: { claim: () => Promise.resolve() },
     },
     caches: { open: () => Promise.resolve(cache), match: cache.match, keys: () => Promise.resolve([...names]), delete: k => Promise.resolve(names.delete(k)) },
-    fetch: req => { fetched.push(typeof req === 'string' ? req : req.url); network = deferred(); return network.promise; },
+    fetch: (req, init) => { fetched.push(typeof req === 'string' ? req : req.url); inits.push(init); network = deferred(); return network.promise; },
     setTimeout: (fn, ms) => { timers.push({ fn, ms, live: true }); return timers.length - 1; },
     clearTimeout: id => { if (timers[id]) timers[id].live = false; },
     Response: { error: () => 'network error' },
@@ -69,7 +69,7 @@ function load({ cached = {}, cacheNames = [] } = {}) {
   }
   // Runs the activate step, as when a new version of the worker takes over
   async function activate() { const waits = []; listeners.activate({ waitUntil: p => waits.push(p) }); await Promise.all(waits); }
-  return { request, store, timers, activate, names, fetched };
+  return { request, store, timers, activate, names, fetched, inits };
 }
 
 describe('service worker', () => {
@@ -219,6 +219,14 @@ describe('service worker', () => {
     r.network.reject(new TypeError('Failed to fetch'));
     await flush();
     assert.equal(r.state().value.body, 'app');
+  });
+
+  test("the app's page is checked with the server, not taken from the browser's own cache", () => {
+    for (const path of ['', 'index.html', '?utm_source=whatsapp']) {
+      const sw = load();
+      sw.request(path);
+      assert.equal(sw.inits[0]?.cache, 'no-cache', path || 'home');
+    }
   });
 
   test('other files are fetched as asked', () => {

@@ -54,7 +54,10 @@ function keep(req, res) {
 self.addEventListener('fetch', event => {
   const req = event.request;
   if (req.method !== 'GET' || new URL(req.url).origin !== self.location.origin) return;
-  const network = req.mode === 'navigate' && source(req) === INDEX ? fetch(INDEX) : fetch(req);
+  // The app's page is always checked with the server. Without no-cache, the browser's own cache
+  // may hand back its old copy while it refreshes (Amplify allows stale-while-revalidate), so
+  // the first open after a deploy would show the previous version. Unchanged, it's a quick 304.
+  const network = req.mode === 'navigate' && source(req) === INDEX ? fetch(INDEX, { cache: 'no-cache' }) : fetch(req);
   // Keep the worker alive until the network answers, so a slow answer still refreshes the cache
   event.waitUntil(network.then(res => keep(req, res)).catch(() => {}));
   event.respondWith(req.mode === 'navigate'

@@ -17,6 +17,7 @@ Add each change under **Unreleased** as you make it. When you release, rename th
 - A **Share** button on every Finance and Agri answer. On a phone it opens the share sheet, so the figures go straight to WhatsApp, SMS or email; elsewhere it copies them. The text lists what was typed in, then the answer and its details, in the chosen language and digits, with a link to the app.
 
 ### Fixed
+- After a deploy, people who had used the app before saw the previous version the first time they opened it, and the new one only from the next time. The browser's own cache was allowed to answer with its old copy while it fetched the new one. The app's page is now always checked with the server first; when nothing has changed that's a quick "not modified" answer, not a new download.
 - In the loan amount calculator, a local name hid the helper that shows digits in the chosen script. Nothing used it there yet; it's renamed so a later change can't trip on it.
 
 ## [2.1.0] - 2026-12-04
