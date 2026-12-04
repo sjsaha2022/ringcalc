@@ -12,6 +12,10 @@ Add each change under **Unreleased** as you make it. When you release, rename th
 
 ## [Unreleased]
 
+## [1.7.0] - 2026-12-04
+
+Harvest-matched instalments, age at maturity, and weight and yield. 360 automated tests, up from 333.
+
 ### Added
 - EMI instalments every month, quarter, half-year or year, as tractor and crop loans often fall due with the harvest. The rate for each instalment is the yearly rate split evenly (a half-year at 10% a year is 5%), and the screen shows it. Finding a loan amount or a tenure works the same way.
 - An Age tab in Finance: from a date of birth, a loan start (today if left blank) and a tenure, the age at the last instalment. Calendar arithmetic only; no age limit is built in.
@@ -158,7 +162,8 @@ The first release, live at https://ringcalc.amplify.app.
 - **75 automated tests**, run by GitHub Actions on Node 20 and 22.
 - **Project files:** an MIT licence and a README with status badges.
 
-[Unreleased]: https://github.com/sjsaha2022/ringcalc/compare/v1.6.0...HEAD
+[Unreleased]: https://github.com/sjsaha2022/ringcalc/compare/v1.7.0...HEAD
+[1.7.0]: https://github.com/sjsaha2022/ringcalc/compare/v1.6.0...v1.7.0
 [1.6.0]: https://github.com/sjsaha2022/ringcalc/compare/v1.5.0...v1.6.0
 [1.5.0]: https://github.com/sjsaha2022/ringcalc/compare/v1.4.0...v1.5.0
 [1.4.0]: https://github.com/sjsaha2022/ringcalc/compare/v1.3.0...v1.4.0
