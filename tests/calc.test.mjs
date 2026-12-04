@@ -908,12 +908,41 @@ describe('agri in Hindi and Bengali', () => {
     assert.equal(inScript('beng').compute('wb', 'toStd', { u0: 'x' }).error, 'শুধু সংখ্যা লিখুন');
     assert.equal(inScript('beng').weight('md', { W: '1' }).waitText, 'ওপরে লিখুন ১ মণে কত কেজি');
   });
-  test('other scripts keep English', () => assert.equal(inScript('gujr').compute('wb', 'toLocal', { A: '1' }).main, '૩ bigha ૦ katha ૮ chatak'));
-  test('every Hindi and Bengali entry is filled in', () => {
+  test('Gujarati: Gujarati words', () => assert.equal(inScript('gujr').compute('wb', 'toLocal', { A: '1' }).main, '૩ વીઘા ૦ કઠ્ઠા ૮ છટાંક'));
+  test('scripts outside India keep English', () => assert.equal(inScript('thai').compute('wb', 'toLocal', { A: '1' }).main, '๓ bigha ๐ katha ๘ chatak'));
+  test('every language has every entry, filled in', () => {
     const html = readFileSync(new URL('../public/index.html', import.meta.url), 'utf8');
-    const m = html.match(/const AGRI_T = \{\s*hi: (\{.*\}),\s*bn: (\{.*\}),/);
-    const hi = JSON.parse(m[1]), bn = JSON.parse(m[2]);
-    assert.deepEqual(Object.keys(hi), Object.keys(bn));
-    for (const d of [hi, bn]) for (const [k, v] of Object.entries(d)) assert.ok(v && v !== k, k);
+    const block = html.match(/const AGRI_T = \{\n([\s\S]*?)\n  \};/)[1];
+    const langs = Object.fromEntries([...block.matchAll(/^    (\w+): (\{.*\}),$/gm)].map(m => [m[1], JSON.parse(m[2])]));
+    assert.deepEqual(Object.keys(langs).join(), 'hi,bn,gu,te,pa,kn,or,ml,ta');
+    const keys = Object.keys(langs.hi).sort().join('|');
+    for (const [l, d] of Object.entries(langs)) {
+      assert.equal(Object.keys(d).sort().join('|'), keys, l);
+      for (const [k, v] of Object.entries(d)) assert.ok(v && (v !== k || k === 'per'), `${l}: ${k}`);
+    }
   });
+});
+
+describe('agri: English beneath words not yet checked', () => {
+  const page = (id, saved = {}) => makeCalc({ saved: { 'calculator-numerals': JSON.stringify({ id }), 'calculator-land': JSON.stringify({ values: { lU0: '1' } }), ...saved } });
+  const texts = el => el.children.map(c => (typeof c === 'string' ? c : c.textContent));
+  test('Tamil: the answer has its English beneath', () => {
+    const out = page('taml').el('out-land');
+    const all = out.children.flatMap(c => [c.textContent, ...(c.children || []).map(x => (typeof x === 'string' ? x : x.textContent))]);
+    assert.ok(all.includes('Area'), all.join(' | '));
+    assert.ok(all.some(t => /acre/.test(t)), 'English acre line');
+    assert.ok(all.some(t => /ஏக்கர்/.test(t)), 'Tamil acre');
+  });
+  test('Telugu: the region name has its English beneath', () => {
+    const c = page('telu');
+    assert.equal(c.el('lRegionEn').textContent, 'West Bengal');
+    assert.equal(c.el('lRegionEn').hidden, false);
+  });
+  test('Bengali: no English beneath', () => {
+    const c = page('beng');
+    assert.equal(c.el('lRegionEn').hidden, true);
+    const out = c.el('out-land');
+    assert.ok(!out.children.some(x => x.className && x.className.includes('gloss')));
+  });
+  test('the unit boxes carry English in Kannada', () => assert.deepEqual(texts(page('knda').el('lU0L')).join('|'), 'ಬಿಘಾ|bigha'));
 });

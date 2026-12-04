@@ -13,7 +13,8 @@ Add each change under **Unreleased** as you make it. When you release, rename th
 ## [Unreleased]
 
 ### Added
-- The Agri mode in Hindi and Bengali: with Devanagari or Bengali digits chosen, every label, region name, unit name, result, prompt and note is in that language, so it can be used without English. Other scripts keep English labels until a speaker of the language has checked the farm and land words.
+- The Agri mode in Hindi and Bengali: with Devanagari or Bengali digits chosen, every label, region name, unit name, result, prompt and note is in that language, so it can be used without English.
+- The Agri mode in Gujarati, Telugu, Punjabi, Kannada, Odia, Malayalam and Tamil, with the English in small type beneath each word, since these translations haven't yet been checked by a speaker of the language. Arabic, Persian, Chinese and Thai digits keep English labels.
 
 ## [1.7.0] - 2026-12-04
 
