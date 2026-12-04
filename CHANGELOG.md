@@ -12,12 +12,16 @@ Add each change under **Unreleased** as you make it. When you release, rename th
 
 ## [Unreleased]
 
+## [1.3.0] - 2026-12-04
+
+Fixes for wrong answers found in a code review, amounts written out as on a cheque, Indian phones starting with lakhs and crores, and the version shown in Settings. 287 automated tests, up from 173.
+
 ### Added
 - An Amount in words setting writes answers out in rupees, as on a cheque: Rupees Twelve Lakh Seventy-Five Thousand Only. It uses Hindi with Devanagari digits (बारह लाख पचहत्तर हज़ार रुपये मात्र) and Bengali with Bengali digits (বারো লাখ পঁচাত্তর হাজার টাকা মাত্র), to the paisa, up to 99,99,999 crore. Off unless switched on.
 - Settings shows which version of the app is running, such as "ringcalc 1.2.0 · build 21", so an out-of-date copy on a phone is easy to spot.
 - The Basic / Scientific switch is in the language of the chosen digit set: Hindi, Bengali, Gujarati, Punjabi, Telugu, Kannada, Odia, Malayalam, Tamil, Arabic, Persian, Chinese and Thai. Burmese, Khmer and Lao keep English for now.
 - Arrow keys move the choice in the Basic/Scientific switch and the numerals list, and Tab stops only on the chosen one.
-- Tests for the service worker, the keyboard, screen reader output and damaged saved history. 251 tests, up from 173.
+- Tests for the service worker, the keyboard, screen reader output and damaged saved history, and for every fix in this release. 287 tests, up from 173.
 
 ### Changed
 - Lakhs and crores grouping is on from the first visit on a phone set to an Indian region (en-IN, hi-IN, bn-IN and so on). A choice made in Settings still wins.
@@ -122,7 +126,8 @@ The first release, live at https://ringcalc.amplify.app.
 - **75 automated tests**, run by GitHub Actions on Node 20 and 22.
 - **Project files:** an MIT licence and a README with status badges.
 
-[Unreleased]: https://github.com/sjsaha2022/ringcalc/compare/v1.2.0...HEAD
+[Unreleased]: https://github.com/sjsaha2022/ringcalc/compare/v1.3.0...HEAD
+[1.3.0]: https://github.com/sjsaha2022/ringcalc/compare/v1.2.0...v1.3.0
 [1.2.0]: https://github.com/sjsaha2022/ringcalc/compare/v1.1.0...v1.2.0
 [1.1.0]: https://github.com/sjsaha2022/ringcalc/compare/v1.0.0...v1.1.0
 [1.0.0]: https://github.com/sjsaha2022/ringcalc/releases/tag/v1.0.0
