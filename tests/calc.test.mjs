@@ -766,6 +766,11 @@ describe('land mode', () => {
   test('Guntha: 1 acre 10 guntha is 1.25 acre', () => assert.equal(toStd('guntha', '1', '10').main, '1.25 acre'));
   test('Cent: 50 cent is half an acre', () => assert.equal(toStd('cent', '', '50').main, '0.5 acre'));
   test('1 hectare is about 2.4711 acre', () => assert.equal(land().compute('wb', 'toStd', { u0: String(107639.10416709722 / 14400) }).main, '2.4711 acre'));
+  test('Uttar Pradesh pucca bigha: 1 bigha is 0.625 acre', () => assert.equal(toStd('up', '1').main, '0.625 acre'));
+  test('Uttar Pradesh: 1 acre is 1 bigha 12 biswa', () => assert.equal(toLocal('up', '1').main, '1 bigha 12 biswa 0 biswansi'));
+  test('Rajasthan pucca: 1 biswa is 1,361.25 sq ft', () => assert.equal(toStd('rj', '', '1').rows[2][1], '1,361.25'));
+  test('Rajasthan kachha: 1 bigha is 0.4 acre', () => assert.equal(toStd('rjk', '1').main, '0.4 acre'));
+  test('Rajasthan kachha: 1 acre is 2 bigha 10 biswa', () => assert.equal(toLocal('rjk', '1').main, '2 bigha 10 biswa 0 biswansi'));
   test('Custom: a 27,000 sq ft bigha of 20 katha, 20 chatak', () => {
     const r = land().compute('custom', 'toStd', { cB: '27000', cK: '20', cC: '20', u0: '1', u1: '10' });
     assert.equal(r.rows[2][1], '40,500');

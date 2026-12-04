@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <!-- Content Security Policy: only this page's own scripts and styles may run. Written by tools/csp.mjs (npm run csp) -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-Mq5wMOoCydV+zkETYrtDFc1cBzonCK1Dzc/7frMl9CI=' 'sha256-UhiBV/EzXvBjTgRD24K7J/zMH53dimLh9Nb5+D1Bs2w='; style-src 'sha256-wPvbztvv3STyq8PYWc55Ml7j7yuLWdLRk7taCo38dig='; img-src 'self' data:; font-src 'self'; connect-src 'self'; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-Mq5wMOoCydV+zkETYrtDFc1cBzonCK1Dzc/7frMl9CI=' 'sha256-oHYBXaQOVTKaKvypMZlybVd9HTrfLYtZYh8XdlfF8ZU='; style-src 'sha256-wPvbztvv3STyq8PYWc55Ml7j7yuLWdLRk7taCo38dig='; img-src 'self' data:; font-src 'self'; connect-src 'self'; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
 <title>ringcalc</title>
 <meta name="description" content="A fast, simple calculator that works offline. Keyboard friendly, remembers your history, comes in fun themes and installs to your home screen.">
 <meta name="theme-color" content="#0b0d1a">
@@ -898,7 +898,7 @@
   // Shown at the foot of Settings. VERSION follows package.json; BUILD goes up with every
   // deploy and must match CACHE in sw.js (calculator-v + BUILD): npm test checks both.
   const VERSION = '1.5.0';
-  const BUILD = 23;
+  const BUILD = 24;
   const MAX_DIGITS = 15;
   const MAX_TOKENS = 120;
   const HIST_KEY = 'calculator-history';
@@ -2219,6 +2219,11 @@
     { id: 'punjab', name: 'Punjab and Haryana', units: [['kanal', 5445], ['marla', 272.25]] },
     { id: 'guntha', name: 'Maharashtra, Karnataka and Telangana', units: [['acre', 43560], ['guntha', 1089]] },
     { id: 'cent', name: 'Kerala and Tamil Nadu', units: [['acre', 43560], ['cent', 435.6]] },
+    // Uttar Pradesh and Rajasthan: the pucca bigha (165 × 165 ft). Rajasthan also uses a kachha bigha
+    // (132 × 132 ft). UP's kachcha bigha is quoted differently from place to place, so it is left to Custom.
+    { id: 'up', name: 'Uttar Pradesh, pucca bigha', units: [['bigha', 27225], ['biswa', 1361.25], ['biswansi', 68.0625]] },
+    { id: 'rj', name: 'Rajasthan, pucca bigha', units: [['bigha', 27225], ['biswa', 1361.25], ['biswansi', 68.0625]] },
+    { id: 'rjk', name: 'Rajasthan, kachha bigha', units: [['bigha', 17424], ['biswa', 871.2], ['biswansi', 43.56]] },
     { id: 'custom', name: 'Custom: my area’s bigha', units: null },
   ];
   const r2 = x => Math.round(x * 100) / 100, r4 = x => Math.round(x * 10000) / 10000;

@@ -12,6 +12,9 @@ Add each change under **Unreleased** as you make it. When you release, rename th
 
 ## [Unreleased]
 
+### Added
+- Land presets for Uttar Pradesh (pucca bigha) and Rajasthan (pucca and kachha bigha), in bigha, biswa and biswansi. UP's kachcha bigha is quoted differently from place to place, so it stays with Custom.
+
 ## [1.5.0] - 2026-12-04
 
 A Land mode for local land units. 328 automated tests, up from 309.
