@@ -12,6 +12,9 @@ Add each change under **Unreleased** as you make it. When you release, rename th
 
 ## [Unreleased]
 
+### Added
+- A Finance mode beside Basic and Scientific, with four calculators: EMI (or, from an EMI, the loan amount or the tenure, with a smaller last EMI shown), flat to reducing rate and back, interest for a number of days or between two dates (simple, 365-day year), and adding or taking out GST at any rate you type. Amounts follow the digit set, lakh grouping and Amount in words; what you type is kept between visits. Only arithmetic is built in, no bank or government rules, and the screen says it is for personal reference, not official figures.
+
 ## [1.3.0] - 2026-12-04
 
 Fixes for wrong answers found in a code review, amounts written out as on a cheque, Indian phones starting with lakhs and crores, and the version shown in Settings. 287 automated tests, up from 173.

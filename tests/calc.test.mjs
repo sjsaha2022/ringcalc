@@ -566,28 +566,28 @@ describe('fixes from the December code review', () => {
 });
 
 describe('Basic / Scientific switch in the chosen script\'s language', () => {
-  test('English with Western digits', () => assert.deepEqual(makeCalc().modeLabels, ['Basic', 'Scientific']));
+  test('English with Western digits', () => assert.deepEqual(makeCalc().modeLabels, ['Basic', 'Scientific', 'Finance']));
   test('Bengali digits: Bengali words, marked as Bengali', () => {
     const c = makeCalc(); c.raw.applyNumerals('beng');
-    assert.deepEqual(c.modeLabels, ['সাধারণ', 'বৈজ্ঞানিক']);
+    assert.deepEqual(c.modeLabels, ['সাধারণ', 'বৈজ্ঞানিক', 'আর্থিক']);
     assert.equal(c.modeLang, 'bn');
   });
   test('Devanagari digits: Hindi words', () => {
     const c = makeCalc(); c.raw.applyNumerals('deva');
-    assert.deepEqual(c.modeLabels, ['सामान्य', 'वैज्ञानिक']);
+    assert.deepEqual(c.modeLabels, ['सामान्य', 'वैज्ञानिक', 'वित्तीय']);
   });
   test('back to English when Western digits are chosen again', () => {
     const c = makeCalc(); c.raw.applyNumerals('taml'); c.raw.applyNumerals('latn');
-    assert.deepEqual(c.modeLabels, ['Basic', 'Scientific']);
+    assert.deepEqual(c.modeLabels, ['Basic', 'Scientific', 'Finance']);
     assert.equal(c.modeLang, '');
   });
   test('a saved script shows its words from the start', () => {
     const saved = { 'calculator-numerals': JSON.stringify({ id: 'gujr' }) };
-    assert.deepEqual(makeCalc({ saved }).modeLabels, ['સામાન્ય', 'વૈજ્ઞાનિક']);
+    assert.deepEqual(makeCalc({ saved }).modeLabels, ['સામાન્ય', 'વૈજ્ઞાનિક', 'નાણાકીય']);
   });
   test('scripts without checked words keep English', () => {
     const c = makeCalc(); c.raw.applyNumerals('khmr');
-    assert.deepEqual(c.modeLabels, ['Basic', 'Scientific']);
+    assert.deepEqual(c.modeLabels, ['Basic', 'Scientific', 'Finance']);
   });
 });
 
@@ -638,5 +638,109 @@ describe('amount in words, as on a cheque', () => {
   test('kept between visits', () => {
     const c = makeCalc(); c.raw.setAmount(true);
     assert.equal(JSON.parse(c.storage.get('calculator-numerals')).amount, true);
+  });
+});
+
+describe('finance mode', () => {
+  const fin = (setup) => { const c = makeCalc(); if (setup) setup(c.raw); return c.raw.fin; };
+  const { FIN, compute } = fin();
+  const near = (a, b, tol = 0.005) => assert.ok(Math.abs(a - b) <= tol, `${a} is not ${b}`);
+  const rows = r => Object.fromEntries(r.rows);
+
+  test('EMI: ₹25 lakh at 9% for 20 years is ₹22,493.15', () => {
+    const r = compute('emi', { P: '2500000', R: '9', N: '240' }, { find: 'emi' });
+    assert.equal(r.main, '₹ 22,493.15');
+    assert.equal(rows(r)['Total payable'], '₹ 5,398,355.74');
+    assert.equal(rows(r)['Total interest'], '₹ 2,898,355.74');
+  });
+  test('EMI at 0% is the loan split evenly', () => near(FIN.emi(120000, 0, 12), 10000));
+  test('EMI of a one-month loan is the loan plus a month\'s interest', () => near(FIN.emi(100000, 12, 1), 101000));
+  test('loan amount from an EMI undoes the EMI', () => near(FIN.loan(FIN.emi(2500000, 9, 240), 9, 240), 2500000, 1e-6));
+  test('loan amount: ₹10,000 a month at 10% for 5 years is about ₹4.71 lakh', () => {
+    const r = 10 / 1200, pv = 10000 * (1 - (1 + r) ** -60) / r; // present value of 60 payments, worked out another way
+    assert.equal(compute('emi', { E: '10000', R: '10', N: '60' }, { find: 'loan' }).main, '₹ ' + pv.toFixed(2).replace(/\B(?=(\d{3})+(?!\d))/g, ','));
+  });
+  test('tenure: the exact EMI takes exactly 240 months', () => {
+    const e = FIN.emi(2500000, 9, 240);
+    near(FIN.tenure(2500000, 9, e), 240, 1e-6);
+  });
+  test('tenure rounds up and shows a smaller last EMI', () => {
+    const r = compute('emi', { P: '100000', R: '12', E: '10000' }, { find: 'tenure' });
+    assert.equal(r.main, '11 months');
+    const last = rows(r)['Last EMI'];
+    assert.ok(last && last !== '₹ 10,000.00', 'last EMI shown');
+    // Paying it all back: 10 full EMIs and the last one clear the loan
+    const bal10 = 100000 * 1.01 ** 10 - 10000 * (1.01 ** 10 - 1) / 0.01;
+    assert.equal(last, '₹ ' + (bal10 * 1.01).toFixed(2).replace(/\B(?=(\d{3})+(?!\d))/, ','));
+  });
+  test('tenure: an EMI that doesn\'t cover the interest says so', () => {
+    const r = compute('emi', { P: '2500000', R: '9', E: '18000' }, { find: 'tenure' });
+    assert.match(r.error, /doesn't cover the interest.*18,750\.00/);
+  });
+  test('tenure in years under the months', () => assert.equal(compute('emi', { P: '2500000', R: '9', E: String(FIN.emi(2500000, 9, 240)) }, { find: 'tenure' }).sub, '20 years'));
+  test('flat 10% over 12 months is about 17.97% reducing', () => {
+    assert.equal(compute('flat', { R: '10', N: '12' }, { dir: 'toReducing' }).main, '17.97%');
+  });
+  test('flat and reducing convert back and forth', () => {
+    for (const [F, n] of [[6, 36], [8.5, 60], [12, 24]]) near(FIN.reducingToFlat(FIN.flatToReducing(F, n), n), F, 1e-6);
+  });
+  test('flat rate gives the same EMI as its reducing rate', () => {
+    const n = 48, F = 7, R = FIN.flatToReducing(F, n);
+    near(FIN.emi(100000, R, n), 100000 * (1 + F / 100 * n / 12) / n, 1e-6);
+  });
+  test('interest for days: ₹1 lakh at 9% for 90 days is ₹2,219.18', () => {
+    const r = compute('days', { P: '100000', R: '9', D: '90' });
+    assert.equal(r.main, '₹ 2,219.18');
+    assert.equal(r.label, 'Interest for 90 days');
+  });
+  test('days between dates count the last day, not the first', () => {
+    const { daysBetween } = fin();
+    assert.equal(daysBetween('2026-01-01', '2026-03-31'), 89);
+    assert.equal(daysBetween('2024-02-01', '2024-03-01'), 29); // a leap year
+    assert.equal(daysBetween('2026-03-31', '2026-01-01'), null);
+  });
+  test('GST: adding 18% to ₹1,000 makes ₹1,180', () => {
+    const r = compute('gst', { A: '1000', G: '18' }, { how: 'add' });
+    assert.equal(r.main, '₹ 1,180.00'); assert.equal(rows(r).GST, '₹ 180.00');
+  });
+  test('GST: taking 18% out of ₹1,180 leaves ₹1,000', () => {
+    const r = compute('gst', { A: '1180', G: '18' }, { how: 'remove' });
+    assert.equal(r.main, '₹ 1,000.00'); assert.equal(rows(r)['GST included'], '₹ 180.00');
+  });
+  test('empty boxes wait; bad ones explain', () => {
+    assert.equal(compute('emi', { P: '', R: '9', N: '240' }, { find: 'emi' }).wait, true);
+    assert.equal(compute('emi', { P: 'abc', R: '9', N: '240' }, { find: 'emi' }).error, 'Numbers only, please');
+    assert.match(compute('emi', { P: '100', R: '150', N: '12' }, { find: 'emi' }).error, /between 0 and 100%/);
+    assert.match(compute('emi', { P: '100', R: '9', N: '12.5' }, { find: 'emi' }).error, /whole months/);
+    assert.match(compute('emi', { P: '0', R: '9', N: '12' }, { find: 'emi' }).error, /more than 0/);
+  });
+  test('boxes take any digit set and grouping', () => {
+    const { parseIn } = fin();
+    assert.equal(parseIn('২৫,০০,০০০'), 2500000);
+    assert.equal(parseIn('₹ 1,180.50'), 1180.5);
+    assert.equal(fin(c => c.setComma(true)).parseIn('1.180,50'), 1180.5);
+  });
+  test('results follow lakh grouping and the digit set', () => {
+    const r = fin(c => { c.setLakh(true); }).compute('emi', { P: '2500000', R: '9', N: '240' }, { find: 'emi' });
+    assert.equal(r.rows[1][1], '₹ 53,98,355.74');
+    const b = fin(c => c.applyNumerals('beng')).compute('days', { P: '100000', R: '9', D: '90' });
+    assert.equal(b.main, '₹ ২,২১৯.১৮');
+  });
+  test('words under the answer: short by default, cheque style with Amount in words', () => {
+    assert.equal(fin(c => c.setLakh(true)).compute('emi', { E: '10000', R: '10', N: '60' }, { find: 'loan' }).words, '≈ 4.707 lakh');
+    assert.equal(fin(c => c.setAmount(true)).compute('gst', { A: '1000', G: '18' }, { how: 'add' }).words, 'Rupees One Thousand One Hundred Eighty Only');
+  });
+  test('Finance is a third mode, kept between visits, and M cycles through all three', () => {
+    const c = makeCalc();
+    c.raw.setMode('fin');
+    assert.equal(c.state.mode, 'fin');
+    assert.equal(JSON.parse(c.storage.get('calculator-mode')).mode, 'fin');
+    assert.equal(makeCalc({ saved: { 'calculator-mode': JSON.stringify({ mode: 'fin' }) } }).state.mode, 'fin');
+    c.keydown('m'); assert.equal(c.state.mode, 'basic');
+    c.keydown('m'); assert.equal(c.state.mode, 'sci');
+  });
+  test('digit keys do nothing to the hidden keypad in Finance mode', () => {
+    const c = makeCalc(); c.raw.setMode('fin');
+    c.keydown('5'); assert.deepEqual(c.state.tokens, []);
   });
 });

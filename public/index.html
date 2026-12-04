@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <!-- Content Security Policy: only this page's own scripts and styles may run. Written by tools/csp.mjs (npm run csp) -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-Mq5wMOoCydV+zkETYrtDFc1cBzonCK1Dzc/7frMl9CI=' 'sha256-o+rFrxZOXGw8CzZ+1Pl2in1/UAs2yA1/adda5hY3CnI='; style-src 'sha256-eP+hbiUX/l+5iAYRMiuYGEV12jJ1mtKHpQ3da5LH93M='; img-src 'self' data:; font-src 'self'; connect-src 'self'; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-Mq5wMOoCydV+zkETYrtDFc1cBzonCK1Dzc/7frMl9CI=' 'sha256-cXVlVozTGB5cCMNXcgEZcw3tcQYQlZXKMPCEN5nEqsE='; style-src 'sha256-Q0coNC5OkBk3pvRsyqjqjb7Q6IuEJF22PgRQvrs+SlI='; img-src 'self' data:; font-src 'self'; connect-src 'self'; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
 <title>ringcalc</title>
 <meta name="description" content="A fast, simple calculator that works offline. Keyboard friendly, remembers your history, comes in fun themes and installs to your home screen.">
 <meta name="theme-color" content="#0b0d1a">
@@ -300,7 +300,7 @@
 
   /* ================= Mode switch: a segmented control ================= */
   .seg {
-    position: relative; display: grid; grid-template-columns: 1fr 1fr;
+    position: relative; display: grid; grid-template-columns: 1fr 1fr 1fr;
     padding: 2px; border-radius: 10px; background: var(--fill);
     font: 500 13px var(--sys);
   }
@@ -314,12 +314,13 @@
   .seg button[aria-checked="true"] { color: var(--ink); font-weight: 600; }
   .seg button:focus-visible { outline: 2px solid var(--op); outline-offset: 1px; }
   .seg .thumb {
-    position: absolute; top: 2px; bottom: 2px; left: 2px; width: calc(50% - 2px);
+    position: absolute; top: 2px; bottom: 2px; left: 2px; width: calc((100% - 4px) / 3);
     border-radius: 8px; background: var(--k-fn);
     box-shadow: 0 1px 3px rgba(0,0,0,.25), inset 0 1px 0 color-mix(in srgb, #fff 10%, transparent);
     transition: transform .35s var(--ease);
   }
   [data-mode="sci"] .seg .thumb { transform: translateX(100%); }
+  [data-mode="fin"] .seg .thumb { transform: translateX(200%); }
 
   /* ================= Scientific panel: slides open above the keypad ================= */
   .sci-wrap {
@@ -498,6 +499,53 @@
 
   }
 
+  /* ================= Finance mode: four calculators in place of the keypad ================= */
+  .finance { display: none; flex: 1; min-height: 0; overflow-y: auto; padding: 10px 2px 4px; font-family: var(--sys); }
+  [data-mode="fin"] .finance { display: flex; flex-direction: column; gap: 14px; }
+  [data-mode="fin"] .tape, [data-mode="fin"] .display, [data-mode="fin"] #pad { display: none !important; }
+  .fin-tabs, .chips { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 3px; padding: 3px; border-radius: 12px; background: var(--fill); }
+  .chips { border-radius: 10px; }
+  .fin-tabs button, .chips button {
+    font: 500 14px var(--sys); color: var(--muted); background: none; border: 0; cursor: pointer;
+    border-radius: 9px; min-height: 36px; padding: 0 4px;
+  }
+  .chips button { font-size: 13px; min-height: 32px; border-radius: 7px; }
+  .fin-tabs button[aria-selected="true"], .chips button[aria-checked="true"] {
+    background: var(--k-fn); color: var(--ink); font-weight: 600; box-shadow: 0 1px 3px rgba(0,0,0,.2);
+  }
+  .fin-tabs button:focus-visible, .chips button:focus-visible { outline: 2px solid var(--op); outline-offset: 1px; }
+  .fin-panel { display: flex; flex-direction: column; gap: 12px; }
+  .row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .field { display: flex; flex-direction: column; gap: 5px; min-width: 0; }
+  .field > span { font-size: 13px; color: var(--muted); }
+  .field input {
+    width: 100%; min-width: 0; font: 500 19px var(--sys); color: var(--ink); font-variant-numeric: tabular-nums;
+    background: var(--fill); border: 1px solid var(--hair); border-radius: 12px; padding: 9px 12px;
+    -webkit-user-select: text; user-select: text; color-scheme: light dark;
+  }
+  .field input[type="date"] { font-size: 15px; padding: 10px 8px; }
+  .field input:focus { outline: 2px solid var(--op); outline-offset: 0; }
+  .field .hint { font-size: 12px; color: var(--muted); min-height: 15px; }
+  .fin-out { background: var(--fill); border-radius: 16px; padding: 14px 16px; }
+  .fin-out .lbl { font-size: 13px; color: var(--muted); }
+  .fin-out .big { font: 400 34px var(--font); color: var(--ink); text-align: right; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+  .fin-out .sub { font-size: 14px; color: var(--muted); text-align: right; }
+  .fin-out .words { font-size: 14px; color: var(--muted); text-align: right; margin-top: 2px; line-height: 1.35; }
+  .fin-out dl { display: grid; grid-template-columns: auto 1fr; gap: 6px 12px; margin: 12px 0 0; padding-top: 10px; border-top: 1px solid var(--hair); font-size: 15px; }
+  .fin-out dt { color: var(--muted); }
+  .fin-out dd { margin: 0; text-align: right; color: var(--ink); font-variant-numeric: tabular-nums; }
+  .fin-out .wait { margin: 0; color: var(--muted); font-size: 15px; }
+  .fin-out .err { margin: 0; color: var(--clear); font-size: 15px; }
+  .fin-note { margin: auto 0 0; padding-top: 4px; font-size: 12px; color: var(--muted); text-align: center; }
+  @media (orientation: landscape) and (max-height: 540px),
+         (orientation: landscape) and (pointer: coarse) and (min-height: 541px) {
+    [data-mode="fin"] .finance { grid-column: 1 / -1; grid-row: 2 / -1; }
+    [data-mode="fin"] .fin-panel { display: grid; grid-template-columns: 1fr 1fr; gap: 12px 20px; align-items: start; }
+    /* Boxes on the left, the answer on the right */
+    [data-mode="fin"] .fin-panel > * { grid-column: 1; }
+    [data-mode="fin"] .fin-panel > .fin-out { grid-column: 2; grid-row: 1 / span 6; }
+  }
+
   /* ================= Sheets: frosted panels that slide up from the bottom ================= */
   .scrim {
     position: fixed; inset: 0; z-index: 10;
@@ -645,6 +693,7 @@
           <span class="thumb" aria-hidden="true"></span>
           <button type="button" role="radio" data-mode="basic" aria-checked="true">Basic</button>
           <button type="button" role="radio" data-mode="sci" aria-checked="false">Scientific</button>
+          <button type="button" role="radio" data-mode="fin" aria-checked="false">Finance</button>
         </div>
         <button class="glyph" id="themeBtn" aria-label="Settings" title="Settings: theme, numerals, Roman answers (T cycles themes)">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/><circle cx="12" cy="12" r="3"/></svg>
@@ -695,6 +744,68 @@
         <button class="key eq" data-k="=" aria-label="Equals"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M5 8.5h14M5 15.5h14"/></svg></button>
       </div>
       </div>
+      <section class="finance" id="finance" aria-label="Finance calculators">
+        <div class="fin-tabs" role="tablist" aria-label="Finance calculator">
+          <button type="button" role="tab" id="tab-emi" data-tab="emi" aria-controls="panel-emi" aria-selected="true">EMI</button>
+          <button type="button" role="tab" id="tab-flat" data-tab="flat" aria-controls="panel-flat" aria-selected="false" tabindex="-1">Flat rate</button>
+          <button type="button" role="tab" id="tab-days" data-tab="days" aria-controls="panel-days" aria-selected="false" tabindex="-1">Interest</button>
+          <button type="button" role="tab" id="tab-gst" data-tab="gst" aria-controls="panel-gst" aria-selected="false" tabindex="-1">GST</button>
+        </div>
+
+        <div class="fin-panel" id="panel-emi" role="tabpanel" aria-labelledby="tab-emi">
+          <div class="chips" role="radiogroup" aria-label="Work out">
+            <button type="button" role="radio" data-find="emi" aria-checked="true">EMI</button>
+            <button type="button" role="radio" data-find="loan" aria-checked="false">Loan amount</button>
+            <button type="button" role="radio" data-find="tenure" aria-checked="false">Tenure</button>
+          </div>
+          <label class="field" data-need="emi tenure"><span>Loan amount (₹)</span><input id="fP" inputmode="decimal" autocomplete="off"></label>
+          <label class="field" data-need="loan tenure"><span>EMI (₹ a month)</span><input id="fE" inputmode="decimal" autocomplete="off"></label>
+          <div class="row2">
+            <label class="field"><span>Interest (% a year)</span><input id="fR" inputmode="decimal" autocomplete="off"></label>
+            <label class="field" data-need="emi loan"><span>Tenure (months)</span><input id="fN" inputmode="numeric" autocomplete="off"><small class="hint" id="fNHint"></small></label>
+          </div>
+          <div class="fin-out" id="out-emi" aria-live="polite"></div>
+        </div>
+
+        <div class="fin-panel" id="panel-flat" role="tabpanel" aria-labelledby="tab-flat" hidden>
+          <div class="chips" role="radiogroup" aria-label="Convert">
+            <button type="button" role="radio" data-dir="toReducing" aria-checked="true">Flat → reducing</button>
+            <button type="button" role="radio" data-dir="toFlat" aria-checked="false">Reducing → flat</button>
+          </div>
+          <div class="row2">
+            <label class="field"><span id="flRLabel">Flat rate (% a year)</span><input id="flR" inputmode="decimal" autocomplete="off"></label>
+            <label class="field"><span>Tenure (months)</span><input id="flN" inputmode="numeric" autocomplete="off"><small class="hint" id="flNHint"></small></label>
+          </div>
+          <div class="fin-out" id="out-flat" aria-live="polite"></div>
+        </div>
+
+        <div class="fin-panel" id="panel-days" role="tabpanel" aria-labelledby="tab-days" hidden>
+          <label class="field"><span>Principal (₹)</span><input id="dP" inputmode="decimal" autocomplete="off"></label>
+          <div class="row2">
+            <label class="field"><span>Interest (% a year)</span><input id="dR" inputmode="decimal" autocomplete="off"></label>
+            <label class="field"><span>Days</span><input id="dD" inputmode="numeric" autocomplete="off"></label>
+          </div>
+          <div class="row2">
+            <label class="field"><span>Or from date</span><input id="dFrom" type="date"></label>
+            <label class="field"><span>To date</span><input id="dTo" type="date"></label>
+          </div>
+          <div class="fin-out" id="out-days" aria-live="polite"></div>
+        </div>
+
+        <div class="fin-panel" id="panel-gst" role="tabpanel" aria-labelledby="tab-gst" hidden>
+          <div class="chips" role="radiogroup" aria-label="GST">
+            <button type="button" role="radio" data-how="add" aria-checked="true">Add GST</button>
+            <button type="button" role="radio" data-how="remove" aria-checked="false">Remove GST</button>
+          </div>
+          <div class="row2">
+            <label class="field"><span id="gALabel">Amount before GST (₹)</span><input id="gA" inputmode="decimal" autocomplete="off"></label>
+            <label class="field"><span>GST rate (%)</span><input id="gG" inputmode="decimal" autocomplete="off"></label>
+          </div>
+          <div class="fin-out" id="out-gst" aria-live="polite"></div>
+        </div>
+
+        <p class="fin-note">For personal reference only. Use your bank's systems for official figures.</p>
+      </section>
     </div>
   </div>
 </div>
@@ -761,7 +872,7 @@
   // Shown at the foot of Settings. VERSION follows package.json; BUILD goes up with every
   // deploy and must match CACHE in sw.js (calculator-v + BUILD): npm test checks both.
   const VERSION = '1.3.0';
-  const BUILD = 21;
+  const BUILD = 22;
   const MAX_DIGITS = 15;
   const MAX_TOKENS = 120;
   const HIST_KEY = 'calculator-history';
@@ -837,23 +948,23 @@
     { id: 'taml',    name: 'Tamil',          zero: 0xBE6, indian: true, words: ['லட்சம்', 'கோடி', 'லட்சம் கோடி'] },
     { id: 'laoo',    name: 'Lao',            zero: 0xED0 },
   ];
-  // The Basic / Scientific switch in the language of each script, with that language's code for
+  // The Basic / Scientific / Finance switch in the language of each script, with that language's code for
   // screen readers. Scripts used for several languages, or whose words haven't been checked,
   // keep English.
   const MODE_NAMES = {
-    arab: ['ar', 'أساسي', 'علمي'],
-    arabext: ['fa', 'ساده', 'علمی'],
-    deva: ['hi', 'सामान्य', 'वैज्ञानिक'],
-    beng: ['bn', 'সাধারণ', 'বৈজ্ঞানিক'],
-    hanidec: ['zh', '标准', '科学'],
-    thai: ['th', 'พื้นฐาน', 'วิทยาศาสตร์'],
-    gujr: ['gu', 'સામાન્ય', 'વૈજ્ઞાનિક'],
-    telu: ['te', 'సాధారణ', 'శాస్త్రీయ'],
-    guru: ['pa', 'ਸਧਾਰਨ', 'ਵਿਗਿਆਨਕ'],
-    knda: ['kn', 'ಸಾಮಾನ್ಯ', 'ವೈಜ್ಞಾನಿಕ'],
-    orya: ['or', 'ସାଧାରଣ', 'ବୈଜ୍ଞାନିକ'],
-    mlym: ['ml', 'സാധാരണ', 'ശാസ്ത്രീയ'],
-    taml: ['ta', 'அடிப்படை', 'அறிவியல்'],
+    arab: ['ar', 'أساسي', 'علمي', 'مالي'],
+    arabext: ['fa', 'ساده', 'علمی', 'مالی'],
+    deva: ['hi', 'सामान्य', 'वैज्ञानिक', 'वित्तीय'],
+    beng: ['bn', 'সাধারণ', 'বৈজ্ঞানিক', 'আর্থিক'],
+    hanidec: ['zh', '标准', '科学', '金融'],
+    thai: ['th', 'พื้นฐาน', 'วิทยาศาสตร์', 'การเงิน'],
+    gujr: ['gu', 'સામાન્ય', 'વૈજ્ઞાનિક', 'નાણાકીય'],
+    telu: ['te', 'సాధారణ', 'శాస్త్రీయ', 'ఆర్థిక'],
+    guru: ['pa', 'ਸਧਾਰਨ', 'ਵਿਗਿਆਨਕ', 'ਵਿੱਤੀ'],
+    knda: ['kn', 'ಸಾಮಾನ್ಯ', 'ವೈಜ್ಞಾನಿಕ', 'ಆರ್ಥಿಕ'],
+    orya: ['or', 'ସାଧାରଣ', 'ବୈଜ୍ଞାନିକ', 'ଆର୍ଥିକ'],
+    mlym: ['ml', 'സാധാരണ', 'ശാസ്ത്രീയ', 'സാമ്പത്തിക'],
+    taml: ['ta', 'அடிப்படை', 'அறிவியல்', 'நிதி'],
   };
   NUMERALS.forEach(n => {
     n.digits = n.digits ? [...n.digits] : Array.from({ length: 10 }, (_, d) => String.fromCodePoint(n.zero + d));
@@ -1575,7 +1686,7 @@
   // ---------- Mode: Basic or Scientific (kept in this browser) ----------
   try {
     const s = JSON.parse(localStorage.getItem(MODE_KEY));
-    if (s) { mode = s.mode === 'sci' ? 'sci' : 'basic'; angle = s.angle === 'rad' ? 'rad' : 'deg'; }
+    if (s) { mode = ['sci', 'fin'].includes(s.mode) ? s.mode : 'basic'; angle = s.angle === 'rad' ? 'rad' : 'deg'; }
   } catch (e) {}
   function saveMode() { try { localStorage.setItem(MODE_KEY, JSON.stringify({ mode, angle })); } catch (e) {} }
   // Radio groups (mode, numerals): Tab stops on the chosen one, and arrow keys move the choice
@@ -1594,10 +1705,11 @@
   arrowRadios($('numList'));
 
   function setMode(m) {
-    mode = m === 'sci' ? 'sci' : 'basic';
+    mode = ['sci', 'fin'].includes(m) ? m : 'basic';
     document.documentElement.dataset.mode = mode;
     document.querySelectorAll('.seg button').forEach(b => checkRadio(b, b.dataset.mode === mode));
     $('sciWrap').inert = mode !== 'sci';
+    $('finance').inert = mode !== 'fin';
     saveMode();
     fit(); setTimeout(fit, 400); // again once the panel has finished opening
   }
@@ -1659,6 +1771,8 @@
   const keyboardFocused = el => el !== clicked;
   document.addEventListener('keydown', e => {
     if (e.key === 'Tab') clicked = null; // focus is moving by keyboard now
+    // Typing in a finance box: the keys are for the box, not the calculator
+    if (e.target.matches && e.target.matches('input:not([type="checkbox"])')) return;
     if (e.ctrlKey || e.metaKey || e.altKey) {
       if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'c' && !window.getSelection().toString()) { e.preventDefault(); copyResult(); }
       return;
@@ -1670,7 +1784,8 @@
     if (control && (e.key === 'Enter' || e.key === ' ') && keyboardFocused(control)) return;
     if (e.key === 'h' || e.key === 'H') { e.preventDefault(); openHistory(); return; }
     if (e.key === 't' || e.key === 'T') { e.preventDefault(); cycleTheme(e.shiftKey ? -1 : 1); return; }
-    if (e.key === 'm' || e.key === 'M') { e.preventDefault(); setMode(mode === 'sci' ? 'basic' : 'sci'); return; }
+    if (e.key === 'm' || e.key === 'M') { e.preventDefault(); setMode({ basic: 'sci', sci: 'fin', fin: 'basic' }[mode]); return; }
+    if (mode === 'fin') return; // the keypad is put away
     // The comma key is the decimal point only with the decimal comma setting: otherwise
     // 1,500 typed as a thousands separator would become 1.5
     let k = /^[0-9]$/.test(e.key) ? e.key : NATIVE_DIGIT[e.key] || (e.key === '٫' || (e.key === ',' && comma) ? '.' : KEYMAP[e.key]);
@@ -1862,10 +1977,11 @@
     });
     document.querySelectorAll('#numList .row').forEach(b => checkRadio(b, b.dataset.num === numerals.id));
     // Basic and Scientific in the script's language
-    const [lang, basic, sci] = MODE_NAMES[numerals.id] || ['', 'Basic', 'Scientific'];
-    document.querySelectorAll('.seg button').forEach(b => { b.textContent = b.dataset.mode === 'sci' ? sci : basic; b.lang = lang; });
+    const [lang, basic, sci, finName] = MODE_NAMES[numerals.id] || ['', 'Basic', 'Scientific', 'Finance'];
+    document.querySelectorAll('.seg button').forEach(b => { b.textContent = { basic, sci, fin: finName }[b.dataset.mode]; b.lang = lang; });
     saveNumerals();
     render();
+    renderFinance(); // its amounts follow the digit set, grouping and decimal sign
     if (openSheet === $('histView')) renderHistory();
   }
 
@@ -1890,7 +2006,177 @@
   $('wordsSwitch').checked = words;
   $('wordsSwitch').addEventListener('change', e => { words = e.target.checked; saveNumerals(); render(); });
   $('amountSwitch').checked = amount;
-  $('amountSwitch').addEventListener('change', e => { amount = e.target.checked; saveNumerals(); render(); });
+  $('amountSwitch').addEventListener('change', e => { amount = e.target.checked; saveNumerals(); render(); renderFinance(); });
+
+  // ---------- Finance mode: EMI, flat and reducing rates, interest for days, GST ----------
+  // Only arithmetic that no rule change can make wrong: nothing here encodes a bank's or the
+  // government's policy (no scale of finance, subvention or GST slabs). Rates are typed in.
+  const FIN = {
+    // Monthly reducing-balance instalments: r is the monthly rate, n the number of months
+    emi: (P, R, n) => { const r = R / 1200; return r ? P * r * Math.pow(1 + r, n) / (Math.pow(1 + r, n) - 1) : P / n; },
+    loan: (E, R, n) => { const r = R / 1200; return r ? E * (Math.pow(1 + r, n) - 1) / (r * Math.pow(1 + r, n)) : E * n; },
+    // Months (possibly part of one) to repay P at E a month; Infinity if E doesn't cover the interest
+    tenure: (P, R, E) => { const r = R / 1200; if (!r) return P / E; return E <= P * r ? Infinity : -Math.log(1 - P * r / E) / Math.log(1 + r); },
+    // A flat rate charges interest on the whole loan for the whole term; the reducing rate is the
+    // one that gives the same EMI on the balance actually owed. Found by halving, to 1e-10.
+    flatToReducing: (F, n) => {
+      if (F <= 0) return 0;
+      const target = (1 + F / 100 * n / 12) / n;
+      let lo = 0, hi = 1000;
+      for (let k = 0; k < 200 && hi - lo > 1e-10; k++) { const mid = (lo + hi) / 2; if (FIN.emi(1, mid, n) < target) lo = mid; else hi = mid; }
+      return (lo + hi) / 2;
+    },
+    reducingToFlat: (R, n) => (FIN.emi(1, R, n) * n - 1) * 1200 / n,
+    // Simple interest on a 365-day year
+    interest: (P, R, d) => P * R * d / 36500,
+    gstAdd: (A, g) => ({ base: A, gst: A * g / 100, total: A + A * g / 100 }),
+    gstRemove: (A, g) => { const base = A / (1 + g / 100); return { base, gst: A - base, total: A }; },
+  };
+
+  // A typed number, in any digit set and with any grouping; null when the box is empty
+  function parseIn(s) {
+    let t = [...String(s == null ? '' : s)].map(c => NATIVE_DIGIT[c] ?? c).join('').replace(/[\s₹]/g, '');
+    if (t === '') return null;
+    t = t.replace(/٬/g, '').replace(/٫/g, '.');
+    t = comma ? t.replace(/\./g, '').replace(',', '.') : t.replace(/,/g, '');
+    return /^(\d+\.?\d*|\.\d+)$/.test(t) ? Number(t) : NaN;
+  }
+  const money = v => '₹ ' + fmtRaw((Math.round(v * 100) / 100).toFixed(2));
+  const pct = v => fmtRaw(String(Math.round(v * 100) / 100)) + '%';
+  const years = n => { const y = Math.floor(n / 12), m = n % 12; return [y ? y + (y === 1 ? ' year' : ' years') : '', m ? m + (m === 1 ? ' month' : ' months') : ''].filter(Boolean).join(' '); };
+  const moneyWords = v => (amount ? amountWords(v) : numberWords(v));
+
+  // Works out one calculator from what's typed. Returns what to show: { wait }, { error }, or
+  // { label, main, sub, words, rows: [[name, value]] }
+  function finCompute(tab, f, opt = {}) {
+    const v = {}; for (const k in f) v[k] = parseIn(f[k]);
+    const need = keys => keys.some(k => v[k] === null) ? { wait: true } : keys.some(k => Number.isNaN(v[k])) ? { error: 'Numbers only, please' } : null;
+    const rateOk = (R, name = 'Interest') => (R < 0 || R > 100 ? { error: `${name} should be between 0 and 100%` } : null);
+    const monthsOk = n => (!Number.isInteger(n) || n < 1 || n > 1200 ? { error: 'Tenure: whole months, from 1 to 1,200' } : null);
+    if (tab === 'emi') {
+      const find = opt.find || 'emi';
+      const keys = { emi: ['P', 'R', 'N'], loan: ['E', 'R', 'N'], tenure: ['P', 'R', 'E'] }[find];
+      const bad = need(keys) || rateOk(v.R) || (find !== 'tenure' && monthsOk(v.N));
+      if (bad) return bad;
+      if ((find !== 'loan' && v.P <= 0) || (find !== 'emi' && v.E <= 0)) return { error: 'Amounts should be more than 0' };
+      if (find === 'emi') {
+        const e = FIN.emi(v.P, v.R, v.N), paid = e * v.N;
+        return { label: 'EMI', main: money(e), words: moneyWords(e), rows: [['Total interest', money(paid - v.P)], ['Total payable', money(paid)]] };
+      }
+      if (find === 'loan') {
+        const L = FIN.loan(v.E, v.R, v.N), paid = v.E * v.N;
+        return { label: 'Loan amount', main: money(L), words: moneyWords(L), rows: [['Total interest', money(paid - L)], ['Total payable', money(paid)]] };
+      }
+      const t = FIN.tenure(v.P, v.R, v.E);
+      if (!Number.isFinite(t)) return { error: `This EMI doesn't cover the interest. It needs to be more than ${money(v.P * v.R / 1200)} a month.` };
+      const n = Math.max(1, Math.ceil(t - 1e-9)), r = v.R / 1200;
+      if (n > 1200) return { error: 'That would take more than 100 years' };
+      // What's left after n − 1 full EMIs, plus a month's interest, is the last one
+      const g = Math.pow(1 + r, n - 1);
+      const lastEmi = r ? (v.P * g - v.E * (g - 1) / r) * (1 + r) : v.P - v.E * (n - 1);
+      const paid = v.E * (n - 1) + lastEmi;
+      const rows = [['Total interest', money(paid - v.P)], ['Total payable', money(paid)]];
+      if (v.E - lastEmi >= 0.5) rows.unshift(['Last EMI', money(lastEmi)]);
+      return { label: 'Tenure', main: fmtRaw(String(n)) + (n === 1 ? ' month' : ' months'), sub: n >= 12 ? years(n) : '', rows };
+    }
+    if (tab === 'flat') {
+      const toReducing = (opt.dir || 'toReducing') === 'toReducing';
+      const bad = need(['R', 'N']) || rateOk(v.R, 'The rate') || monthsOk(v.N);
+      if (bad) return bad;
+      const R = toReducing ? FIN.flatToReducing(v.R, v.N) : v.R, F = toReducing ? v.R : FIN.reducingToFlat(v.R, v.N);
+      const e = FIN.emi(1e5, R, v.N);
+      return { label: toReducing ? 'Reducing rate, a year' : 'Flat rate, a year', main: pct(toReducing ? R : F),
+        rows: [['EMI per ₹1 lakh', money(e)], ['Interest per ₹1 lakh', money(e * v.N - 1e5)]] };
+    }
+    if (tab === 'days') {
+      const bad = need(['P', 'R', 'D']) || rateOk(v.R) || (!Number.isInteger(v.D) || v.D > 36500 ? { error: 'Days: a whole number, up to 36,500' } : null);
+      if (bad) return bad;
+      const I = FIN.interest(v.P, v.R, v.D);
+      return { label: `Interest for ${fmtRaw(String(v.D))} ${v.D === 1 ? 'day' : 'days'}`, main: money(I), words: moneyWords(I),
+        rows: [['Principal + interest', money(v.P + I)], ['Basis', 'Simple, 365-day year']] };
+    }
+    if (tab === 'gst') {
+      const add = (opt.how || 'add') === 'add';
+      const bad = need(['A', 'G']) || rateOk(v.G, 'GST');
+      if (bad) return bad;
+      const g = add ? FIN.gstAdd(v.A, v.G) : FIN.gstRemove(v.A, v.G);
+      return add
+        ? { label: 'Amount with GST', main: money(g.total), words: moneyWords(g.total), rows: [['Amount before GST', money(g.base)], ['GST', money(g.gst)]] }
+        : { label: 'Amount before GST', main: money(g.base), words: moneyWords(g.base), rows: [['GST included', money(g.gst)], ['Amount with GST', money(g.total)]] };
+    }
+    return { wait: true };
+  }
+
+  // Days from one date (yyyy-mm-dd) to another, counting the last day but not the first
+  function daysBetween(from, to) {
+    const a = Date.parse(from + 'T00:00:00Z'), b = Date.parse(to + 'T00:00:00Z');
+    return Number.isFinite(a) && Number.isFinite(b) && b >= a ? Math.round((b - a) / 86400000) : null;
+  }
+
+  const FIN_KEY = 'calculator-finance';
+  const FIN_INPUTS = { emi: { P: 'fP', E: 'fE', R: 'fR', N: 'fN' }, flat: { R: 'flR', N: 'flN' },
+    days: { P: 'dP', R: 'dR', D: 'dD', From: 'dFrom', To: 'dTo' }, gst: { A: 'gA', G: 'gG' } };
+  let fin = { tab: 'emi', find: 'emi', dir: 'toReducing', how: 'add', values: {} };
+  try { const s = JSON.parse(localStorage.getItem(FIN_KEY)); if (s && typeof s === 'object') fin = { ...fin, ...s, values: { ...(s.values || {}) } }; } catch (e) {}
+  if (!FIN_INPUTS[fin.tab]) fin.tab = 'emi';
+  const saveFin = () => { try { localStorage.setItem(FIN_KEY, JSON.stringify(fin)); } catch (e) {} };
+  const finEl = $('finance');
+  Object.values(FIN_INPUTS).forEach(ids => Object.values(ids).forEach(id => { const v = fin.values[id]; if (typeof v === 'string') $(id).value = v; }));
+
+  function mk(tag, cls, text) { const el = document.createElement(tag); if (cls) el.className = cls; if (text != null) el.textContent = text; return el; }
+  function showResult(el, r) {
+    el.replaceChildren();
+    if (r.wait) { el.append(mk('p', 'wait', 'Fill in the boxes above')); return; }
+    if (r.error) { el.append(mk('p', 'err', r.error)); return; }
+    el.append(mk('div', 'lbl', r.label), mk('div', 'big', r.main));
+    if (r.sub) el.append(mk('div', 'sub', r.sub));
+    if (r.words) { const w = mk('div', 'words', r.words); w.lang = amount ? (amountLang() === 'en' ? 'en-IN' : amountLang()) : wordsLang(); el.append(w); }
+    if (r.rows && r.rows.length) { const dl = mk('dl'); r.rows.forEach(([k, val]) => dl.append(mk('dt', '', k), mk('dd', '', val))); el.append(dl); }
+  }
+
+  function renderFinance() {
+    finEl.querySelectorAll('[role="tab"]').forEach(b => { const on = b.dataset.tab === fin.tab; b.setAttribute('aria-selected', String(on)); b.tabIndex = on ? 0 : -1; });
+    Object.keys(FIN_INPUTS).forEach(t => { $('panel-' + t).hidden = t !== fin.tab; });
+    finEl.querySelectorAll('[data-find]').forEach(b => checkRadio(b, b.dataset.find === fin.find));
+    finEl.querySelectorAll('[data-dir]').forEach(b => checkRadio(b, b.dataset.dir === fin.dir));
+    finEl.querySelectorAll('[data-how]').forEach(b => checkRadio(b, b.dataset.how === fin.how));
+    finEl.querySelectorAll('[data-need]').forEach(l => { l.hidden = !l.dataset.need.split(' ').includes(fin.find); });
+    $('flRLabel').textContent = fin.dir === 'toReducing' ? 'Flat rate (% a year)' : 'Reducing rate (% a year)';
+    $('gALabel').textContent = fin.how === 'add' ? 'Amount before GST (₹)' : 'Amount with GST (₹)';
+    const n = parseIn($('fN').value), fn = parseIn($('flN').value);
+    $('fNHint').textContent = Number.isInteger(n) && n >= 12 && n <= 1200 ? years(n) : '';
+    $('flNHint').textContent = Number.isInteger(fn) && fn >= 12 && fn <= 1200 ? years(fn) : '';
+    const f = {}; for (const [k, id] of Object.entries(FIN_INPUTS[fin.tab])) f[k] = $(id).value;
+    showResult($('out-' + fin.tab), finCompute(fin.tab, f, fin));
+  }
+
+  finEl.addEventListener('input', e => {
+    const id = e.target.id;
+    if (id === 'dFrom' || id === 'dTo') { const d = daysBetween($('dFrom').value, $('dTo').value); if (d !== null) { $('dD').value = String(d); fin.values.dD = String(d); } }
+    // Days typed by hand replace the dates, so the two never disagree
+    if (id === 'dD') { $('dFrom').value = $('dTo').value = ''; fin.values.dFrom = fin.values.dTo = ''; }
+    if (id) fin.values[id] = e.target.value;
+    saveFin(); renderFinance();
+  });
+  finEl.addEventListener('click', e => {
+    const b = e.target.closest && e.target.closest('button');
+    if (!b) return;
+    if (b.dataset.tab) fin.tab = b.dataset.tab;
+    else if (b.dataset.find) fin.find = b.dataset.find;
+    else if (b.dataset.dir) fin.dir = b.dataset.dir;
+    else if (b.dataset.how) fin.how = b.dataset.how;
+    else return;
+    saveFin(); renderFinance();
+  });
+  // Arrow keys move between the four calculators, as tabs do
+  finEl.querySelector('.fin-tabs').addEventListener('keydown', e => {
+    const step = { ArrowRight: 1, ArrowLeft: -1 }[e.key];
+    const tabs = [...finEl.querySelectorAll('[role="tab"]')], i = tabs.indexOf(e.target);
+    if (!step || i < 0) return;
+    e.preventDefault(); e.stopPropagation();
+    const next = tabs[(i + step + tabs.length) % tabs.length]; next.click(); next.focus();
+  });
+  finEl.querySelectorAll('.chips').forEach(arrowRadios);
 
   $('version').textContent = `ringcalc ${VERSION} · build ${BUILD}`;
   applyNumerals(numerals.id);
@@ -1906,7 +2192,8 @@
     setComma: on => { comma = !!on; applyNumerals(numerals.id); },
     setLakh: on => { lakh = !!on; applyNumerals(numerals.id); },
     setWords: on => { words = !!on; saveNumerals(); render(); },
-    setAmount: on => { amount = !!on; saveNumerals(); render(); },
+    setAmount: on => { amount = !!on; saveNumerals(); render(); renderFinance(); },
+    fin: { FIN, compute: finCompute, parseIn, daysBetween },
     state: () => ({ tokens: JSON.parse(JSON.stringify(tokens)), justEvaluated, mode, angle, second, memory }),
   };
 

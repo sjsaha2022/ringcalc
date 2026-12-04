@@ -13,7 +13,7 @@ A personal hobby project, maintained in spare time.
 
 ## Features
 
-- **Basic and Scientific modes.** Basic is the default. Scientific adds brackets, powers and roots, trig in degrees or radians, logs, factorials, π, e, Ans and Rand.
+- **Basic, Scientific and Finance modes.** Basic is the default. Scientific adds brackets, powers and roots, trig in degrees or radians, logs, factorials, π, e, Ans and Rand. Finance works out an EMI, a loan amount or a tenure, converts flat rates to reducing ones and back, finds interest for a number of days, and adds or takes out GST. It holds no bank or government rules, only arithmetic, and is for personal reference, not official figures.
 - **Memory keys** in Scientific mode: M+ and M− work out the sum and add it to memory or take it away, MR recalls it and MC clears it. An M on the display shows when something's stored, and memory is kept between visits.
 - **Sums you can read.** It shows the whole sum as you type, with a live answer underneath. Order of operations is followed, brackets close themselves, and `50 + 10%` gives 55.
 - **Clear errors.** It says "Can't divide by 0", "Not defined" or "Number too large" instead of showing `NaN`.

@@ -15,7 +15,7 @@ class FakeEl {
   constructor(id = '') {
     this.id = id; this.textContent = ''; this.innerHTML = ''; this.title = '';
     this.style = {}; this.dataset = {}; this.attrs = {}; this.children = [];
-    this.checked = false; this.inert = false; this.content = '';
+    this.checked = false; this.inert = false; this.content = ''; this.value = '';
     this.offsetWidth = 0; this.scrollWidth = 0; this.clientWidth = 0;
     const set = new Set();
     this.classList = {
@@ -50,7 +50,7 @@ export function makeCalc({ saved = {}, languages = ['en-US'] } = {}) {
   const store = new Map(Object.entries(saved));
   const listeners = {};
   // The Basic / Scientific switch, so tests can read its labels
-  const modeButtons = ['basic', 'sci'].map(m => Object.assign(new FakeEl(), { dataset: { mode: m } }));
+  const modeButtons = ['basic', 'sci', 'fin'].map(m => Object.assign(new FakeEl(), { dataset: { mode: m } }));
   const document = {
     documentElement: new FakeEl('html'), body: new FakeEl('body'), activeElement: null,
     getElementById: getEl, createElement: () => new FakeEl(),
