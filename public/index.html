@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <!-- Content Security Policy: only this page's own scripts and styles may run. Written by tools/csp.mjs (npm run csp) -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-Mq5wMOoCydV+zkETYrtDFc1cBzonCK1Dzc/7frMl9CI=' 'sha256-qi0yUjh6d0xB658RJDyf2MypYMo1VVH1N8Vmh1nXE7Q='; style-src 'sha256-S9eKv2dyYyMljHC/usc0vtSwXYyfmaPZLGpEazcbtG8='; img-src 'self' data:; font-src 'self'; connect-src 'self'; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-Mq5wMOoCydV+zkETYrtDFc1cBzonCK1Dzc/7frMl9CI=' 'sha256-ByJmP01FFv25htnBTdM2A2CxQesqs7QYaEkNi44TMYo='; style-src 'sha256-b85Cd+xinvF33ppl27haMmrJMDiDNNew5oXsBg4RSwI='; img-src 'self' data:; font-src 'self'; connect-src 'self'; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
 <title>ringcalc</title>
 <meta name="description" content="A calculator for Indian agri lending and land: harvest-matched EMIs, bigha and katha to acres, crop weights and yields, in English and 12 Indian languages. Works offline and installs to your home screen.">
 <meta name="theme-color" content="#0b0d1a">
@@ -600,7 +600,7 @@
   .fin-out .words { font-size: 14px; color: var(--muted); text-align: right; margin-top: 2px; line-height: 1.35; }
   .fin-out dl { display: grid; grid-template-columns: auto 1fr; gap: 6px 12px; margin: 12px 0 0; padding-top: 10px; border-top: 1px solid var(--hair); font-size: 15px; }
   .fin-out dt { color: var(--muted); }
-  .fin-out dd { margin: 0; text-align: right; color: var(--ink); font-variant-numeric: tabular-nums; }
+  .fin-out dd { margin: 0; text-align: right; color: var(--ink); font-variant-numeric: tabular-nums; white-space: nowrap; }
   .fin-out .wait { margin: 0; color: var(--muted); font-size: 15px; }
   .fin-out .err { margin: 0; color: var(--clear); font-size: 15px; }
   .fin-out .share { display: block; margin: 12px 0 0 auto; min-height: 36px; padding: 6px 16px; border: 0; border-radius: 18px; background: var(--op); color: var(--op-ink); font: 600 14px var(--sys); cursor: pointer; }
@@ -610,7 +610,7 @@
   .sched summary { cursor: pointer; color: var(--ink); font-size: 15px; min-height: 32px; display: list-item; }
   .sched-wrap { max-height: 50vh; overflow: auto; margin-top: 6px; }
   .sched table { width: 100%; border-collapse: collapse; font-size: 13px; font-variant-numeric: tabular-nums; }
-  .sched th { position: sticky; top: 0; background: var(--fill); color: var(--muted); font-weight: 500; text-align: right; padding: 4px 0 6px 8px; vertical-align: bottom; }
+  .sched th { position: sticky; top: 0; z-index: 1; background: color-mix(in srgb, var(--ink) 8%, var(--shell)); box-shadow: 0 1px 0 var(--hair); color: var(--muted); font-weight: 500; text-align: right; padding: 4px 0 6px 8px; vertical-align: bottom; }
   .sched td { text-align: right; padding: 3px 0 3px 8px; color: var(--ink); border-top: 1px solid var(--hair); white-space: nowrap; }
   .sched th:first-child, .sched td:first-child { text-align: left; padding-left: 0; color: var(--muted); }
   [dir="rtl"] .sched table { direction: ltr; }
@@ -623,6 +623,22 @@
     /* Boxes on the left, the answer on the right */
     .fin-panel > * { grid-column: 1; }
     .fin-panel > .fin-out { grid-column: 2; grid-row: 1 / span 6; }
+  }
+
+  /* ================= Scroll bars: slim, in the theme's metal ================= */
+  ::-webkit-scrollbar { width: 8px; height: 8px; background: transparent; }
+  ::-webkit-scrollbar-track, ::-webkit-scrollbar-corner { background: transparent; }
+  ::-webkit-scrollbar-button { display: none; width: 0; height: 0; }
+  ::-webkit-scrollbar-thumb {
+    border: 2px solid transparent; border-radius: 8px; background-clip: padding-box;
+    background-color: color-mix(in srgb, var(--op) 45%, #b9bdc6);
+    background-image: linear-gradient(90deg, rgba(255, 255, 255, .55), rgba(255, 255, 255, .1) 45%, rgba(0, 0, 0, .25));
+  }
+  ::-webkit-scrollbar-thumb:horizontal { background-image: linear-gradient(180deg, rgba(255, 255, 255, .55), rgba(255, 255, 255, .1) 45%, rgba(0, 0, 0, .25)); }
+  ::-webkit-scrollbar-thumb:hover { background-color: var(--op); }
+  /* Browsers without those (Firefox) get the plain version */
+  @supports not selector(::-webkit-scrollbar) {
+    * { scrollbar-width: thin; scrollbar-color: color-mix(in srgb, var(--op) 55%, #b9bdc6) transparent; }
   }
 
   /* ================= Sheets: frosted panels that slide up from the bottom ================= */
@@ -660,42 +676,84 @@
   .textbtn:disabled { color: var(--muted); opacity: .5; cursor: default; }
   .textbtn:focus-visible, .row:focus-visible, .tile:focus-visible { outline: 2px solid var(--op); outline-offset: 2px; }
   .sheet-body { overflow-y: auto; padding: 4px 16px 20px; }
-  /* The scroll wheel: drums turning behind a brushed-metal band that holds the chosen value */
+  /* The scroll wheel: polished metal drums in a brushed frame, turning under a glass lens that
+     holds the chosen value. The metal takes a hint of the theme's accent: copper in Paper,
+     rose gold in Candy, blue titanium in Midnight. */
   .wheel-value { margin: 0 16px 10px; text-align: center; font: 400 28px var(--font); color: var(--ink); font-variant-numeric: tabular-nums; min-height: 34px; }
   .wheel-value small { display: block; font: 400 14px var(--sys); color: var(--muted); min-height: 18px; }
   .wheels {
-    --row: 40px; --head: 22px; --rows: 5; --above: calc(var(--row) * (var(--rows) - 1) / 2);
+    --row: 40px; --head: 22px; --rows: 5; --above: calc(var(--row) * (var(--rows) - 1) / 2); --pad: 8px;
+    --metal: color-mix(in srgb, var(--op) 30%, #c6cad2);
+    --frame: color-mix(in srgb, #000 52%, var(--metal));
     flex-shrink: 0;
-    position: relative; display: flex; justify-content: center; align-items: flex-start; gap: 2px;
-    margin: 0 16px 22px; padding: 6px 10px 8px; border-radius: 18px; overflow: hidden;
-    background: linear-gradient(180deg,
-      color-mix(in srgb, var(--ink) 3%, var(--shell)), color-mix(in srgb, var(--ink) 12%, var(--shell)) 50%, color-mix(in srgb, var(--ink) 3%, var(--shell)));
-    box-shadow: inset 0 14px 18px -10px rgba(0, 0, 0, .45), inset 0 -14px 18px -10px rgba(0, 0, 0, .45), inset 0 0 0 1px var(--hair);
-  }
-  .wheels::before {
-    content: ''; position: absolute; left: 8px; right: 8px; top: calc(6px + var(--head) + var(--above)); height: var(--row);
-    border-radius: 10px; pointer-events: none;
+    position: relative; display: flex; justify-content: center; align-items: flex-start; gap: 3px;
+    margin: 0 16px 22px; padding: var(--pad) 12px 12px; border-radius: 20px; overflow: hidden;
     background:
-      repeating-linear-gradient(90deg, rgba(255, 255, 255, .05) 0 1px, transparent 1px 3px),
-      linear-gradient(180deg, color-mix(in srgb, #fff 28%, var(--k-fn)), var(--k-fn) 48%, color-mix(in srgb, #000 16%, var(--k-fn)));
-    box-shadow: inset 0 1px 0 rgba(255, 255, 255, .4), inset 0 -1px 0 rgba(0, 0, 0, .25), 0 2px 5px rgba(0, 0, 0, .28);
+      repeating-linear-gradient(90deg, rgba(255, 255, 255, .035) 0 1px, rgba(0, 0, 0, .04) 1px 2px, transparent 2px 4px),
+      linear-gradient(180deg, color-mix(in srgb, #fff 22%, var(--frame)), var(--frame) 38%, color-mix(in srgb, #000 30%, var(--frame)));
+    box-shadow: 0 10px 24px rgba(0, 0, 0, .35), 0 2px 4px rgba(0, 0, 0, .25),
+      inset 0 1px 0 rgba(255, 255, 255, .4), inset 0 -1px 0 rgba(0, 0, 0, .45), inset 0 0 0 1px rgba(0, 0, 0, .25);
   }
-  .wheel-col { position: relative; display: flex; flex-direction: column; align-items: stretch; min-width: 0; }
-  .wheel-col > b { height: var(--head); font: 600 11px/var(--head) var(--sys); color: var(--muted); text-align: center; text-transform: uppercase; letter-spacing: .04em; white-space: nowrap; }
+  /* The accent marks at either end of the chosen row */
+  .wheels::before {
+    content: ''; position: absolute; z-index: 2; left: 4px; right: 4px; top: calc(var(--pad) + var(--head) + var(--above) + 9px); height: calc(var(--row) - 18px);
+    border-left: 4px solid var(--op); border-right: 4px solid var(--op); border-radius: 2px; pointer-events: none;
+    filter: drop-shadow(0 1px 1px rgba(0, 0, 0, .5));
+  }
+  /* The glass lens over the chosen row */
+  .wheels::after {
+    content: ''; position: absolute; z-index: 2; left: 10px; right: 10px; top: calc(var(--pad) + var(--head) + var(--above) - 1px); height: calc(var(--row) + 2px);
+    border-radius: 5px; pointer-events: none;
+    background: linear-gradient(180deg, rgba(255, 255, 255, .3), rgba(255, 255, 255, .06) 48%, rgba(255, 255, 255, 0) 52%, rgba(255, 255, 255, .08));
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, .7), inset 0 -1px 0 rgba(0, 0, 0, .25), 0 0 0 1px rgba(0, 0, 0, .35), 0 3px 8px rgba(0, 0, 0, .35);
+  }
+  .wheel-col { position: relative; display: flex; flex-direction: column; align-items: stretch; min-width: 0; flex: 1 1 0; max-width: 140px; }
+  /* Shade toward the drum's top and bottom, over the digits too, as on a real cylinder */
+  .wheel-col::after {
+    content: ''; position: absolute; left: 0; right: 0; top: var(--head); height: calc(var(--row) * var(--rows)); border-radius: 7px; pointer-events: none;
+    background: linear-gradient(180deg, rgba(0, 0, 0, .62), rgba(0, 0, 0, .18) 22%, rgba(0, 0, 0, 0) 40%, rgba(0, 0, 0, 0) 60%, rgba(0, 0, 0, .18) 78%, rgba(0, 0, 0, .62));
+  }
+  .wheel-col > b {
+    height: var(--head); font: 700 10px/var(--head) var(--sys); color: rgba(255, 255, 255, .78); text-align: center;
+    text-transform: uppercase; letter-spacing: .08em; white-space: nowrap; text-shadow: 0 -1px 0 rgba(0, 0, 0, .55);
+  }
   .wheel {
     height: calc(var(--row) * var(--rows)); overflow-y: scroll; scroll-snap-type: y mandatory; overscroll-behavior: contain;
-    scrollbar-width: none; perspective: 520px; outline: none; border-radius: 10px;
-    -webkit-mask-image: linear-gradient(transparent, #000 32%, #000 68%, transparent); mask-image: linear-gradient(transparent, #000 32%, #000 68%, transparent);
+    scrollbar-width: none; perspective: 520px; outline: none; border-radius: 7px;
+    background:
+      repeating-linear-gradient(90deg, rgba(255, 255, 255, .07) 0 1px, rgba(0, 0, 0, .035) 1px 2px, transparent 2px 3px),
+      linear-gradient(180deg, color-mix(in srgb, #000 50%, var(--metal)), color-mix(in srgb, #000 12%, var(--metal)) 20%,
+        color-mix(in srgb, #fff 38%, var(--metal)) 44%, color-mix(in srgb, #fff 62%, var(--metal)) 50%, color-mix(in srgb, #fff 34%, var(--metal)) 56%,
+        var(--metal) 78%, color-mix(in srgb, #000 50%, var(--metal)));
+    box-shadow: 0 0 0 1px rgba(0, 0, 0, .5), 0 1px 0 1px rgba(255, 255, 255, .1);
   }
   .wheel::-webkit-scrollbar { display: none; }
-  .wheel:focus-visible { box-shadow: inset 0 0 0 2px var(--op); }
+  .wheel:focus-visible { box-shadow: 0 0 0 2px var(--op); }
   .wheel > i { display: block; height: var(--above); }
   .wheel > div {
-    height: var(--row); line-height: var(--row); padding: 0 8px; text-align: center; white-space: nowrap;
-    font: 400 23px/var(--row) var(--font); color: var(--ink); font-variant-numeric: tabular-nums;
+    height: var(--row); line-height: var(--row); padding: 0 12px; text-align: center; white-space: nowrap;
+    font: 600 22px/var(--row) var(--font); color: color-mix(in srgb, var(--op) 14%, #191b21); font-variant-numeric: tabular-nums;
+    text-shadow: 0 1px 0 rgba(255, 255, 255, .55), 0 -1px 0 rgba(0, 0, 0, .12);
+    /* Knurled collars down both edges, fine ribs that catch the light, and a groove between
+       rows: they turn and tilt with the drum, so it reads as machined metal you can grip */
+    --knurl: repeating-linear-gradient(180deg, rgba(255, 255, 255, .6) 0 1px, rgba(0, 0, 0, .38) 1px 2.5px, rgba(0, 0, 0, .1) 2.5px 4px);
+    background:
+      var(--knurl) left / 7px 100% no-repeat,
+      var(--knurl) right / 7px 100% no-repeat,
+      linear-gradient(90deg, rgba(0, 0, 0, .28), rgba(0, 0, 0, 0) 7px, rgba(0, 0, 0, 0) calc(100% - 7px), rgba(0, 0, 0, .28)),
+      linear-gradient(180deg, rgba(255, 255, 255, .22), rgba(255, 255, 255, 0) 2px, rgba(255, 255, 255, 0) calc(100% - 2px), rgba(0, 0, 0, .2));
     scroll-snap-align: center; cursor: pointer; backface-visibility: hidden; will-change: transform;
   }
-  .wheel-sep { position: relative; z-index: 1; margin-top: calc(var(--head) + var(--above)); height: var(--row); font: 400 23px/var(--row) var(--font); color: var(--ink); }
+  .wheel-sep {
+    position: relative; z-index: 3; margin-top: calc(var(--head) + var(--above)); height: var(--row);
+    font: 600 22px/var(--row) var(--font); color: rgba(255, 255, 255, .85); text-shadow: 0 -1px 0 rgba(0, 0, 0, .6);
+  }
+  /* Narrow phones: four money drums still show 000 in full */
+  @media (max-width: 374px) {
+    .wheels { padding-left: 8px; padding-right: 8px; gap: 2px; }
+    .wheel > div { padding: 0 8px; font-size: 19px; background-size: 5px 100%, 5px 100%, auto, auto; }
+    .wheel-sep { font-size: 20px; }
+  }
   /* A phone on its side: three rows to a drum, so the whole wheel fits */
   @media (max-height: 540px) {
     .wheels { --rows: 3; margin-bottom: 12px; }
@@ -1089,7 +1147,7 @@
   // Shown at the foot of Settings. VERSION follows package.json; BUILD goes up with every
   // deploy and must match CACHE in offline.js (calculator-v + BUILD): npm test checks both.
   const VERSION = '2.1.0';
-  const BUILD = 34;
+  const BUILD = 35;
   const MAX_DIGITS = 15;
   const MAX_TOKENS = 120;
   const HIST_KEY = 'calculator-history';
@@ -2560,8 +2618,10 @@
   // The repayment schedule, folded away until asked for. Its rows are only built once it's
   // open, and it stays open while the boxes above are changed.
   let schedOpen = false;
-  const amt = x => fmtRaw(x.toFixed(2));
   function scheduleEl(rows) {
+    // From 10 lakh up, four columns with paise don't fit a phone: whole rupees then
+    const dp = rows.length && rows[0].balance + rows[0].principal >= 1e6 ? 0 : 2;
+    const amt = x => fmtRaw(x.toFixed(dp));
     const d = mk('details', 'sched'), sum = mk('summary');
     setWords(sum, 'Repayment schedule');
     d.append(sum);
@@ -2968,7 +3028,7 @@
       for (let i = lo; i <= hi; i++) {
         const d = i - c;
         rows[i].style.transform = `rotateX(${(-d * 22).toFixed(1)}deg)`;
-        rows[i].style.opacity = String(Math.max(0.2, 1 - Math.abs(d) * 0.28).toFixed(2));
+        rows[i].style.opacity = String(Math.max(0.45, 1 - Math.abs(d) * 0.16).toFixed(2));
         painted.push(i);
       }
       const now = Math.min(n - 1, Math.max(0, Math.round(c)));
