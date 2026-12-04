@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <!-- Content Security Policy: only this page's own scripts and styles may run. Written by tools/csp.mjs (npm run csp) -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-Mq5wMOoCydV+zkETYrtDFc1cBzonCK1Dzc/7frMl9CI=' 'sha256-lErBxT1hM+jCOno8la+wgoT1lHk1ol8CApvnv0lDCEE='; style-src 'sha256-qRIuUTmCFU2TCs0OZXO518feXFU0hAlm6flZt9j0P08='; img-src 'self' data:; font-src 'self'; connect-src 'self'; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-Mq5wMOoCydV+zkETYrtDFc1cBzonCK1Dzc/7frMl9CI=' 'sha256-IOLn81UvLd3JrnQa6wHSijwBa+KEWw+Y5b7VJC3pJO8='; style-src 'sha256-PwA0QZMrS9aU/IdnAIRjutjLK47bYVuryE4vyy2iuIQ='; img-src 'self' data:; font-src 'self'; connect-src 'self'; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
 <title>ringcalc</title>
 <meta name="description" content="A calculator for Indian agri lending and land: harvest-matched EMIs, bigha and katha to acres, crop weights and yields, in English and 12 Indian languages. Works offline and installs to your home screen.">
 <meta name="theme-color" content="#0b0d1a">
@@ -231,18 +231,7 @@
   #expr .ghost { color: var(--muted); opacity: .45; } /* brackets that will close for you */
   .display { position: relative; }
   /* DEG and M sit side by side in the top-left corner, however wide the font makes them */
-  .tags { position: absolute; left: 6px; top: 2px; display: flex; align-items: center; gap: 6px; }
-  /* The digits choice, in the corner beside the number it changes: 123 or an Indian language's
-     own. Two small keys in a well, the one in use raised like a key */
-  .digit-pill { display: inline-flex; gap: 2px; padding: 2px; border-radius: 9px; background: var(--fill); }
-  .digit-pill button {
-    position: relative; font: 600 13px/1 var(--sys); letter-spacing: .03em; color: var(--muted);
-    background: none; border: 0; border-radius: 7px; padding: 5px 9px; cursor: pointer;
-    transition: background-color .2s, color .2s;
-  }
-  .digit-pill button::after { content: ''; position: absolute; inset: -8px -1px; } /* a bigger touch target */
-  .digit-pill button[aria-checked="true"] { background: var(--k-num); color: var(--ink); box-shadow: 0 1px 2px rgba(0, 0, 0, .18); }
-  .digit-pill button:focus-visible { outline: 2px solid var(--op); outline-offset: 1px; }
+  .tags { position: absolute; left: 6px; top: 2px; display: flex; gap: 6px; }
   .tag {
     font: 600 12px var(--sys); letter-spacing: .08em; color: var(--muted);
     padding: 3px 7px; border-radius: 6px; background: var(--fill);
@@ -311,7 +300,30 @@
   }
 
   /* ================= Mode chooser: a dropdown ================= */
-  .mode-pick { position: relative; display: inline-flex; }
+  .mode-pick { position: relative; display: inline-flex; min-width: 0; }
+  /* The Mode picker and the digits choice share one capsule: Basic ▾ | 123 १२३, the digits in
+     use tinted like a chosen tab */
+  .mode-cap { display: inline-flex; align-items: center; min-width: 0; background: var(--fill); border-radius: 10px; }
+  .mode-cap .mode-pick select { background: none; min-width: 0; max-width: 100%; text-overflow: ellipsis; }
+  .cap-sep { width: 1px; height: 18px; background: var(--hair); flex-shrink: 0; }
+  .digit-pill { display: inline-flex; gap: 2px; padding: 0 3px 0 4px; flex-shrink: 0; }
+  .digit-pill button {
+    position: relative; font: 600 14px/1 var(--sys); letter-spacing: .02em; color: var(--muted);
+    background: none; border: 0; border-radius: 7px; min-height: 28px; padding: 0 9px; cursor: pointer;
+    transition: background-color .2s, color .2s;
+  }
+  .digit-pill button::after { content: ''; position: absolute; inset: -6px -1px; } /* a bigger touch target */
+  /* The chosen side looks like the chosen tab in Finance and Agri: the function-key tint */
+  .digit-pill button[aria-checked="true"] { background: var(--k-fn); color: var(--ink); box-shadow: 0 1px 3px rgba(0, 0, 0, .2); }
+  .digit-pill button:focus-visible { outline: 2px solid var(--op); outline-offset: 1px; }
+  /* Narrow phones: a long mode name, such as Tamil's for Agri, still fits beside the digits */
+  @media (max-width: 374px) {
+    .bar .glyph { width: 38px; }
+    .mode-cap .mode-pick select { font-size: 13px; padding: 0 22px 0 9px; }
+    .mode-cap .mode-pick::after { right: 8px; }
+    .digit-pill { gap: 0; padding: 0 2px 0 3px; }
+    .digit-pill button { font-size: 13px; padding: 0 5px; }
+  }
   .mode-pick select {
     appearance: none; -webkit-appearance: none; font: 600 14px var(--sys); color: var(--ink); cursor: pointer;
     background: var(--fill); border: 0; border-radius: 10px; min-height: 34px; padding: 0 34px 0 14px;
@@ -485,6 +497,8 @@
     .glyph { width: 52px; height: 52px; }
     .glyph svg { width: 28px; height: 28px; }
     .mode-pick select { font-size: 16px; min-height: 40px; border-radius: 12px; padding: 0 40px 0 18px; }
+    .mode-cap { border-radius: 12px; }
+    .digit-pill button { font-size: 16px; min-height: 32px; padding: 0 11px; border-radius: 8px; }
     .tape .e { font-size: 16px; }
     .tape .r { font-size: 22px; }
   }
@@ -727,14 +741,21 @@
         <button class="glyph" id="histBtn" aria-label="History" title="History (H)">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 12a8.5 8.5 0 1 0 2.6-6.1L3.5 8.5"/><path d="M3.5 3.8v4.7h4.7"/><path d="M12 7.5V12l3 2"/></svg>
         </button>
-        <label class="mode-pick" title="Mode (M moves to the next)">
-          <select id="modeSelect" aria-label="Mode">
-            <option value="basic">Basic</option>
-            <option value="sci">Scientific</option>
-            <option value="fin">Finance</option>
-            <option value="land">Agri</option>
-          </select>
-        </label>
+        <div class="mode-cap">
+          <label class="mode-pick" title="Mode (M moves to the next)">
+            <select id="modeSelect" aria-label="Mode">
+              <option value="basic">Basic</option>
+              <option value="sci">Scientific</option>
+              <option value="fin">Finance</option>
+              <option value="land">Agri</option>
+            </select>
+          </label>
+          <span class="cap-sep" aria-hidden="true"></span>
+          <div class="digit-pill" id="digitPill" role="radiogroup" aria-label="Digits">
+            <button type="button" role="radio" id="digitLatn" lang="en" aria-checked="true">123</button>
+            <button type="button" role="radio" id="digitOwn" aria-checked="false" tabindex="-1"></button>
+          </div>
+        </div>
         <div class="bar-end">
         <button class="glyph" id="themeBtn" aria-label="Settings" title="Settings: theme, numerals, Roman answers (T cycles themes)">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/><circle cx="12" cy="12" r="3"/></svg>
@@ -744,13 +765,9 @@
 
       <ol class="tape" id="tape" aria-label="Recent calculations"></ol>
       <div class="display" id="display" title="Swipe sideways to delete · click to copy">
-        <div class="tags">
-          <div class="digit-pill" id="digitPill" role="radiogroup" aria-label="Digits">
-            <button type="button" role="radio" id="digitLatn" lang="en" aria-checked="true">123</button>
-            <button type="button" role="radio" id="digitOwn" aria-checked="false" tabindex="-1"></button>
-          </div>
-          <div class="tag" id="angleTag" aria-hidden="true">DEG</div>
-          <div class="tag mem" id="memTag" aria-hidden="true" hidden>M</div>
+        <div class="tags" aria-hidden="true">
+          <div class="tag" id="angleTag">DEG</div>
+          <div class="tag mem" id="memTag" hidden>M</div>
         </div>
         <div id="prev"><bdi id="prevText"></bdi></div>
         <div id="expr">0</div>
@@ -992,7 +1009,7 @@
   // Shown at the foot of Settings. VERSION follows package.json; BUILD goes up with every
   // deploy and must match CACHE in offline.js (calculator-v + BUILD): npm test checks both.
   const VERSION = '2.1.0';
-  const BUILD = 32;
+  const BUILD = 33;
   const MAX_DIGITS = 15;
   const MAX_TOKENS = 120;
   const HIST_KEY = 'calculator-history';
@@ -1450,7 +1467,7 @@
   const tooWide = () => exprEl.scrollWidth > exprEl.clientWidth + 1;
   // Content overflows the display's top (it is laid out from the bottom up), or the previous
   // sum runs into the DEG and M tags in the top-left corner
-  const tags = [...displayEl.querySelectorAll('.tag, .digit-pill')];
+  const tags = [...displayEl.querySelectorAll('.tag')];
   // The highest the text may reach: the display's top, or the bottom of the DEG and M tags
   // when the text (given) runs into them, or always when no text is given
   function limitTop(text) {
@@ -2142,7 +2159,7 @@
     document.querySelectorAll('#numList .row').forEach(b => checkRadio(b, b.dataset.lang === language.id));
     $('nativeRow').hidden = language.id === 'en';
     $('nativeSwitch').checked = nativeDigits;
-    // The same choice on the display, one tap away, with both sides in view. In English it
+    // The same choice in the top bar, beside Mode, with both sides in view. In English it
     // offers the digits of the device's Indian language (Hindi's if none)
     const offer = language.id === 'en' ? deviceLang : language;
     const ownDigits = (NUMERALS.find(n => n.id === offer.script) || NUMERALS[0]).digits.slice(1, 4).join('');
@@ -2177,9 +2194,7 @@
     li.append(b); $('numList').append(li);
   });
   $('nativeSwitch').addEventListener('change', e => { viaPill = false; setLanguage(language.id, e.target.checked); });
-  // On the display: a tap here mustn't also copy the answer or start a swipe
   const pill = $('digitPill');
-  ['pointerdown', 'click'].forEach(ev => pill.addEventListener(ev, e => e.stopPropagation()));
   $('digitLatn').addEventListener('click', () => {
     const back = viaPill; viaPill = false;
     setLanguage(back ? 'en' : language.id, false);

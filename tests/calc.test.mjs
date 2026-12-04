@@ -1071,7 +1071,7 @@ describe('finance and calculator messages in the language', () => {
   });
 });
 
-describe('the digits choice on the display', () => {
+describe('the digits choice beside Mode', () => {
   const state = c => [c.el('digitLatn').getAttribute('aria-checked'), c.el('digitOwn').getAttribute('aria-checked')].join();
   test('in English it offers Hindi digits, beside 123', () => {
     const c = makeCalc();
