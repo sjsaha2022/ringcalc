@@ -12,22 +12,23 @@ Add each change under **Unreleased** as you make it. When you release, rename th
 
 ## [Unreleased]
 
+## [2.2.0] - 2026-12-04
+
+Number boxes can be turned like a dial as well as typed in, the digits choice sits beside Mode in every language, and EMI answers come with a repayment schedule and a Share button. 417 automated tests, up from 396.
+
 ### Added
 - A scroll wheel for every number box in Finance and Agri. Tap the wheel button inside a box and turn drums to the value, as on an iPhone. The drums are polished metal in a brushed frame, with knurled ridges down both edges and a groove between rows that turn with them, under a glass lens with accent marks at either end, and the metal takes a hint of the theme's accent: copper in Paper, rose gold in Candy, blue titanium in Midnight; the box and the answer follow as they turn, and typing still works as before. Each box gets drums that suit it: money in crore, lakh and thousand; rates in whole and hundredths; tenures in years and months; days; GST at the usual rates; land, weight and yield to two decimals. A part a wheel can't show, such as paise, is kept. The drums use the chosen digits and language, tick on phones that can, and turn with the arrow keys too. Date boxes keep the phone's own date picker.
-- A digits choice in the top bar, joined to the Mode picker in one capsule (Basic ▾ | 123 १२३): 123 and an Indian language's own digits, side by side, with the one in use tinted like the chosen tab in Finance and Agri. It shows in every language, English included. In English it offers the digits of the phone's Indian language (Hindi's if it has none), and choosing them switches the app to that language; choosing 123 again goes back to English. In a language chosen in Settings, 123 keeps the language and only changes the digits.
-- A repayment schedule under every EMI, loan amount and tenure answer. Tap **Repayment schedule** to see each instalment's interest and principal and the balance left after it, monthly, quarterly, half-yearly or yearly. The last row is whatever clears the loan, so the balance ends at 0.
+- A digits choice in the top bar, joined to the Mode picker in one capsule (Basic ▾ | 123 १२३): 123 and an Indian language's own digits, side by side, with the one in use tinted like the chosen tab in Finance and Agri. It shows in every language, English included. In English it offers the digits of the phone's Indian language (Hindi's if it has none), and choosing them switches the app to that language; choosing 123 again goes back to English. In a language chosen in Settings, 123 keeps the language and only changes the digits. In the Paper theme the chosen side is burnt orange, the theme's accent.
+- A repayment schedule under every EMI, loan amount and tenure answer. Tap **Repayment schedule** to see each instalment's interest and principal and the balance left after it, monthly, quarterly, half-yearly or yearly. The last row is whatever clears the loan, so the balance ends at 0. From 10 lakh up it shows whole rupees, so all four columns fit a phone.
 - A **Share** button on every Finance and Agri answer. On a phone it opens the share sheet, so the figures go straight to WhatsApp, SMS or email; elsewhere it copies them. The text lists what was typed in, then the answer and its details, in the chosen language and digits, with a link to the app.
 
 ### Changed
 - Finance and Agri fill the screen: the answer card takes the room below the boxes, with the answer at its foot like the display in Basic, instead of leaving a large blank space at the bottom.
-- In the Paper theme, the chosen side of the digits choice is burnt orange, the theme's accent.
 - Scroll bars are slim and rounded, in the theme's metal, with no arrow buttons, instead of the browser's grey ones.
-- The repayment schedule shows whole rupees once the loan reaches 10 lakh, so all four columns fit a phone without scrolling sideways.
 - The digits button in the top bar is gone; the choice beside Mode replaces it. It only appeared once an Indian language was chosen in Settings, and showed only the digits in use, so few people found it or knew what a tap would do.
 - The service worker is now `offline.js` instead of `sw.js`. Amplify's CDN kept sending browsers its first copy of `sw.js`, so a browser checking for an update could be handed the very first worker and taken back to the very first version of the app. The new name has no old copies. `sw.js` stays, and only hands over to `offline.js`, for any browser still registered under the old name. Browsers now also check for a new worker without going through their own cache.
 
 ### Fixed
-- In the repayment schedule, rows showed through the column headings as they scrolled under them.
 - Long amounts beside a result, such as a total interest in crores, could break after the ₹ sign.
 - In the light themes (Candy and Paper), on a computer or phone set to dark mode, the Mode list and the other drop-down lists opened dark with dark text, so only the highlighted choice could be read. Lists and date pickers now follow the theme's light or dark look.
 - After a deploy, people who had used the app before saw the previous version the first time they opened it, and the new one only from the next time. The browser's own cache was allowed to answer with its old copy while it fetched the new one. The app's page is now always checked with the server first; when nothing has changed that's a quick "not modified" answer, not a new download.
@@ -212,7 +213,8 @@ The first release, live at https://ringcalc.amplify.app.
 - **75 automated tests**, run by GitHub Actions on Node 20 and 22.
 - **Project files:** an MIT licence and a README with status badges.
 
-[Unreleased]: https://github.com/sjsaha2022/ringcalc/compare/v2.1.0...HEAD
+[Unreleased]: https://github.com/sjsaha2022/ringcalc/compare/v2.2.0...HEAD
+[2.2.0]: https://github.com/sjsaha2022/ringcalc/compare/v2.1.0...v2.2.0
 [2.1.0]: https://github.com/sjsaha2022/ringcalc/compare/v2.0.0...v2.1.0
 [2.0.0]: https://github.com/sjsaha2022/ringcalc/compare/v1.7.0...v2.0.0
 [1.7.0]: https://github.com/sjsaha2022/ringcalc/compare/v1.6.0...v1.7.0
