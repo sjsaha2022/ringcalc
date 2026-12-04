@@ -12,6 +12,19 @@ Add each change under **Unreleased** as you make it. When you release, rename th
 
 ## [Unreleased]
 
+## [2.1.0] - 2026-12-04
+
+The Finance mode and the calculator's messages now speak the chosen language, as the Agri mode does. 396 automated tests, up from 384.
+
+### Added
+- A digits switch in the top bar, beside Settings, for any language but English. It shows the digits in use (123 or the language's own, such as ১২৩) and one tap swaps them. The Native digits switch in Settings still works and stays in step.
+- Finance in all 12 Indian languages: the tabs, every label and button, the answers, the rows beneath them and the error messages. Digits inside phrases follow the digit choice, and dates use the language's month names. As in Agri, Hindi and Bengali stand alone and the other ten carry the English in small type beneath, until a speaker has checked them. Urdu reads right to left.
+- The calculator's messages (Can't divide by 0, Not defined, Number too large) in the language, with the English after them where not yet checked.
+
+### Not changed
+- Scientific keys (sin, cos, log, ln, π) stay in standard notation, as Indian-language school books print them.
+- The Settings and History sheets are still in English.
+
 ## [2.0.0] - 2026-12-04
 
 ringcalc becomes a calculator for Indian agri lending and land, in Indian languages. Major version, as six digit sets are removed. 384 automated tests, up from 360.
@@ -178,7 +191,8 @@ The first release, live at https://ringcalc.amplify.app.
 - **75 automated tests**, run by GitHub Actions on Node 20 and 22.
 - **Project files:** an MIT licence and a README with status badges.
 
-[Unreleased]: https://github.com/sjsaha2022/ringcalc/compare/v2.0.0...HEAD
+[Unreleased]: https://github.com/sjsaha2022/ringcalc/compare/v2.1.0...HEAD
+[2.1.0]: https://github.com/sjsaha2022/ringcalc/compare/v2.0.0...v2.1.0
 [2.0.0]: https://github.com/sjsaha2022/ringcalc/compare/v1.7.0...v2.0.0
 [1.7.0]: https://github.com/sjsaha2022/ringcalc/compare/v1.6.0...v1.7.0
 [1.6.0]: https://github.com/sjsaha2022/ringcalc/compare/v1.5.0...v1.6.0

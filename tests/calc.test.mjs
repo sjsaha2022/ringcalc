@@ -1007,3 +1007,81 @@ describe('language and digits, chosen separately', () => {
     assert.equal(c.el('land').dir, 'ltr');
   });
 });
+
+describe('finance and calculator messages in the language', () => {
+  const inLang = (id, native = false) => { const c = makeCalc(); c.raw.setLanguage(id, native); return c; };
+  const emi = { P: '500000', R: '9', N: '60' };
+  test('English is unchanged', () => {
+    const r = makeCalc().raw.fin.compute('emi', emi, { find: 'emi' });
+    assert.equal(r.label, 'EMI');
+    assert.equal(r.rows.map(([k]) => k).join('|'), 'Total interest|Total payable');
+  });
+  test('Hindi: the EMI answer in Hindi words', () => {
+    const r = inLang('hi').raw.fin.compute('emi', emi, { find: 'emi' });
+    assert.equal(r.label, 'ईएमआई');
+    assert.equal(r.rows.map(([k]) => k).join('|'), 'कुल ब्याज|कुल देय');
+  });
+  test('Bengali digits inside a phrase: EMI per ₹১ lakh', () => {
+    const r = inLang('bn', true).raw.fin.compute('flat', { R: '10', N: '12' }, { dir: 'toReducing' });
+    assert.equal(r.rows[0][0], '₹১ লাখে ইএমআই');
+  });
+  test('Bengali: tenure in months, and errors', () => {
+    const c = inLang('bn', true);
+    assert.equal(c.raw.fin.compute('emi', { P: '100000', R: '12', E: '10000' }, { find: 'tenure' }).main, '১১ মাস');
+    assert.equal(c.raw.fin.compute('emi', { P: '1', R: '150', N: '12' }, { find: 'emi' }).error, 'সুদ ০ থেকে ১০০% এর মধ্যে হওয়া উচিত');
+  });
+  test('Marathi: the age tab with dates in Marathi', () => {
+    const r = inLang('mr').raw.fin.compute('age', { Dob: '1980-06-15', Start: '2026-01-10', N: '120' }, {});
+    assert.equal(r.label, 'शेवटच्या हप्त्याला वय');
+    assert.equal(r.main, '55 वर्षे 6 महिने');
+  });
+  test('Telugu: labels on screen carry the English beneath', () => {
+    const c = inLang('te');
+    assert.equal(c.el('fELabel').children.map(x => (typeof x === 'string' ? x : x.textContent)).join('|'), 'ఈఎంఐ (₹ నెలకు)|EMI (₹ a month)');
+  });
+  test('Urdu turns the Finance screen right to left', () => {
+    const c = inLang('ur');
+    assert.equal(c.el('finance').dir, 'rtl');
+    c.raw.setLanguage('en');
+    assert.equal(c.el('finance').dir, 'ltr');
+  });
+  test('Basic: divide by 0 in Hindi with Devanagari digits', () => {
+    const c = inLang('hi', true);
+    c.type('5÷0=');
+    assert.equal(c.preview, '० से भाग नहीं हो सकता');
+  });
+  test('Basic: a glossed language shows the English after', () => {
+    const c = inLang('ta');
+    c.type('5÷0=');
+    assert.equal(c.preview, "0-ஆல் வகுக்க முடியாது · Can't divide by 0");
+  });
+  test('every language has every Finance entry, filled in', () => {
+    const html = readFileSync(new URL('../public/index.html', import.meta.url), 'utf8');
+    const block = html.match(/const UI_T = \{\n([\s\S]*?)\n  \};/)[1];
+    const langs = Object.fromEntries([...block.matchAll(/^    (\w+): (\{.*\}),$/gm)].map(m => [m[1], JSON.parse(m[2])]));
+    assert.equal(Object.keys(langs).join(), 'hi,bn,mr,te,ta,gu,ur,kn,or,ml,pa,as');
+    const keys = Object.keys(langs.hi).sort().join('|');
+    for (const [l, d] of Object.entries(langs)) {
+      assert.equal(Object.keys(d).sort().join('|'), keys, l);
+      for (const [k, v] of Object.entries(d)) assert.equal((v.match(/\$\d/g) || []).sort().join(), (k.match(/\$\d/g) || []).sort().join(), `${l}: ${k}`);
+    }
+    // and every label marked in the Finance screen has an entry
+    const fin = html.slice(html.indexOf('id="finance"'), html.indexOf('</section>', html.indexOf('id="finance"')));
+    for (const [, k] of fin.matchAll(/data-t[a]?="([^"]+)"/g)) assert.ok(k in langs.hi || ['Convert'].includes(k), k);
+  });
+});
+
+describe('the digits switch in the top bar', () => {
+  test('hidden in English', () => assert.equal(makeCalc().el('digitBtn').hidden, true));
+  test('shows the digits in use, and follows the switch in settings', () => {
+    const c = makeCalc(); c.raw.setLanguage('bn', false);
+    const b = c.el('digitBtn');
+    assert.equal(b.hidden, false);
+    assert.equal(b.textContent, '123');
+    assert.equal(b.getAttribute('aria-pressed'), 'false');
+    c.raw.setLanguage('bn', true);
+    assert.equal(b.textContent, '১২৩');
+    assert.equal(b.getAttribute('aria-pressed'), 'true');
+    assert.equal(c.el('nativeSwitch').checked, true);
+  });
+});
