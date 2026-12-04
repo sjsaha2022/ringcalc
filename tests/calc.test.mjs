@@ -2,6 +2,7 @@
 import { test, describe } from 'node:test';
 import assert from 'node:assert/strict';
 import { makeCalc } from './harness.mjs';
+import { readFileSync } from 'node:fs';
 
 const MINUS = '−'; // the display uses a real minus sign, not a hyphen
 
@@ -588,4 +589,16 @@ describe('Basic / Scientific switch in the chosen script\'s language', () => {
     const c = makeCalc(); c.raw.applyNumerals('khmr');
     assert.deepEqual(c.modeLabels, ['Basic', 'Scientific']);
   });
+});
+
+describe('version in Settings', () => {
+  const read = f => readFileSync(new URL(f, import.meta.url), 'utf8');
+  const page = read('../public/index.html');
+  const build = Number(page.match(/const BUILD = (\d+);/)[1]);
+  const version = page.match(/const VERSION = '([^']+)';/)[1];
+  test('Settings shows the version and build', () => assert.equal(makeCalc().el('version').textContent, `ringcalc ${version} · build ${build}`));
+  test('BUILD matches CACHE in sw.js (raise both together)', () => {
+    assert.equal(read('../public/sw.js').match(/const CACHE = 'calculator-v(\d+)';/)[1], String(build));
+  });
+  test('VERSION matches package.json', () => assert.equal(version, JSON.parse(read('../package.json')).version));
 });

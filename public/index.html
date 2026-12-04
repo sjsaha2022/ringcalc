@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <!-- Content Security Policy: only this page's own scripts and styles may run. Written by tools/csp.mjs (npm run csp) -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-Mq5wMOoCydV+zkETYrtDFc1cBzonCK1Dzc/7frMl9CI=' 'sha256-FSzzbvzMyRaZcLMHo39ilhEuqB4kGljVzySUWcOMnYI='; style-src 'sha256-bTK2dH3DbKoWB0YhD0TFgJbgbGnu1EQs9n/6k4an36E='; img-src 'self' data:; font-src 'self'; connect-src 'self'; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-Mq5wMOoCydV+zkETYrtDFc1cBzonCK1Dzc/7frMl9CI=' 'sha256-7ygZPlblySEblzk0ScY/eochVAOf/4bMCuHGJku9LHE='; style-src 'sha256-wjUFVerzHK0QCBZRoYtFwOLa5vEFscEf/UND2EUtcRM='; img-src 'self' data:; font-src 'self'; connect-src 'self'; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
 <title>ringcalc</title>
 <meta name="description" content="A fast, simple calculator that works offline. Keyboard friendly, remembers your history, comes in fun themes and installs to your home screen.">
 <meta name="theme-color" content="#0b0d1a">
@@ -549,6 +549,8 @@
   .empty svg { display: block; margin: 0 auto 10px; width: 36px; height: 36px; opacity: .6; }
 
   .caption.gap { margin-top: 26px; }
+  /* Which copy of the app this is, so an out-of-date one is easy to spot */
+  .version { margin: 22px 0 2px; text-align: center; font: 400 13px var(--sys); color: var(--muted); font-variant-numeric: tabular-nums; }
   .gap-sm { margin-top: 14px; }
 
   /* Numerals: a settings-style list with a tick on the chosen set */
@@ -739,6 +741,7 @@
         <input type="checkbox" class="switch" id="wordsSwitch" role="switch">
       </label></li>
     </ul>
+    <p class="version" id="version"></p>
   </div>
 </section>
 
@@ -749,6 +752,10 @@
 
 <script>
 (() => {
+  // Shown at the foot of Settings. VERSION follows package.json; BUILD goes up with every
+  // deploy and must match CACHE in sw.js (calculator-v + BUILD): npm test checks both.
+  const VERSION = '1.2.0';
+  const BUILD = 21;
   const MAX_DIGITS = 15;
   const MAX_TOKENS = 120;
   const HIST_KEY = 'calculator-history';
@@ -1823,6 +1830,7 @@
   $('wordsSwitch').checked = words;
   $('wordsSwitch').addEventListener('change', e => { words = e.target.checked; saveNumerals(); render(); });
 
+  $('version').textContent = `ringcalc ${VERSION} · build ${BUILD}`;
   applyNumerals(numerals.id);
   applyTheme(theme, false);
   renderSci();

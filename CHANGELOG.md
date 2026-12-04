@@ -13,6 +13,7 @@ Add each change under **Unreleased** as you make it. When you release, rename th
 ## [Unreleased]
 
 ### Added
+- Settings shows which version of the app is running, such as "ringcalc 1.2.0 · build 21", so an out-of-date copy on a phone is easy to spot.
 - The Basic / Scientific switch is in the language of the chosen digit set: Hindi, Bengali, Gujarati, Punjabi, Telugu, Kannada, Odia, Malayalam, Tamil, Arabic, Persian, Chinese and Thai. Burmese, Khmer and Lao keep English for now.
 - Arrow keys move the choice in the Basic/Scientific switch and the numerals list, and Tab stops only on the chosen one.
 - Tests for the service worker, the keyboard, screen reader output and damaged saved history. 251 tests, up from 173.
