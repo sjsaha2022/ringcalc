@@ -11,6 +11,8 @@ A personal hobby project, maintained in spare time.
 
 **Live:** https://ringcalc.amplify.app (fallback copy: https://sjsaha2022.github.io/ringcalc/)
 
+**New to ringcalc?** Read the [guide](docs/GUIDE.md): how to do sums, work out a loan, convert land and more, with pictures.
+
 ![ringcalc share image](public/og.png)
 
 ## Features

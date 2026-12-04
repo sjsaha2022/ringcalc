@@ -1,0 +1,231 @@
+# ringcalc guide
+
+ringcalc is a calculator for everyday sums, loans and land. It speaks English and 12 Indian languages, works without the internet, and keeps everything on your phone.
+
+**Open it:** [ringcalc.amplify.app](https://ringcalc.amplify.app)
+
+---
+
+## Contents
+
+- [Get started](#get-started)
+- [Do everyday sums](#do-everyday-sums)
+- [Use scientific keys](#use-scientific-keys)
+- [Work out a loan](#work-out-a-loan)
+- [Turn a value instead of typing it](#turn-a-value-instead-of-typing-it)
+- [Convert land, weight and yield](#convert-land-weight-and-yield)
+- [Share an answer](#share-an-answer)
+- [Use your own language](#use-your-own-language)
+- [Make it yours](#make-it-yours)
+- [Use a keyboard](#use-a-keyboard)
+- [Your privacy](#your-privacy)
+
+---
+
+## Get started
+
+### Add ringcalc to your home screen
+
+It then opens like any other app, full screen, even with no signal.
+
+- **iPhone or iPad:** open the link in Safari, tap the **Share** button, then **Add to Home Screen**.
+- **Android:** open the link in Chrome, tap the **⋮** menu, then **Install app** or **Add to Home screen**.
+
+### Find your way around
+
+Everything starts from the bar at the top.
+
+| | |
+|---|---|
+| **History** (clock, left) | Your last 30 sums. Tap one to use its answer again. |
+| **Mode** (middle) | Basic, Scientific, Finance or Agri. |
+| **123 · १२३** (beside Mode) | Western digits or your language's own. |
+| **Settings** (gear, right) | Theme, language and how numbers look. |
+
+---
+
+## Do everyday sums
+
+<p align="center"><img src="images/basic.png" width="280" alt="Basic mode, showing 25,000 + 18% with the answer 29,500 underneath"></p>
+
+Type a sum the way you'd say it. The whole sum stays on screen, and the answer appears underneath as you type, before you press **=**.
+
+- **Percent works as you'd expect.** 25,000 + 18% gives 29,500.
+- **Fix a mistake.** Swipe the number sideways, or tap **⌫**, to delete the last digit.
+- **Start again.** Hold **⌫** to clear everything.
+- **Copy the answer.** Tap the number.
+- **Turn your phone sideways** to see your recent sums on a tape above the number. Tap one to use it again.
+
+Big numbers come with words underneath, such as **12.75 crore** or **127.5 million**, so you never have to count zeros.
+
+> **Tip:** If something can't be worked out, ringcalc says why: "Can't divide by 0" or "Number too large".
+
+---
+
+## Use scientific keys
+
+Choose **Scientific** from the Mode menu for brackets, powers, roots, trigonometry, logs, π, e and factorials.
+
+- **2nd** swaps some keys for their opposites: sin becomes sin⁻¹, ln becomes eˣ, √x becomes ∛x.
+- **Deg / Rad** switches angles between degrees and radians.
+- **Ans** brings back your last answer. **Rand** gives a random number.
+
+**Memory:** **M+** adds the answer on screen to memory, **M−** takes it away, **MR** brings it back and **MC** clears it. A small **M** shows on the display while something is stored, even after you close the app.
+
+---
+
+## Work out a loan
+
+Choose **Finance** from the Mode menu. Five calculators sit along the top: **EMI**, **Flat**, **Interest**, **GST** and **Age**.
+
+### Find your EMI
+
+<p align="center"><img src="images/finance-emi.png" width="280" alt="Finance mode: a loan of 5,50,000 at 8.5% for 180 months gives an EMI of 5,416.07"></p>
+
+1. Under **EMI**, keep **EMI** selected.
+2. Choose how often you pay: **Month**, **Quarter**, **Half-year** or **Year**. Yearly suits loans repaid after each harvest.
+3. Fill in the loan amount, the interest rate and the tenure in months.
+
+The answer appears as you type, with the total interest and the total you'll pay.
+
+**Want the loan amount or the tenure instead?** Tap **Loan amount** or **Tenure** at the top and fill in the other boxes.
+
+### See every instalment
+
+Tap **Repayment schedule** under the answer. Each row shows how much of that instalment goes to interest, how much to the loan, and what's left to pay.
+
+### Compare a flat rate with a reducing rate
+
+Lenders sometimes quote a *flat* rate, which looks lower than it really is. Under **Flat**, enter the flat rate and the tenure to see the true *reducing* rate. Tap **Reducing → flat** to go the other way.
+
+### Work out interest for a number of days
+
+Under **Interest**, enter the amount, the rate and the number of days. You can pick two dates from the calendar instead, and ringcalc counts the days for you.
+
+### Add or take out GST
+
+Under **GST**, choose **Add GST** or **Remove GST**, then enter the amount and the rate.
+
+### Check your age at the last instalment
+
+Under **Age**, enter your date of birth and the tenure. Leave **Loan start** blank to start from today. Lenders often have an age limit, so this is worth checking before you apply.
+
+> **Note:** Finance gives figures for your own reference. Your bank's figures are the official ones.
+
+---
+
+## Turn a value instead of typing it
+
+<p align="center"><img src="images/scroll-wheel.png" width="280" alt="The scroll wheel, with drums for crore, lakh and thousand set to 5,50,000"></p>
+
+Every number box in Finance and Agri has a small wheel button on its right. Tap it, then turn the drums to the value you want. The box and the answer update as you turn.
+
+Each box gets drums that suit it:
+
+- **Money** turns in crore, lakh and thousand.
+- **Interest** turns in whole numbers and hundredths.
+- **Tenure** turns in years and months.
+- **GST** offers the usual rates.
+
+Tap **Done** when you're finished. You can always type in the box instead.
+
+---
+
+## Convert land, weight and yield
+
+Choose **Agri** from the Mode menu.
+
+### Convert land
+
+<p align="center"><img src="images/agri-area.png" width="280" alt="Agri mode: 12 bigha 15 katha in West Bengal is 4.2149 acres"></p>
+
+1. Under **Area**, choose your **Region**. Bigha and katha differ from state to state, and the line under the region shows the sizes used.
+2. Fill in your local units, such as bigha, katha and chatak.
+
+You'll see the area in acres, decimals, hectares, square feet and square metres. Tap **Acres → local units** to convert the other way.
+
+If your area's bigha is a different size, choose **Custom: my area's bigha** and enter its size.
+
+> **Note:** Local units vary, even within a district. Your land record is the official area.
+
+### Convert a weight
+
+Under **Weight**, enter a quantity and choose kg, quintal, tonne or maund. A maund differs from place to place, so enter how many kg it is in your area to include it.
+
+### Convert a yield
+
+Under **Yield**, enter the yield and choose its unit, such as quintals per acre or per bigha. You'll see it in all the others.
+
+---
+
+## Share an answer
+
+Every Finance and Agri answer has a **Share** button. On a phone it opens the share sheet, so the figures go straight to WhatsApp, SMS or email. On a computer it copies them.
+
+What you share lists the figures you typed in, then the answer, in your language.
+
+---
+
+## Use your own language
+
+<p align="center"><img src="images/hindi.png" width="280" alt="Finance mode in Hindi, with the EMI in Hindi digits"></p>
+
+ringcalc speaks English, Hindi, Bengali, Marathi, Telugu, Tamil, Gujarati, Urdu, Kannada, Odia, Malayalam, Punjabi and Assamese.
+
+- **Quickest:** tap **१२३** (or your language's digits) beside Mode. From English, this switches to your phone's Indian language with its own digits. Tap **123** to go back.
+- **Choose any language:** open **Settings** and pick it from **Language**.
+
+Hindi and Bengali are complete. In the other languages, which a native speaker hasn't checked yet, the English appears in small type beneath each word.
+
+---
+
+## Make it yours
+
+<p align="center"><img src="images/settings-themes.png" width="280" alt="Settings, showing the seven themes"></p>
+
+Open **Settings** with the gear.
+
+**Theme.** Choose from Midnight, Sunset, Neon Arcade, Deep Ocean, Forest, Candy and Paper.
+
+**How numbers look:**
+
+| Setting | What it does |
+|---|---|
+| **Native digits** | Shows your language's own digits, such as १२,३४,५६७. |
+| **Lakhs and crores** | Groups as 12,34,567 instead of 1,234,567. |
+| **Big numbers in words** | Shows 12.75 crore under 12,75,00,000. |
+| **Amount in words** | Writes answers out as on a cheque: Rupees Twelve Lakh Seventy-Five Thousand Only. |
+| **Decimal comma** | Shows 1.234,5 instead of 1,234.5. |
+| **Roman answers** | Shows whole answers as Roman numerals too, such as 2026 = MMXXVI. |
+
+ringcalc remembers your choices.
+
+---
+
+## Use a keyboard
+
+On a computer you can type your sums.
+
+| Key | Does |
+|---|---|
+| 0–9  .  +  −  *  / | Type the sum |
+| % | Percent |
+| Enter or = | Answer |
+| Backspace | Delete the last digit |
+| Esc | Clear |
+| N | Change the sign |
+| Ctrl+C or ⌘C | Copy the answer |
+| H | History |
+| T | Next theme (Shift+T goes back) |
+| M | Next mode |
+| ( ) ^ ! P E | Brackets, power, factorial, π and e, in Scientific |
+
+---
+
+## Your privacy
+
+Nothing you type leaves your phone. Your sums, history and settings stay in your own browser, and ringcalc has no account, no tracking and no ads.
+
+---
+
+Have a question or found a problem? [Open an issue](https://github.com/sjsaha2022/ringcalc/issues).

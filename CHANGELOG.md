@@ -12,6 +12,9 @@ Add each change under **Unreleased** as you make it. When you release, rename th
 
 ## [Unreleased]
 
+### Added
+- A [guide](docs/GUIDE.md) to every feature, in plain words with pictures, linked from the README.
+
 ## [2.2.0] - 2026-12-04
 
 Number boxes can be turned like a dial as well as typed in, the digits choice sits beside Mode in every language, and EMI answers come with a repayment schedule and a Share button. 417 automated tests, up from 396.
