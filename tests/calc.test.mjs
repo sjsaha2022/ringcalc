@@ -965,14 +965,14 @@ describe('agri: English beneath words not yet checked', () => {
 describe('language and digits, chosen separately', () => {
   const saved = v => makeCalc({ saved: { 'calculator-numerals': JSON.stringify(v) } });
   const stored = c => JSON.parse(c.storage.get('calculator-numerals'));
-  test('an Indian script saved before 1.8.0 becomes its language, with its digits', () => {
+  test('an Indian script saved before 2.0.0 becomes its language, with its digits', () => {
     const c = saved({ id: 'beng' });
     assert.equal(c.modeLabels[0], 'সাধারণ');
     assert.equal(c.type('12+3=').display, '১৫');
     assert.equal(stored(c).lang, 'bn'); assert.equal(stored(c).native, true);
   });
-  test('Urdu digits saved before 1.8.0 become Urdu', () => assert.equal(saved({ id: 'arabext' }).modeLabels[0], 'بنیادی'));
-  test('a world script saved before 1.8.0 becomes English, Western digits', () => {
+  test('Urdu digits saved before 2.0.0 become Urdu', () => assert.equal(saved({ id: 'arabext' }).modeLabels[0], 'بنیادی'));
+  test('a world script saved before 2.0.0 becomes English, Western digits', () => {
     for (const id of ['arab', 'hanidec', 'thai', 'khmr']) {
       const c = saved({ id });
       assert.equal(c.modeLabels[0], 'Basic', id);

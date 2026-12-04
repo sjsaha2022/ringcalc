@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <!-- Content Security Policy: only this page's own scripts and styles may run. Written by tools/csp.mjs (npm run csp) -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-Mq5wMOoCydV+zkETYrtDFc1cBzonCK1Dzc/7frMl9CI=' 'sha256-9eq2KoT8XmYi9Sp1ecg5DbU1dfxt93jPRNu7S1qen6w='; style-src 'sha256-s6B3vbLule7tEepKRDhKFRdXTenD6FzCA9pE/Cat98A='; img-src 'self' data:; font-src 'self'; connect-src 'self'; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-Mq5wMOoCydV+zkETYrtDFc1cBzonCK1Dzc/7frMl9CI=' 'sha256-8Kref47e4lr/cZjwNV17mM1+8BNS+FYCAnxYGuG4MRs='; style-src 'sha256-s6B3vbLule7tEepKRDhKFRdXTenD6FzCA9pE/Cat98A='; img-src 'self' data:; font-src 'self'; connect-src 'self'; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
 <title>ringcalc</title>
 <meta name="description" content="A calculator for Indian agri lending and land: harvest-matched EMIs, bigha and katha to acres, crop weights and yields, in English and 12 Indian languages. Works offline and installs to your home screen.">
 <meta name="theme-color" content="#0b0d1a">
@@ -1043,7 +1043,7 @@
     { id: 'pa', name: 'Punjabi', own: 'ਪੰਜਾਬੀ', script: 'guru', words: ['ਲੱਖ', 'ਕਰੋੜ', 'ਲੱਖ ਕਰੋੜ'] },
     { id: 'as', name: 'Assamese', own: 'অসমীয়া', script: 'beng', words: ['লাখ', 'কোটি', 'লাখ কোটি'] },
   ];
-  // What a saved digit set from before languages (1.8.0) becomes
+  // What a saved digit set from before languages (2.0.0) becomes
   const SCRIPT_LANG = { deva: 'hi', beng: 'bn', gujr: 'gu', telu: 'te', guru: 'pa', knda: 'kn', orya: 'or', mlym: 'ml', taml: 'ta', arabext: 'ur' };
   // The mode names (Basic, Scientific, Finance, Agri) in each language
   const MODE_NAMES = {
@@ -2058,7 +2058,7 @@
   try {
     const s = JSON.parse(localStorage.getItem(NUMERALS_KEY));
     if (s) {
-      // Saved before languages (1.8.0) as a digit set: an Indian script becomes its language, with its digits
+      // Saved before languages (2.0.0) as a digit set: an Indian script becomes its language, with its digits
       const l = s.lang || SCRIPT_LANG[s.id] || 'en';
       language = LANGUAGES.find(x => x.id === l) || LANGUAGES[0];
       nativeDigits = s.lang ? !!s.native : !!SCRIPT_LANG[s.id];
