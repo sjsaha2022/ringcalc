@@ -52,6 +52,13 @@ describe('errors', () => {
     assert.ok(c.previewIsError);
     assert.equal(c.display, '5 ÷ 0');
   });
+  test('a typed −0 is a real zero, not a minus still waiting for its number', () => {
+    assert.equal(makeCalc().type('5÷-0=').preview, "Can't divide by 0");
+    assert.equal(sci('( - 0 ) op:^ - 1 =').preview, "Can't divide by 0");
+    assert.equal(sci('( - 0 ) =').display, '0');
+    assert.equal(typed('-0.5+1='), '0.5');
+    assert.equal(typed('-05='), `${MINUS}5`);
+  });
   test('the error shows while typing, before =', () => {
     assert.equal(makeCalc().type('5÷0').preview, "Can't divide by 0");
   });
@@ -605,6 +612,19 @@ describe('version in Settings', () => {
     assert.equal(read('../public/offline.js').match(/const CACHE = 'calculator-v(\d+)';/)[1], String(build));
   });
   test('VERSION matches package.json', () => assert.equal(version, JSON.parse(read('../package.json')).version));
+  test('a saved Finance or Agri mode is applied before the page paints', () => {
+    assert.match(page, /\['sci', 'fin', 'land'\]\.includes\(m\.mode\)/);
+  });
+  test('the share card and the install manifest describe the app as it is now', () => {
+    const og = page.match(/property="og:description" content="([^"]+)"/)[1];
+    assert.equal(page.match(/name="twitter:description" content="([^"]+)"/)[1], og);
+    assert.equal(JSON.parse(read('../public/manifest.webmanifest')).id, './');
+  });
+  test('no phrase in any language has doubled braces', () => assert.ok(!page.includes('{{')));
+  test('Urdu Agri arrows point right to left, as in Finance', () => {
+    assert.ok(page.includes('"Local units → acres": "مقامی پیمانہ ← ایکڑ"'));
+    assert.ok(page.includes('"Acres → local units": "ایکڑ ← مقامی پیمانہ"'));
+  });
 });
 
 describe('amount in words, as on a cheque', () => {
@@ -617,12 +637,17 @@ describe('amount in words, as on a cheque', () => {
     ['12345678=', 'Rupees One Crore Twenty-Three Lakh Forty-Five Thousand Six Hundred Seventy-Eight Only'],
     ['1000000000=', 'Rupees One Hundred Crore Only'],
     ['10.999=', 'Rupees Eleven Only'],   // rounds to the paisa
+    ['0.01=', 'One Paisa Only'],
+    ['5.01=', 'Rupees Five and One Paisa Only'],
   ];
   for (const [s, want] of cases) test(`English: ${s}`, () => assert.equal(words(s).preview, want));
   test('Hindi with Devanagari digits', () => {
     assert.equal(words('1275000=', 'deva').preview, 'बारह लाख पचहत्तर हज़ार रुपये मात्र');
     assert.equal(words('125000.5=', 'deva').preview, 'एक लाख पच्चीस हज़ार रुपये और पचास पैसे मात्र');
     assert.equal(words('12345678=', 'deva').preview, 'एक करोड़ तेईस लाख पैंतालीस हज़ार छह सौ अठहत्तर रुपये मात्र');
+  });
+  test('Hindi: one rupee and one paisa are singular', () => {
+    assert.equal(words('1.01=', 'deva').preview, 'एक रुपया और एक पैसा मात्र');
   });
   test('Bengali with Bengali digits', () => {
     assert.equal(words('1275000=', 'beng').preview, 'বারো লাখ পঁচাত্তর হাজার টাকা মাত্র');
@@ -654,8 +679,14 @@ describe('finance mode', () => {
   test('EMI: ₹25 lakh at 9% for 20 years is ₹22,493.15', () => {
     const r = compute('emi', { P: '2500000', R: '9', N: '240' }, { find: 'emi' });
     assert.equal(r.main, '₹ 22,493.15');
-    assert.equal(rows(r)['Total payable'], '₹ 5,398,355.74');
-    assert.equal(rows(r)['Total interest'], '₹ 2,898,355.74');
+    // 239 instalments of ₹22,493.15, and a last one that settles what's left
+    assert.equal(rows(r)['Last EMI'], '₹ 22,492.41');
+    assert.equal(rows(r)['Total payable'], '₹ 5,398,355.26');
+    assert.equal(rows(r)['Total interest'], '₹ 2,898,355.26');
+    const sched = r.schedule;
+    assert.equal(sched.length, 240);
+    assert.equal(sched[0].pay, 22493.15);
+    assert.equal(sched[239].balance, 0);
   });
   test('EMI at 0% is the loan split evenly', () => near(FIN.emi(120000, 0, 12), 10000));
   test('EMI of a one-month loan is the loan plus a month\'s interest', () => near(FIN.emi(100000, 12, 1), 101000));
@@ -724,9 +755,42 @@ describe('finance mode', () => {
     assert.equal(parseIn('₹ 1,180.50'), 1180.5);
     assert.equal(fin(c => c.setComma(true)).parseIn('1.180,50'), 1180.5);
   });
+  test('with the decimal comma, a lone dot is still a decimal point', () => {
+    const { parseIn } = fin(c => c.setComma(true));
+    assert.equal(parseIn('8.5'), 8.5);
+    assert.equal(parseIn('0.5'), 0.5);
+    assert.equal(parseIn('8,5'), 8.5);
+    assert.equal(parseIn('1.234.567'), 1234567);
+    assert.equal(parseIn('12.34.567'), 1234567);
+  });
+  test('turning the decimal comma on or off rewrites saved boxes, keeping their value', () => {
+    const c = makeCalc({ saved: { 'calculator-finance': JSON.stringify({ values: { fP: '550000', fR: '8.5', fN: '180' } }) } });
+    c.raw.setComma(true);
+    assert.equal(c.el('fR').value, '8,5');
+    assert.equal(c.raw.fin.parseIn(c.el('fR').value), 8.5);
+    c.raw.setComma(false);
+    assert.equal(c.el('fR').value, '8.5');
+    assert.equal(JSON.parse(c.storage.get ? c.storage.get('calculator-finance') : c.storage['calculator-finance']).values.fR, '8.5');
+  });
+  test('dates the wrong way round say so, instead of keeping an old day count', () => {
+    const r = compute('days', { P: '100000', R: '9', D: '30', From: '2026-05-10', To: '2026-05-01' });
+    assert.equal(r.error, 'The end date should be on or after the start date');
+  });
+  test('interest and GST need an amount above 0', () => {
+    assert.match(compute('days', { P: '0', R: '9', D: '30' }).error, /more than 0/);
+    assert.match(compute('gst', { A: '0', G: '18' }, { how: 'add' }).error, /more than 0/);
+  });
+  test('GST shows the CGST and SGST halves', () => {
+    assert.equal(rows(compute('gst', { A: '1000', G: '18' }, { how: 'add' }))['CGST + SGST'], '₹ 90.00 + ₹ 90.00');
+    assert.equal(rows(compute('gst', { A: '1180', G: '18' }, { how: 'remove' }))['CGST + SGST'], '₹ 90.00 + ₹ 90.00');
+  });
+  test('a one-month tenure says 1 month', () => {
+    const r = compute('age', { Dob: '1990-01-01', Start: '2026-01-01', N: '1' });
+    assert.equal(rows(r).Basis, 'Last instalment 1 month after the start');
+  });
   test('results follow lakh grouping and the digit set', () => {
     const r = fin(c => { c.setLakh(true); }).compute('emi', { P: '2500000', R: '9', N: '240' }, { find: 'emi' });
-    assert.equal(r.rows[1][1], '₹ 53,98,355.74');
+    assert.equal(Object.fromEntries(r.rows)['Total payable'], '₹ 53,98,355.26');
     const b = fin(c => c.applyNumerals('beng')).compute('days', { P: '100000', R: '9', D: '90' });
     assert.equal(b.main, '₹ ২,২১৯.১৮');
   });
@@ -871,6 +935,10 @@ describe('agri: weight and yield', () => {
   test('a 40 kg maund: 1 quintal is 2 maund 20 seer', () => {
     const r = land().weight('q', { W: '1', M: '40' });
     assert.ok(r.rows.some(([k, v]) => k === 'Maund and seer' && v === '2 maund 20 seer'));
+  });
+  test('seer carries into the maund: 39.9999 kg at 40 kg is 1 maund 0 seer', () => {
+    const r = land().weight('kg', { W: '39.9999', M: '40' });
+    assert.ok(r.rows.some(([k, v]) => k === 'Maund and seer' && v === '1 maund 0 seer'), JSON.stringify(r.rows));
   });
   test('a 37.3242 kg maund in maunds', () => assert.equal(land().weight('md', { W: '10', M: '37.3242' }).main, '3.7324 quintal'));
   test('20 quintal per hectare is 8.09 quintal per acre', () => assert.equal(land().yield('wb', 'q/ha', { Y: '20' }).main, '8.09 q per acre'));
@@ -1158,7 +1226,7 @@ describe('sharing a result', () => {
     const r = compute('emi', { P: '2500000', R: '9', N: '240' }, { find: 'emi' });
     const text = shareText(r, [['Loan amount (₹)', '2,500,000'], ['Interest (% a year)', '9']], 'https://ringcalc.amplify.app/').replace(/[‎‏]/g, '');
     assert.equal(text.split('\n').slice(0, 4).join('\n'), 'Loan amount (₹): 2,500,000\nInterest (% a year): 9\n\nEMI: ₹ 22,493.15');
-    assert.match(text, /\nTotal payable: ₹ 5,398,355\.74\n/);
+    assert.match(text, /\nTotal payable: ₹ 5,398,355\.26\n/);
     assert.ok(text.endsWith('\n\nWorked out on ringcalc · https://ringcalc.amplify.app/'));
   });
   test('in the chosen language', () => {
@@ -1197,6 +1265,31 @@ describe('the scroll wheels for Finance and Agri boxes', () => {
     assert.deepEqual([...KINDS.gst.list(18)], [0, 0.25, 3, 5, 12, 18, 28, 40]);
     assert.equal(round('gst', 18), 18);
     assert.equal(round('gst', 7.5), 7.5);
+  });
+  test('the drums reach as far as the boxes allow', () => {
+    assert.deepEqual([...KINDS.pct.split(75)], [75, 0]);
+    assert.equal(round('pct', 100), 100);
+    assert.deepEqual([...KINDS.months.split(600)], [50, 0]);
+    assert.equal(round('months', 1200), 1200);
+    assert.equal(round('days', 10000), 10000);
+    assert.equal(round('money', 1234567890), 1234567890);
+    assert.equal(round('dec', 1500.25), 1500.25);
+    assert.equal(round('big', 2500000), 2500000);
+  });
+  test('values are rounded before they are split, so 0.996 carries to 1', () => {
+    assert.deepEqual([...KINDS.dec.split(0.996)], [1, 0]);
+    assert.deepEqual([...KINDS.pct.split(8.999)], [9, 0]);
+    assert.equal(round('money', 999.999), 1000);
+  });
+  test('a quarterly or yearly EMI turns its tenure in whole instalments', () => {
+    const { every } = makeCalc().raw.wheel;
+    const q = every(3);
+    assert.deepEqual([...q.split(14)], [1, 0]);
+    assert.deepEqual([...q.split(15)], [1, 1]);
+    assert.equal(q.join([1, 1]), 15);
+    assert.equal(q.parts().length, 2);
+    assert.equal(every(12).parts().length, 1);
+    assert.equal(every(12).join([5]), 60);
   });
   test('land and weight boxes keep two decimals', () => {
     assert.equal(round('dec', 3.25), 3.25);

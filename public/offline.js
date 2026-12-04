@@ -8,7 +8,7 @@
 // updates the cache for next time.
 // The home address (/) is fetched as index.html. Amplify's CDN kept serving browsers an
 // out-of-date copy of / after deploys, while index.html, the same file, came back current.
-const CACHE = 'calculator-v36';
+const CACHE = 'calculator-v37';
 const SLOW_MS = 3000;
 // Paths are relative to this file, so the app works at a site's root (Amplify)
 // or in a folder (GitHub Pages serves it at /ringcalc/)
@@ -75,7 +75,9 @@ function networkFirst(req, network) {
     // Too slow: answer from the cache if it has a copy, otherwise keep waiting for the network
     const timer = setTimeout(() => cached(req).then(send), SLOW_MS);
     network.then(
-      res => { clearTimeout(timer); send(res); },
+      // A server error (a 500 while a deploy rolls out, say) shouldn't stand in for an app that
+      // works: a page gets its cached copy, and the error only when there is none
+      res => { clearTimeout(timer); if (res.ok || req.mode !== 'navigate') send(res); else cached(req).then(hit => send(hit || res)); },
       () => { clearTimeout(timer); cached(req).then(hit => send(hit || Response.error())); }
     );
   });

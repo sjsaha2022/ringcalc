@@ -1,4 +1,5 @@
 {
+  "id": "./",
   "name": "ringcalc",
   "short_name": "ringcalc",
   "description": "A calculator for Indian agri lending and land, in English and 12 Indian languages. Works offline.",

@@ -12,8 +12,34 @@ Add each change under **Unreleased** as you make it. When you release, rename th
 
 ## [Unreleased]
 
+## [2.2.1] - 2026-12-04
+
+Fixes from an outside review of 2.2.0: a wrong answer with the decimal comma, a heavy scroll wheel, readability in four themes, and smaller slips in Finance, Agri and the translations. 436 automated tests, up from 417.
+
 ### Added
 - A [guide](docs/GUIDE.md) to every feature, in plain words with pictures, linked from the README.
+- GST answers show the CGST and SGST halves, for a bill within one state.
+
+### Changed
+- An EMI is worked out to the paisa, as banks charge it, and the last instalment settles what's left. Total interest and total payable are now the sum of the instalments actually paid, so they match the repayment schedule; when the last instalment differs by 50 paise or more, it is shown.
+- The scroll wheel builds only the rows near the band, about 25 a drum, instead of every row: the days drum used to build 3,651. It opens at once on a small phone, and the drums now reach as far as the boxes allow: rates to 100%, tenures to 100 years, days to 36,500, loans to ₹999 crore, land to 99,999.99.
+- For a quarterly, half-yearly or yearly EMI, the tenure wheel turns its months in steps of 3, 6 or 12, so every position is a whole number of instalments.
+- Wheel buttons in the three-box rows, the Finance tabs, the choice chips and Repayment schedule are larger, for an easier tap.
+
+### Fixed
+- With **Decimal comma** on, a rate typed or saved as 8.5 was read as 85, and 0.5 as 5. A lone dot is now a decimal point; dots count as grouping only where grouping goes (1.234.567). Turning the setting on or off rewrites the filled boxes in the new style, keeping their values.
+- 5 ÷ −0 gave 5 instead of "Can't divide by 0", and (−0)^−1 gave −1: a typed −0 was mistaken for a minus still waiting for its number.
+- Small text that was hard to read now meets WCAG AA contrast: the Share button in Midnight, Neon and Candy, error messages in Candy, the 2nd and Deg keys in Midnight, Ocean, Candy and Paper, sheet buttons in Candy, and the small English beneath translated words.
+- An installed app that met a server error (during a deploy, say) showed the error page; it now opens from its saved copy, and shows the error only when it has none.
+- Agri weights could read "0 maund 40 seer"; seer now carries into the maund.
+- Picking a To date before the From date in Interest left the old day count in place. It now empties the days and says the end date should be on or after the start date, in every language.
+- Interest and GST accepted an amount of 0.
+- Marathi, Urdu and Assamese showed {1} and {0} in some Agri phrases instead of the digits.
+- Urdu's Agri direction arrows pointed the wrong way for right-to-left text.
+- "1 months" in the Age basis, "One Paise" in English amount words, and "एक रुपये … एक पैसे" in Hindi now read "1 month", "One Paisa" and "एक रुपया … एक पैसा".
+- Reopening the app in Finance or Agri briefly showed Basic first.
+- Screen readers now hear the wheel's combined value (₹5,50,000 and its words) as it turns, and the wheel sheet is marked with the Finance or Agri language.
+- The Twitter card described the app as it was in 1.0, and the install manifest had no stable id.
 
 ## [2.2.0] - 2026-12-04
 
@@ -216,7 +242,8 @@ The first release, live at https://ringcalc.amplify.app.
 - **75 automated tests**, run by GitHub Actions on Node 20 and 22.
 - **Project files:** an MIT licence and a README with status badges.
 
-[Unreleased]: https://github.com/sjsaha2022/ringcalc/compare/v2.2.0...HEAD
+[Unreleased]: https://github.com/sjsaha2022/ringcalc/compare/v2.2.1...HEAD
+[2.2.1]: https://github.com/sjsaha2022/ringcalc/compare/v2.2.0...v2.2.1
 [2.2.0]: https://github.com/sjsaha2022/ringcalc/compare/v2.1.0...v2.2.0
 [2.1.0]: https://github.com/sjsaha2022/ringcalc/compare/v2.0.0...v2.1.0
 [2.0.0]: https://github.com/sjsaha2022/ringcalc/compare/v1.7.0...v2.0.0

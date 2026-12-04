@@ -143,14 +143,23 @@ describe('service worker', () => {
     assert.equal(r.state().value.body, 'old');
   });
 
-  test('error pages from the server are passed on but not cached', async () => {
+  test('a server error opens the cached app instead, and is not cached', async () => {
     const sw = load({ cached: { 'index.html': 'old' } });
     const r = sw.request('index.html');
     r.network.resolve(page('server error', false));
     await flush();
     await Promise.all(r.event.waits);
-    assert.equal(r.state().value.body, 'server error');
+    assert.equal(r.state().value.body, 'old');
     assert.equal(sw.store.get(BASE + 'index.html').body, 'old');
+  });
+
+  test('a server error with nothing cached is passed on', async () => {
+    const sw = load();
+    const r = sw.request('index.html');
+    r.network.resolve(page('server error', false));
+    await flush();
+    await flush();
+    assert.equal(r.state().value.body, 'server error');
   });
 
   test('other sites and non-GET requests are left alone', () => {

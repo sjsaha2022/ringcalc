@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <!-- Content Security Policy: only this page's own scripts and styles may run. Written by tools/csp.mjs (npm run csp) -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-Mq5wMOoCydV+zkETYrtDFc1cBzonCK1Dzc/7frMl9CI=' 'sha256-W1jJSc0STEHsIE+C6uz5cg+cVd34ZCL9Nk2oEdU0M5g='; style-src 'sha256-b85Cd+xinvF33ppl27haMmrJMDiDNNew5oXsBg4RSwI='; img-src 'self' data:; font-src 'self'; connect-src 'self'; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-mbT1loq1dPBm44dk91T3z4DV914EnhjazeF8kKDfvw4=' 'sha256-AjSNSuaGh0NXCtE8lNw7o6T6f6QBhDSnwXN4jqEzG2k='; style-src 'sha256-uWXDGAjzGsPiT5H6vsxlaL4seoQB4JD2TlIOHrpz5SI='; img-src 'self' data:; font-src 'self'; connect-src 'self'; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
 <title>ringcalc</title>
 <meta name="description" content="A calculator for Indian agri lending and land: harvest-matched EMIs, bigha and katha to acres, crop weights and yields, in English and 12 Indian languages. Works offline and installs to your home screen.">
 <meta name="theme-color" content="#0b0d1a">
@@ -23,7 +23,7 @@
 <meta property="og:image:alt" content="ringcalc: a dark keypad with glowing rings">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="ringcalc: fast, simple, offline">
-<meta name="twitter:description" content="A free browser calculator with history, keyboard support and fun themes.">
+<meta name="twitter:description" content="A free calculator for Indian agri lending and land, in English and 12 Indian languages. Works offline.">
 <meta name="twitter:image" content="https://ringcalc.amplify.app/og.png">
 <!-- Install to home screen -->
 <link rel="manifest" href="manifest.webmanifest">
@@ -36,7 +36,7 @@
 <script>
   // Apply the saved theme and mode before the page paints, so neither flashes the default
   try { const t = localStorage.getItem('calculator-theme'); if (t) document.documentElement.dataset.theme = t; } catch (e) {}
-  try { const m = JSON.parse(localStorage.getItem('calculator-mode')); document.documentElement.dataset.mode = m && m.mode === 'sci' ? 'sci' : 'basic'; } catch (e) {}
+  try { const m = JSON.parse(localStorage.getItem('calculator-mode')); document.documentElement.dataset.mode = m && ['sci', 'fin', 'land'].includes(m.mode) ? m.mode : 'basic'; } catch (e) {}
 </script>
 <link rel="preload" href="fonts/inter-latin.woff2" as="font" type="font/woff2" crossorigin>
 <style>
@@ -62,6 +62,9 @@
     --glow: 0;
     --kr: 999px; --k-shadow: none;              /* key corners and shadow */
     --bezel: color-mix(in srgb, var(--bg) 45%, #000);
+    /* The accent as small text, a filled button and an error message: the same as --op and
+       --clear unless that colour is too faint to read at a small size (WCAG AA, 4.5:1) */
+    --accent: var(--op); --btn: var(--op); --btn-ink: var(--op-ink); --err: var(--clear);
     color-scheme: dark;
   }
   :root, [data-theme="midnight"] {
@@ -70,6 +73,7 @@
     --op: #7c6cff; --op-ink: #ffffff; --eq: #42e2b8; --eq-ink: #0b0d1a; --clear: #ff5d73;
     --k-num: #22254a; --k-fn: #3b4078; --k-fn-ink: #eef0ff;
     --f1: #7c6cff; --f2: #42e2b8;
+    --accent: #a99fff; --btn: #6756f5;
   }
   [data-theme="sunset"] {
     --bg: #1a0b16; --bg2: #43142f; --shell: #220d1c;
@@ -84,6 +88,7 @@
     --op: #ff2bd6; --op-ink: #ffffff; --eq: #00f0ff; --eq-ink: #05010d; --clear: #ff2b5e;
     --k-num: #160a2b; --k-fn: #2c1352; --k-fn-ink: #f5f0ff;
     --f1: #ff2bd6; --f2: #00f0ff;
+    --btn-ink: #05010d;
     --glow: 1;
   }
   [data-theme="ocean"] {
@@ -92,6 +97,7 @@
     --op: #1fa8ff; --op-ink: #021320; --eq: #2ef2c9; --eq-ink: #021320; --clear: #ff8a7a;
     --k-num: #0b2d45; --k-fn: #154e70; --k-fn-ink: #e6fbff;
     --f1: #0077ff; --f2: #2ef2c9;
+    --accent: #4dbaff;
   }
   [data-theme="forest"] {
     --bg: #08120b; --bg2: #1b3a24; --shell: #0d1c12;
@@ -106,6 +112,7 @@
     --op: #e0399a; --op-ink: #ffffff; --eq: #8b6cff; --eq-ink: #ffffff; --clear: #ff4f6d;
     --k-num: #ffffff; --k-fn: #ffd3ea; --k-fn-ink: #4a1d3f;
     --f1: #ff8fd0; --f2: #8fd3ff;
+    --accent: #b81d78; --btn: #c42080; --err: #b8183d;
     --k-shadow: 0 2px 6px rgba(160, 40, 110, .14);
     --bezel: #f4c6df;
     color-scheme: light;
@@ -116,6 +123,7 @@
     --op: #c2410c; --op-ink: #ffffff; --eq: #2b2a26; --eq-ink: #fbf8f1; --clear: #b91c1c;
     --k-num: #fffdf7; --k-fn: #e9e2d1; --k-fn-ink: #2b2a26;
     --f1: #a39c8a; --f2: #c2410c;
+    --accent: #b03a0a;
     --font: "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif;
     --k-shadow: 0 1px 3px rgba(43, 42, 38, .16);
     --bezel: #d8d0bf;
@@ -239,7 +247,7 @@
   :root:not([data-mode="sci"]) .tag { display: none; }
   #preview { flex-shrink: 0; font-size: 24px; font-weight: 400; color: var(--muted); min-height: 32px; margin-top: 4px;
     max-width: 100%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  #preview.err { color: var(--clear); }
+  #preview.err { color: var(--err); }
   #preview.both { font-size: 20px; }
   /* A whole amount in words can be long: it wraps, smaller, onto a second line */
   #preview.amount { font-size: 17px; line-height: 1.3; white-space: normal; text-overflow: clip; }
@@ -351,7 +359,7 @@
   .sci-keys { display: grid; grid-template-columns: repeat(6, 1fr); gap: 8px; }
   /* Memory gets its own row of four, so it reads as one group */
   .mem-keys { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-top: 8px; }
-  .tag.mem { color: var(--op); }
+  .tag.mem { color: var(--accent); }
   /* A fourth, quieter tone: between the digits and the function keys */
   .key.sk {
     aspect-ratio: auto; height: clamp(34px, 5.4vh, 46px);
@@ -359,7 +367,7 @@
     background: color-mix(in srgb, var(--k-fn) 55%, var(--k-num)); color: var(--k-fn-ink);
   }
   .key.sk sup { font-size: .65em; line-height: 0; margin-left: 1px; }
-  .key.sk.mod { color: var(--op); }
+  .key.sk.mod { color: var(--accent); }
   .key.sk.on { background: var(--k-fn-ink); color: var(--k-num); } /* 2nd is on */
 
   /* The keypad gets shorter, pill-shaped keys to make room */
@@ -532,7 +540,7 @@
   }
   .field select:focus { outline: 2px solid var(--op); outline-offset: 0; }
   /* English in small type beneath words not yet checked by a speaker of the language */
-  .gloss { display: block; font: 400 10.5px/1.25 var(--sys); color: var(--muted); opacity: .85; letter-spacing: 0; }
+  .gloss { display: block; font: 400 10.5px/1.25 var(--sys); color: var(--muted); letter-spacing: 0; }
   .fin-tabs .gloss, .chips .gloss { font-size: 10px; }
   .fin-out .gloss-main { text-align: right; font-size: 12px; margin-top: -2px; }
   .fin-out dt .gloss { margin-top: 1px; }
@@ -549,9 +557,9 @@
   .chips { border-radius: 10px; }
   .fin-tabs button, .chips button {
     font: 500 14px var(--sys); color: var(--muted); background: none; border: 0; cursor: pointer;
-    border-radius: 9px; min-height: 36px; padding: 0 4px;
+    border-radius: 9px; min-height: 40px; padding: 0 4px;
   }
-  .chips button { font-size: 13px; min-height: 32px; border-radius: 7px; }
+  .chips button { font-size: 13px; min-height: 40px; border-radius: 7px; }
   .fin-tabs button[aria-selected="true"], .chips button[aria-checked="true"] {
     background: var(--k-fn); color: var(--ink); font-weight: 600; box-shadow: 0 1px 3px rgba(0,0,0,.2);
   }
@@ -582,11 +590,12 @@
   .spin-btn:focus-visible { outline: 2px solid var(--op); outline-offset: -2px; }
   [dir="rtl"] .spin input { padding-right: 12px; padding-left: 42px; }
   [dir="rtl"] .spin-btn { right: auto; left: 3px; }
-  /* Three boxes to a row leave little room: a slimmer button gives the digits more */
-  .row3 .spin input { padding-left: 8px; padding-right: 30px; }
-  .row3 .spin-btn { width: 28px; right: 1px; }
-  .row3 .spin-btn svg { width: 18px; height: 18px; }
-  [dir="rtl"] .row3 .spin input { padding-left: 30px; padding-right: 8px; }
+  /* Three boxes to a row leave little room: a slimmer button gives the digits more, while
+     staying wide enough for a thumb */
+  .row3 .spin input { padding-left: 8px; padding-right: 36px; }
+  .row3 .spin-btn { width: 34px; right: 1px; }
+  .row3 .spin-btn svg { width: 20px; height: 20px; }
+  [dir="rtl"] .row3 .spin input { padding-left: 36px; padding-right: 8px; }
   [dir="rtl"] .row3 .spin-btn { right: auto; left: 1px; }
   .fin-out { background: var(--fill); border-radius: 16px; padding: 14px 16px; }
   /* The open calculator fills the screen, and its answer card takes the room that's left, like
@@ -602,12 +611,12 @@
   .fin-out dt { color: var(--muted); }
   .fin-out dd { margin: 0; text-align: right; color: var(--ink); font-variant-numeric: tabular-nums; white-space: nowrap; }
   .fin-out .wait { margin: 0; color: var(--muted); font-size: 15px; }
-  .fin-out .err { margin: 0; color: var(--clear); font-size: 15px; }
-  .fin-out .share { display: block; margin: 12px 0 0 auto; min-height: 36px; padding: 6px 16px; border: 0; border-radius: 18px; background: var(--op); color: var(--op-ink); font: 600 14px var(--sys); cursor: pointer; }
+  .fin-out .err { margin: 0; color: var(--err); font-size: 15px; }
+  .fin-out .share { display: block; margin: 12px 0 0 auto; min-height: 36px; padding: 6px 16px; border: 0; border-radius: 18px; background: var(--btn); color: var(--btn-ink); font: 600 14px var(--sys); cursor: pointer; }
   .fin-out .share:focus-visible, .sched summary:focus-visible { outline: 2px solid var(--op); outline-offset: 2px; }
   [dir="rtl"] .fin-out .share { margin: 12px auto 0 0; }
   .sched { margin-top: 12px; padding-top: 10px; border-top: 1px solid var(--hair); }
-  .sched summary { cursor: pointer; color: var(--ink); font-size: 15px; min-height: 32px; display: list-item; }
+  .sched summary { cursor: pointer; color: var(--ink); font-size: 15px; min-height: 40px; line-height: 40px; display: list-item; }
   .sched-wrap { max-height: 50vh; overflow: auto; margin-top: 6px; }
   .sched table { width: 100%; border-collapse: collapse; font-size: 13px; font-variant-numeric: tabular-nums; }
   .sched th { position: sticky; top: 0; z-index: 1; background: color-mix(in srgb, var(--ink) 8%, var(--shell)); box-shadow: 0 1px 0 var(--hair); color: var(--muted); font-weight: 500; text-align: right; padding: 4px 0 6px 8px; vertical-align: bottom; }
@@ -668,7 +677,7 @@
   }
   .sheet-head h2 { margin: 0; font: 600 17px var(--sys); text-align: center; }
   .textbtn {
-    font: 400 17px var(--sys); color: var(--op); background: none; border: 0; cursor: pointer;
+    font: 400 17px var(--sys); color: var(--accent); background: none; border: 0; cursor: pointer;
     padding: 10px 10px; border-radius: 10px; min-height: 44px;
   }
   .textbtn.strong { font-weight: 600; justify-self: end; }
@@ -718,8 +727,8 @@
     text-transform: uppercase; letter-spacing: .08em; white-space: nowrap; text-shadow: 0 -1px 0 rgba(0, 0, 0, .55);
   }
   .wheel {
-    height: calc(var(--row) * var(--rows)); overflow-y: scroll; scroll-snap-type: y mandatory; overscroll-behavior: contain;
-    scrollbar-width: none; perspective: 520px; outline: none; border-radius: 7px;
+    height: calc(var(--row) * var(--rows)); overflow-y: scroll; overscroll-behavior: contain;
+    scrollbar-width: none; perspective: 520px; outline: none; border-radius: 7px; overflow-anchor: none;
     background:
       repeating-linear-gradient(90deg, rgba(255, 255, 255, .07) 0 1px, rgba(0, 0, 0, .035) 1px 2px, transparent 2px 3px),
       linear-gradient(180deg, color-mix(in srgb, #000 50%, var(--metal)), color-mix(in srgb, #000 12%, var(--metal)) 20%,
@@ -742,7 +751,7 @@
       var(--knurl) right / 7px 100% no-repeat,
       linear-gradient(90deg, rgba(0, 0, 0, .28), rgba(0, 0, 0, 0) 7px, rgba(0, 0, 0, 0) calc(100% - 7px), rgba(0, 0, 0, .28)),
       linear-gradient(180deg, rgba(255, 255, 255, .22), rgba(255, 255, 255, 0) 2px, rgba(255, 255, 255, 0) calc(100% - 2px), rgba(0, 0, 0, .2));
-    scroll-snap-align: center; cursor: pointer; backface-visibility: hidden; will-change: transform;
+    cursor: pointer; backface-visibility: hidden;
   }
   .wheel-sep {
     position: relative; z-index: 3; margin-top: calc(var(--head) + var(--above)); height: var(--row);
@@ -787,7 +796,7 @@
     display: grid; grid-template-columns: 22px 1fr auto; align-items: center; gap: 10px; text-align: left;
     font-size: 17px; padding: 10px 16px;
   }
-  .row.opt .tick { color: var(--op); visibility: hidden; display: grid; }
+  .row.opt .tick { color: var(--accent); visibility: hidden; display: grid; }
   .row.opt .tick svg { width: 18px; height: 18px; }
   .row.opt[aria-checked="true"] .tick { visibility: visible; }
   .row.opt .sample { color: var(--muted); font-size: 19px; letter-spacing: .06em; }
@@ -808,7 +817,7 @@
   .switch:checked { background: var(--eq); }
   .switch:checked::after { transform: translateX(20px); }
   .switch:focus-visible { outline: 2px solid var(--op); outline-offset: 2px; }
-  #preview.roman { color: var(--op); letter-spacing: .08em; }
+  #preview.roman { color: var(--accent); letter-spacing: .08em; }
 
   /* Theme picker: each tile is a tiny calculator in its own theme */
   .themes { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; }
@@ -1077,7 +1086,7 @@
     <h2 id="wheelTitle"></h2>
     <button class="textbtn strong" id="wheelDone">Done</button>
   </header>
-  <div class="wheel-value" id="wheelValue" aria-hidden="true"></div>
+  <div class="wheel-value" id="wheelValue" aria-live="polite" aria-atomic="true"></div>
   <div class="wheels" id="wheels" dir="ltr"></div>
 </section>
 
@@ -1146,8 +1155,8 @@
 (() => {
   // Shown at the foot of Settings. VERSION follows package.json; BUILD goes up with every
   // deploy and must match CACHE in offline.js (calculator-v + BUILD): npm test checks both.
-  const VERSION = '2.2.0';
-  const BUILD = 36;
+  const VERSION = '2.2.1';
+  const BUILD = 37;
   const MAX_DIGITS = 15;
   const MAX_TOKENS = 120;
   const HIST_KEY = 'calculator-history';
@@ -1271,7 +1280,7 @@
   // ---------- State ----------
   // The expression is a list of tokens:
   //   { t: 'num', v: '12.5' }        a number (the last one may still be being typed)
-  //   { t: 'num', v: '-0' }          a minus sign on its own, waiting for what it applies to
+  //   { t: 'num', v: '-' }           a minus sign on its own, waiting for what it applies to (shown as −0)
   //   { t: 'num', v: '5', fixed }    a number from Ans, memory or Rand: typing a digit after
   //                                  it starts a new number (2 × Ans then 3 is not Ans3)
   //   { t: 'op', v: '+' }            + - × ÷ ^ yroot
@@ -1297,7 +1306,7 @@
   const op = v => ({ t: 'op', v });
   const last = () => tokens[tokens.length - 1];
   // A minus typed before anything it can apply to (−, then a number, bracket, π or Ans)
-  const lonelyMinus = t => !!t && t.t === 'num' && t.v === '-0';
+  const lonelyMinus = t => !!t && t.t === 'num' && t.v === '-';
   // True when the token ends a value, so an operator may follow it
   const isEnd = t => !!t && ((t.t === 'num' && !lonelyMinus(t)) || t.t === 'const' || t.t === ')' || t.t === 'post');
   const openCount = list => list.reduce((n, t) => n + (t.t === '(' ? 1 : t.t === ')' ? -1 : 0), 0);
@@ -1539,9 +1548,9 @@
   const AMOUNT = {
     en: { two: n => (n < 20 ? EN_ONES[n] : EN_TENS[Math.floor(n / 10)] + (n % 10 ? '-' + EN_ONES[n % 10] : '')),
       hundred: h => EN_ONES[h] + ' Hundred', thousand: 'Thousand', lakh: 'Lakh', crore: 'Crore',
-      say: (r, p) => r ? 'Rupees ' + r + (p ? ' and ' + p + ' Paise' : '') + ' Only' : p + ' Paise Only' },
+      say: (r, p) => { const ps = p === 'One' ? ' Paisa' : ' Paise'; return r ? 'Rupees ' + r + (p ? ' and ' + p + ps : '') + ' Only' : p + ps + ' Only'; } },
     hi: { two: n => HI_0_99[n], hundred: h => HI_0_99[h] + ' सौ', thousand: 'हज़ार', lakh: 'लाख', crore: 'करोड़',
-      say: (r, p) => (r ? r + ' रुपये' : '') + (r && p ? ' और ' : '') + (p ? p + ' पैसे' : '') + ' मात्र' },
+      say: (r, p) => (r ? r + (r === 'एक' ? ' रुपया' : ' रुपये') : '') + (r && p ? ' और ' : '') + (p ? p + (p === 'एक' ? ' पैसा' : ' पैसे') : '') + ' मात्र' },
     bn: { two: n => BN_0_99[n], hundred: h => BN_0_99[h] + 'শত', thousand: 'হাজার', lakh: 'লাখ', crore: 'কোটি',
       say: (r, p) => (r ? r + ' টাকা' : '') + (r && p ? ' ' : '') + (p ? p + ' পয়সা' : '') + ' মাত্র' },
   };
@@ -1579,7 +1588,7 @@
 
   function tokHTML(tok) {
     switch (tok.t) {
-      case 'num': return fmtRaw(tok.v);
+      case 'num': return fmtRaw(tok.v === '-' ? '-0' : tok.v);
       case 'const': return (tok.neg ? '−' : '') + tok.v;
       case 'op':
         if (tok.v === '^') return '<span class="op">^</span>';
@@ -1713,7 +1722,7 @@
     if (t && t.t === 'num' && !t.fixed) {
       if (/e/i.test(t.v)) { t.v = d; return; }
       if (digitCount(t.v) >= MAX_DIGITS) { nudge(); return; }
-      t.v = t.v === '0' ? d : t.v === '-0' ? '-' + d : t.v + d;
+      t.v = t.v === '0' ? d : t.v === '-0' || t.v === '-' ? '-' + d : t.v + d;
       return;
     }
     if (full()) return;
@@ -1727,7 +1736,7 @@
     if (t && t.t === 'num' && !t.fixed) {
       if (/e/i.test(t.v)) { t.v = '0.'; return; }
       if (t.v.includes('.')) { nudge(); return; }
-      t.v += '.';
+      t.v = t.v === '-' ? '-0.' : t.v + '.';
       return;
     }
     if (full()) return;
@@ -1743,11 +1752,11 @@
       if (o === '-') return;
       tokens.pop(); operator(o); return;
     }
-    if (!t) { if (o === '-') tokens.push(num('-0')); else tokens.push(num('0'), op(o)); return; }
+    if (!t) { if (o === '-') tokens.push(num('-')); else tokens.push(num('0'), op(o)); return; }
     // Minus after × ÷ ^ or ʸ√ starts a negative number: 3 × −5, 2^−2
-    if (t.t === 'op' && o === '-' && t.v !== '+' && t.v !== '-') { tokens.push(num('-0')); return; }
+    if (t.t === 'op' && o === '-' && t.v !== '+' && t.v !== '-') { tokens.push(num('-')); return; }
     if (t.t === 'op') { t.v = o; return; } // change your mind: 5 + × → 5 ×
-    if (t.t === '(') { if (o === '-') tokens.push(num('-0')); else nudge(); return; }
+    if (t.t === '(') { if (o === '-') tokens.push(num('-')); else nudge(); return; }
     if (full()) return;
     tidy(t);
     tokens.push(op(o));
@@ -1817,7 +1826,7 @@
   function negate() {
     justEvaluated = false;
     const t = last();
-    if (!t || t.t === 'op' || t.t === '(') { tokens.push(num('-0')); return; }
+    if (!t || t.t === 'op' || t.t === '(') { tokens.push(num('-')); return; }
     if (lonelyMinus(t)) { tokens.pop(); return; } // ± twice takes the minus off again
     if (t.t === 'num') { t.v = t.v.startsWith('-') ? t.v.slice(1) : '-' + t.v; return; }
     if (t.t === 'const') { t.neg = !t.neg; return; }
@@ -1847,7 +1856,7 @@
     }
     tokens.pop();
     // Deleting −( or −π leaves the minus, as typing them did
-    if ((t.t === '(' || t.t === 'const') && t.neg) tokens.push(num('-0'));
+    if ((t.t === '(' || t.t === 'const') && t.neg) tokens.push(num('-'));
   }
 
   function clearAll() { tokens = []; prevTokens = null; prevLegacy = ''; justEvaluated = false; }
@@ -2135,7 +2144,7 @@
   // or put unexpected markup on the display
   const NUMBER = /^-?(\d+\.?\d*|\.\d+)(e[+-]?\d+)?$/i;
   const goodToken = k => !!k && typeof k === 'object' && (
-    (k.t === 'num' && typeof k.v === 'string' && (k.v === '-0' || NUMBER.test(k.v) || /^-?\d+\.$/.test(k.v))) ||
+    (k.t === 'num' && typeof k.v === 'string' && (k.v === '-' || NUMBER.test(k.v) || /^-?\d+\.$/.test(k.v))) ||
     (k.t === 'op' && ['+', '-', '×', '÷', '^', 'yroot'].includes(k.v)) ||
     (k.t === '(' && (k.fn == null || Object.prototype.hasOwnProperty.call(FN_LABEL, k.fn))) ||
     k.t === ')' ||
@@ -2345,7 +2354,7 @@
   $('romanSwitch').checked = roman;
   $('romanSwitch').addEventListener('change', e => { roman = e.target.checked; saveNumerals(); render(); });
   $('commaSwitch').checked = comma;
-  $('commaSwitch').addEventListener('change', e => { comma = e.target.checked; applyLanguage(); });
+  $('commaSwitch').addEventListener('change', e => setCommaTo(e.target.checked));
   $('lakhSwitch').checked = lakh;
   $('lakhSwitch').addEventListener('change', e => { lakh = e.target.checked; applyLanguage(); });
   $('wordsSwitch').checked = words;
@@ -2356,6 +2365,7 @@
   // ---------- Finance mode: EMI, flat and reducing rates, interest for days, GST ----------
   // Only arithmetic that no rule change can make wrong: nothing here encodes a bank's or the
   // government's policy (no scale of finance, subvention or GST slabs). Rates are typed in.
+  const round2 = x => Math.round(x * 100) / 100;
   const FIN = {
     // Reducing-balance instalments, one every p months (1 = monthly, 3 = quarterly, 6, 12):
     // r is the rate for one instalment period (the yearly rate × p / 12), n the number of instalments
@@ -2396,7 +2406,10 @@
     let t = [...String(s == null ? '' : s)].map(c => NATIVE_DIGIT[c] ?? c).join('').replace(/[\s₹]/g, '');
     if (t === '') return null;
     t = t.replace(/٬/g, '').replace(/٫/g, '.');
-    t = comma ? t.replace(/\./g, '').replace(',', '.') : t.replace(/,/g, '');
+    // With the decimal comma, dots group thousands only when they sit where grouping goes
+    // (1.234.567 or 12.34.567); a lone 8.5 is still a decimal point, as people type it.
+    if (comma) t = t.includes(',') || /^\d{1,3}(\.\d{3})+$|^\d{1,2}(\.\d{2})+\.\d{3}$/.test(t) ? t.replace(/\./g, '').replace(',', '.') : t;
+    else t = t.replace(/,/g, '');
     return /^(\d+\.?\d*|\.\d+)$/.test(t) ? Number(t) : NaN;
   }
   // The Agri mode in the chosen language. Hindi and Bengali stand alone. The others haven't been
@@ -2404,16 +2417,16 @@
   const AGRI_T = {
     hi: {"bigha": "बीघा", "katha": "कट्ठा", "chatak": "छटाँक", "dhur": "धुर", "lessa": "लेसा", "kanal": "कनाल", "marla": "मरला", "guntha": "गुंठा", "cent": "सेंट", "acre": "एकड़", "decimal": "डिसमिल", "hectare": "हेक्टेयर", "biswa": "बिस्वा", "biswansi": "बिस्वांसी", "sq ft": "वर्ग फुट", "kg": "किलो", "quintal": "क्विंटल", "tonne": "टन", "maund": "मन", "seer": "सेर", "per": "प्रति", "West Bengal": "पश्चिम बंगाल", "Jharkhand, Bengal measure (e.g. Ranchi)": "झारखंड, बंगाल माप (जैसे राँची)", "Bihar and Jharkhand, Patna chain": "बिहार और झारखंड, पटना माप", "Assam": "असम", "Punjab and Haryana": "पंजाब और हरियाणा", "Maharashtra, Karnataka and Telangana": "महाराष्ट्र, कर्नाटक और तेलंगाना", "Kerala and Tamil Nadu": "केरल और तमिलनाडु", "Uttar Pradesh, pucca bigha": "उत्तर प्रदेश, पक्का बीघा", "Rajasthan, pucca bigha": "राजस्थान, पक्का बीघा", "Rajasthan, kachha bigha": "राजस्थान, कच्चा बीघा", "Custom: my area’s bigha": "अपने क्षेत्र का बीघा", "Agri converters": "कृषि माप", "Agri converter": "कृषि माप", "Area": "रकबा", "Weight": "वज़न", "Yield": "उपज", "Region": "क्षेत्र", "Sq ft / bigha": "वर्ग फुट / बीघा", "Katha / bigha": "कट्ठा / बीघा", "Chatak / katha": "छटाँक / कट्ठा", "Kg in 1 maund, in your area": "आपके क्षेत्र में {1} मन = कितने किलो", "Optional": "वैकल्पिक", "Maund sizes differ by place and trade; blank leaves maund out": "मन का माप जगह और व्यापार के हिसाब से बदलता है; खाली छोड़ें तो मन नहीं दिखेगा", "Convert": "बदलें", "Local units → acres": "स्थानीय माप → एकड़", "Acres → local units": "एकड़ → स्थानीय माप", "Acres": "एकड़", "Decimals": "डिसमिल", "Quantity": "मात्रा", "Unit": "इकाई", "In local units": "स्थानीय माप में", "Equals": "बराबर", "In decimals": "डिसमिल में", "Hectares": "हेक्टेयर", "Square feet": "वर्ग फुट", "Square metres": "वर्ग मीटर", "Kilograms": "किलो", "Quintals": "क्विंटल", "Tonnes": "टन", "Maunds": "मन", "Maund and seer": "मन और सेर", "Fill in the boxes above": "ऊपर के खाने भरें", "Fill in your area’s bigha size above": "ऊपर अपने क्षेत्र के बीघा का माप भरें", "Fill in the bigha size above": "ऊपर बीघा का माप भरें", "Fill in kg in 1 maund above": "ऊपर लिखें कि {1} मन में कितने किलो", "Numbers only, please": "केवल अंक लिखें", "Bigha size: numbers more than 0, please": "बीघा का माप: {0} से बड़ी संख्या लिखें", "Maund: kg more than 0, please": "मन: {0} से ज़्यादा किलो लिखें", "Local units vary, even within a district. The land record (RoR, khatian) is the official area.": "स्थानीय माप एक ही ज़िले में भी बदलते हैं। आधिकारिक रकबा भू-अभिलेख (खतियान, खतौनी) में दर्ज रकबा है।", "Unit conversion only. Yields and prices are what you type, not norms.": "केवल इकाई बदलती है। उपज और भाव आपके लिखे हुए हैं, कोई मानक नहीं।"},
     bn: {"bigha": "বিঘা", "katha": "কাঠা", "chatak": "ছটাক", "dhur": "ধুর", "lessa": "লেছা", "kanal": "কানাল", "marla": "মারলা", "guntha": "গুন্ঠা", "cent": "সেন্ট", "acre": "একর", "decimal": "ডেসিমাল", "hectare": "হেক্টর", "biswa": "বিসওয়া", "biswansi": "বিসওয়াংসি", "sq ft": "বর্গফুট", "kg": "কেজি", "quintal": "কুইন্টাল", "tonne": "টন", "maund": "মণ", "seer": "সের", "per": "প্রতি", "West Bengal": "পশ্চিমবঙ্গ", "Jharkhand, Bengal measure (e.g. Ranchi)": "ঝাড়খণ্ড, বাংলা মাপ (যেমন রাঁচি)", "Bihar and Jharkhand, Patna chain": "বিহার ও ঝাড়খণ্ড, পাটনা মাপ", "Assam": "অসম", "Punjab and Haryana": "পাঞ্জাব ও হরিয়ানা", "Maharashtra, Karnataka and Telangana": "মহারাষ্ট্র, কর্ণাটক ও তেলেঙ্গানা", "Kerala and Tamil Nadu": "কেরল ও তামিলনাড়ু", "Uttar Pradesh, pucca bigha": "উত্তরপ্রদেশ, পাকা বিঘা", "Rajasthan, pucca bigha": "রাজস্থান, পাকা বিঘা", "Rajasthan, kachha bigha": "রাজস্থান, কাঁচা বিঘা", "Custom: my area’s bigha": "নিজের এলাকার বিঘা", "Agri converters": "কৃষি মাপ", "Agri converter": "কৃষি মাপ", "Area": "জমির মাপ", "Weight": "ওজন", "Yield": "ফলন", "Region": "অঞ্চল", "Sq ft / bigha": "বর্গফুট / বিঘা", "Katha / bigha": "কাঠা / বিঘা", "Chatak / katha": "ছটাক / কাঠা", "Kg in 1 maund, in your area": "আপনার এলাকায় {1} মণ = কত কেজি", "Optional": "ঐচ্ছিক", "Maund sizes differ by place and trade; blank leaves maund out": "মণের মাপ জায়গা ও ব্যবসা অনুযায়ী আলাদা; ফাঁকা রাখলে মণ দেখানো হবে না", "Convert": "রূপান্তর", "Local units → acres": "স্থানীয় মাপ → একর", "Acres → local units": "একর → স্থানীয় মাপ", "Acres": "একর", "Decimals": "ডেসিমাল", "Quantity": "পরিমাণ", "Unit": "একক", "In local units": "স্থানীয় মাপে", "Equals": "সমান", "In decimals": "ডেসিমালে", "Hectares": "হেক্টর", "Square feet": "বর্গফুট", "Square metres": "বর্গমিটার", "Kilograms": "কেজি", "Quintals": "কুইন্টাল", "Tonnes": "টন", "Maunds": "মণ", "Maund and seer": "মণ ও সের", "Fill in the boxes above": "ওপরের ঘরগুলো পূরণ করুন", "Fill in your area’s bigha size above": "ওপরে আপনার এলাকার বিঘার মাপ লিখুন", "Fill in the bigha size above": "ওপরে বিঘার মাপ লিখুন", "Fill in kg in 1 maund above": "ওপরে লিখুন {1} মণে কত কেজি", "Numbers only, please": "শুধু সংখ্যা লিখুন", "Bigha size: numbers more than 0, please": "বিঘার মাপ: {0}-এর বেশি সংখ্যা লিখুন", "Maund: kg more than 0, please": "মণ: {0}-এর বেশি কেজি লিখুন", "Local units vary, even within a district. The land record (RoR, khatian) is the official area.": "একই জেলাতেও স্থানীয় মাপ আলাদা হতে পারে। সরকারি মাপ জমির রেকর্ডে (খতিয়ান) লেখা মাপ।", "Unit conversion only. Yields and prices are what you type, not norms.": "শুধু একক রূপান্তর। ফলন ও দাম আপনার লেখা, কোনো মানদণ্ড নয়।"},
-    mr: {"bigha": "बिघा", "katha": "कट्ठा", "chatak": "छटाक", "dhur": "धूर", "lessa": "लेसा", "kanal": "कनाल", "marla": "मरला", "guntha": "गुंठा", "cent": "सेंट", "acre": "एकर", "decimal": "डेसिमल", "hectare": "हेक्टर", "biswa": "बिस्वा", "biswansi": "बिस्वांसी", "sq ft": "चौरस फूट", "kg": "किलो", "quintal": "क्विंटल", "tonne": "टन", "maund": "मण", "seer": "शेर", "per": "/", "West Bengal": "पश्चिम बंगाल", "Jharkhand, Bengal measure (e.g. Ranchi)": "झारखंड, बंगाल माप (उदा. रांची)", "Bihar and Jharkhand, Patna chain": "बिहार आणि झारखंड, पाटणा माप", "Assam": "आसाम", "Punjab and Haryana": "पंजाब आणि हरियाणा", "Maharashtra, Karnataka and Telangana": "महाराष्ट्र, कर्नाटक आणि तेलंगणा", "Kerala and Tamil Nadu": "केरळ आणि तमिळनाडू", "Uttar Pradesh, pucca bigha": "उत्तर प्रदेश, पक्का बिघा", "Rajasthan, pucca bigha": "राजस्थान, पक्का बिघा", "Rajasthan, kachha bigha": "राजस्थान, कच्चा बिघा", "Custom: my area’s bigha": "माझ्या भागातील बिघा", "Agri converters": "कृषी मापे", "Agri converter": "कृषी मापे", "Area": "क्षेत्रफळ", "Weight": "वजन", "Yield": "उत्पादन", "Region": "प्रदेश", "Kg in 1 maund, in your area": "तुमच्या भागात {{1}} मण = किती किलो", "Optional": "ऐच्छिक", "Maund sizes differ by place and trade; blank leaves maund out": "मणाचे माप ठिकाण आणि व्यापारानुसार बदलते; रिकामे ठेवल्यास मण दिसणार नाही", "Convert": "रूपांतर", "Quantity": "प्रमाण", "Unit": "एकक", "In local units": "स्थानिक मापात", "Equals": "बरोबर", "In decimals": "डेसिमलमध्ये", "Square feet": "चौरस फूट", "Square metres": "चौरस मीटर", "Maund and seer": "मण आणि शेर", "Fill in the boxes above": "वरचे रकाने भरा", "Fill in your area’s bigha size above": "वर तुमच्या भागातील बिघ्याचे माप लिहा", "Fill in the bigha size above": "वर बिघ्याचे माप लिहा", "Fill in kg in 1 maund above": "वर {{1}} मणात किती किलो ते लिहा", "Numbers only, please": "फक्त अंक लिहा", "Bigha size: numbers more than 0, please": "बिघ्याचे माप: {{0}} पेक्षा मोठी संख्या लिहा", "Maund: kg more than 0, please": "मण: {{0}} पेक्षा जास्त किलो लिहा", "Local units vary, even within a district. The land record (RoR, khatian) is the official area.": "एकाच जिल्ह्यातही स्थानिक मापे बदलतात. अधिकृत क्षेत्रफळ जमिनीच्या नोंदीत (७/१२ उतारा) असते.", "Unit conversion only. Yields and prices are what you type, not norms.": "फक्त एकक रूपांतर. उत्पादन आणि भाव तुम्ही लिहिलेले आहेत, कोणतेही प्रमाण नाही.", "Sq ft / bigha": "चौरस फूट / बिघा", "Katha / bigha": "कट्ठा / बिघा", "Chatak / katha": "छटाक / कट्ठा", "Local units → acres": "स्थानिक माप → एकर", "Acres → local units": "एकर → स्थानिक माप", "Acres": "एकर", "Decimals": "डेसिमल", "Hectares": "हेक्टर", "Kilograms": "किलो", "Quintals": "क्विंटल", "Tonnes": "टन", "Maunds": "मण"},
+    mr: {"bigha": "बिघा", "katha": "कट्ठा", "chatak": "छटाक", "dhur": "धूर", "lessa": "लेसा", "kanal": "कनाल", "marla": "मरला", "guntha": "गुंठा", "cent": "सेंट", "acre": "एकर", "decimal": "डेसिमल", "hectare": "हेक्टर", "biswa": "बिस्वा", "biswansi": "बिस्वांसी", "sq ft": "चौरस फूट", "kg": "किलो", "quintal": "क्विंटल", "tonne": "टन", "maund": "मण", "seer": "शेर", "per": "/", "West Bengal": "पश्चिम बंगाल", "Jharkhand, Bengal measure (e.g. Ranchi)": "झारखंड, बंगाल माप (उदा. रांची)", "Bihar and Jharkhand, Patna chain": "बिहार आणि झारखंड, पाटणा माप", "Assam": "आसाम", "Punjab and Haryana": "पंजाब आणि हरियाणा", "Maharashtra, Karnataka and Telangana": "महाराष्ट्र, कर्नाटक आणि तेलंगणा", "Kerala and Tamil Nadu": "केरळ आणि तमिळनाडू", "Uttar Pradesh, pucca bigha": "उत्तर प्रदेश, पक्का बिघा", "Rajasthan, pucca bigha": "राजस्थान, पक्का बिघा", "Rajasthan, kachha bigha": "राजस्थान, कच्चा बिघा", "Custom: my area’s bigha": "माझ्या भागातील बिघा", "Agri converters": "कृषी मापे", "Agri converter": "कृषी मापे", "Area": "क्षेत्रफळ", "Weight": "वजन", "Yield": "उत्पादन", "Region": "प्रदेश", "Kg in 1 maund, in your area": "तुमच्या भागात {1} मण = किती किलो", "Optional": "ऐच्छिक", "Maund sizes differ by place and trade; blank leaves maund out": "मणाचे माप ठिकाण आणि व्यापारानुसार बदलते; रिकामे ठेवल्यास मण दिसणार नाही", "Convert": "रूपांतर", "Quantity": "प्रमाण", "Unit": "एकक", "In local units": "स्थानिक मापात", "Equals": "बरोबर", "In decimals": "डेसिमलमध्ये", "Square feet": "चौरस फूट", "Square metres": "चौरस मीटर", "Maund and seer": "मण आणि शेर", "Fill in the boxes above": "वरचे रकाने भरा", "Fill in your area’s bigha size above": "वर तुमच्या भागातील बिघ्याचे माप लिहा", "Fill in the bigha size above": "वर बिघ्याचे माप लिहा", "Fill in kg in 1 maund above": "वर {1} मणात किती किलो ते लिहा", "Numbers only, please": "फक्त अंक लिहा", "Bigha size: numbers more than 0, please": "बिघ्याचे माप: {0} पेक्षा मोठी संख्या लिहा", "Maund: kg more than 0, please": "मण: {0} पेक्षा जास्त किलो लिहा", "Local units vary, even within a district. The land record (RoR, khatian) is the official area.": "एकाच जिल्ह्यातही स्थानिक मापे बदलतात. अधिकृत क्षेत्रफळ जमिनीच्या नोंदीत (७/१२ उतारा) असते.", "Unit conversion only. Yields and prices are what you type, not norms.": "फक्त एकक रूपांतर. उत्पादन आणि भाव तुम्ही लिहिलेले आहेत, कोणतेही प्रमाण नाही.", "Sq ft / bigha": "चौरस फूट / बिघा", "Katha / bigha": "कट्ठा / बिघा", "Chatak / katha": "छटाक / कट्ठा", "Local units → acres": "स्थानिक माप → एकर", "Acres → local units": "एकर → स्थानिक माप", "Acres": "एकर", "Decimals": "डेसिमल", "Hectares": "हेक्टर", "Kilograms": "किलो", "Quintals": "क्विंटल", "Tonnes": "टन", "Maunds": "मण"},
     te: {"bigha": "బిఘా", "katha": "కఠా", "chatak": "ఛటాక్", "dhur": "ధుర్", "lessa": "లెస్సా", "kanal": "కనాల్", "marla": "మర్లా", "guntha": "గుంట", "cent": "సెంటు", "acre": "ఎకరం", "decimal": "డెసిమల్", "hectare": "హెక్టారు", "biswa": "బిస్వా", "biswansi": "బిస్వాన్సీ", "sq ft": "చదరపు అడుగులు", "kg": "కిలో", "quintal": "క్వింటాల్", "tonne": "టన్ను", "maund": "మణుగు", "seer": "సేరు", "per": "/", "West Bengal": "పశ్చిమ బెంగాల్", "Jharkhand, Bengal measure (e.g. Ranchi)": "జార్ఖండ్, బెంగాల్ కొలత (ఉదా. రాంచీ)", "Bihar and Jharkhand, Patna chain": "బిహార్, జార్ఖండ్, పట్నా కొలత", "Assam": "అస్సాం", "Punjab and Haryana": "పంజాబ్, హర్యానా", "Maharashtra, Karnataka and Telangana": "మహారాష్ట్ర, కర్ణాటక, తెలంగాణ", "Kerala and Tamil Nadu": "కేరళ, తమిళనాడు", "Uttar Pradesh, pucca bigha": "ఉత్తర ప్రదేశ్, పక్కా బిఘా", "Rajasthan, pucca bigha": "రాజస్థాన్, పక్కా బిఘా", "Rajasthan, kachha bigha": "రాజస్థాన్, కచ్చా బిఘా", "Custom: my area’s bigha": "నా ప్రాంత బిఘా", "Agri converters": "వ్యవసాయ కొలతలు", "Agri converter": "వ్యవసాయ కొలతలు", "Area": "విస్తీర్ణం", "Weight": "బరువు", "Yield": "దిగుబడి", "Region": "ప్రాంతం", "Kg in 1 maund, in your area": "మీ ప్రాంతంలో {1} మణుగు = ఎన్ని కిలోలు", "Optional": "ఐచ్ఛికం", "Maund sizes differ by place and trade; blank leaves maund out": "మణుగు కొలత ప్రాంతం, వ్యాపారం బట్టి మారుతుంది; ఖాళీగా వదిలితే మణుగు చూపించదు", "Convert": "మార్చు", "Quantity": "పరిమాణం", "Unit": "యూనిట్", "In local units": "స్థానిక కొలతలో", "Equals": "సమానం", "In decimals": "డెసిమల్‌లో", "Square feet": "చదరపు అడుగులు", "Square metres": "చదరపు మీటర్లు", "Maund and seer": "మణుగు, సేరు", "Fill in the boxes above": "పైన ఉన్న పెట్టెలు నింపండి", "Fill in your area’s bigha size above": "పైన మీ ప్రాంత బిఘా కొలత రాయండి", "Fill in the bigha size above": "పైన బిఘా కొలత రాయండి", "Fill in kg in 1 maund above": "పైన {1} మణుగులో ఎన్ని కిలోలో రాయండి", "Numbers only, please": "అంకెలు మాత్రమే రాయండి", "Bigha size: numbers more than 0, please": "బిఘా కొలత: {0} కంటే ఎక్కువ సంఖ్య రాయండి", "Maund: kg more than 0, please": "మణుగు: {0} కంటే ఎక్కువ కిలోలు రాయండి", "Local units vary, even within a district. The land record (RoR, khatian) is the official area.": "ఒకే జిల్లాలో కూడా స్థానిక కొలతలు మారుతాయి. అధికారిక విస్తీర్ణం భూ రికార్డు (పహాణీ, అడంగల్) లో ఉన్నదే.", "Unit conversion only. Yields and prices are what you type, not norms.": "యూనిట్ మార్పు మాత్రమే. దిగుబడి, ధరలు మీరు రాసినవే, ప్రమాణాలు కావు.", "Sq ft / bigha": "చదరపు అడుగులు / బిఘా", "Katha / bigha": "కఠా / బిఘా", "Chatak / katha": "ఛటాక్ / కఠా", "Local units → acres": "స్థానిక కొలతలు → ఎకరం", "Acres → local units": "ఎకరం → స్థానిక కొలతలు", "Acres": "ఎకరం", "Decimals": "డెసిమల్", "Hectares": "హెక్టారు", "Kilograms": "కిలో", "Quintals": "క్వింటాల్", "Tonnes": "టన్ను", "Maunds": "మణుగు"},
     ta: {"bigha": "பிகா", "katha": "கட்டா", "chatak": "சட்டாக்", "dhur": "துர்", "lessa": "லெஸ்ஸா", "kanal": "கனால்", "marla": "மர்லா", "guntha": "குண்டா", "cent": "சென்ட்", "acre": "ஏக்கர்", "decimal": "டெசிமல்", "hectare": "ஹெக்டேர்", "biswa": "பிஸ்வா", "biswansi": "பிஸ்வான்சி", "sq ft": "சதுர அடி", "kg": "கிலோ", "quintal": "குவிண்டால்", "tonne": "டன்", "maund": "மணங்கு", "seer": "சேர்", "per": "/", "West Bengal": "மேற்கு வங்காளம்", "Jharkhand, Bengal measure (e.g. Ranchi)": "ஜார்கண்ட், வங்காள அளவு (எ.கா. ராஞ்சி)", "Bihar and Jharkhand, Patna chain": "பீகார், ஜார்கண்ட், பாட்னா அளவு", "Assam": "அசாம்", "Punjab and Haryana": "பஞ்சாப், ஹரியானா", "Maharashtra, Karnataka and Telangana": "மகாராஷ்டிரா, கர்நாடகா, தெலங்கானா", "Kerala and Tamil Nadu": "கேரளா, தமிழ்நாடு", "Uttar Pradesh, pucca bigha": "உத்தரப் பிரதேசம், பக்கா பிகா", "Rajasthan, pucca bigha": "ராஜஸ்தான், பக்கா பிகா", "Rajasthan, kachha bigha": "ராஜஸ்தான், கச்சா பிகா", "Custom: my area’s bigha": "என் பகுதியின் பிகா", "Agri converters": "வேளாண் அளவுகள்", "Agri converter": "வேளாண் அளவுகள்", "Area": "பரப்பளவு", "Weight": "எடை", "Yield": "மகசூல்", "Region": "பகுதி", "Kg in 1 maund, in your area": "உங்கள் பகுதியில் {1} மணங்கு = எத்தனை கிலோ", "Optional": "விருப்பம்", "Maund sizes differ by place and trade; blank leaves maund out": "மணங்கு அளவு இடம், வணிகத்தைப் பொறுத்து மாறும்; காலியாக விட்டால் மணங்கு காட்டப்படாது", "Convert": "மாற்று", "Quantity": "அளவு", "Unit": "அலகு", "In local units": "உள்ளூர் அளவில்", "Equals": "சமம்", "In decimals": "டெசிமலில்", "Square feet": "சதுர அடி", "Square metres": "சதுர மீட்டர்", "Maund and seer": "மணங்கு, சேர்", "Fill in the boxes above": "மேலே உள்ள பெட்டிகளை நிரப்பவும்", "Fill in your area’s bigha size above": "மேலே உங்கள் பகுதியின் பிகா அளவை எழுதவும்", "Fill in the bigha size above": "மேலே பிகா அளவை எழுதவும்", "Fill in kg in 1 maund above": "மேலே {1} மணங்கில் எத்தனை கிலோ என்று எழுதவும்", "Numbers only, please": "எண்கள் மட்டும் எழுதவும்", "Bigha size: numbers more than 0, please": "பிகா அளவு: {0}-க்கு மேல் எண் எழுதவும்", "Maund: kg more than 0, please": "மணங்கு: {0}-க்கு மேல் கிலோ எழுதவும்", "Local units vary, even within a district. The land record (RoR, khatian) is the official area.": "ஒரே மாவட்டத்திலும் உள்ளூர் அளவுகள் மாறும். அதிகாரப்பூர்வ பரப்பு நிலப் பதிவேட்டில் (பட்டா, சிட்டா) உள்ளதே.", "Unit conversion only. Yields and prices are what you type, not norms.": "அலகு மாற்றம் மட்டுமே. மகசூலும் விலையும் நீங்கள் எழுதியவை, தரநிலை அல்ல.", "Sq ft / bigha": "சதுர அடி / பிகா", "Katha / bigha": "கட்டா / பிகா", "Chatak / katha": "சட்டாக் / கட்டா", "Local units → acres": "உள்ளூர் அளவு → ஏக்கர்", "Acres → local units": "ஏக்கர் → உள்ளூர் அளவு", "Acres": "ஏக்கர்", "Decimals": "டெசிமல்", "Hectares": "ஹெக்டேர்", "Kilograms": "கிலோ", "Quintals": "குவிண்டால்", "Tonnes": "டன்", "Maunds": "மணங்கு"},
     gu: {"bigha": "વીઘા", "katha": "કઠ્ઠા", "chatak": "છટાંક", "dhur": "ધુર", "lessa": "લેસા", "kanal": "કનાલ", "marla": "મરલા", "guntha": "ગુંઠા", "cent": "સેન્ટ", "acre": "એકર", "decimal": "ડેસિમલ", "hectare": "હેક્ટર", "biswa": "બિસ્વા", "biswansi": "બિસ્વાંસી", "sq ft": "ચોરસ ફૂટ", "kg": "કિલો", "quintal": "ક્વિન્ટલ", "tonne": "ટન", "maund": "મણ", "seer": "શેર", "per": "/", "West Bengal": "પશ્ચિમ બંગાળ", "Jharkhand, Bengal measure (e.g. Ranchi)": "ઝારખંડ, બંગાળ માપ (દા.ત. રાંચી)", "Bihar and Jharkhand, Patna chain": "બિહાર અને ઝારખંડ, પટના માપ", "Assam": "આસામ", "Punjab and Haryana": "પંજાબ અને હરિયાણા", "Maharashtra, Karnataka and Telangana": "મહારાષ્ટ્ર, કર્ણાટક અને તેલંગાણા", "Kerala and Tamil Nadu": "કેરળ અને તમિલનાડુ", "Uttar Pradesh, pucca bigha": "ઉત્તર પ્રદેશ, પક્કા વીઘા", "Rajasthan, pucca bigha": "રાજસ્થાન, પક્કા વીઘા", "Rajasthan, kachha bigha": "રાજસ્થાન, કચ્ચા વીઘા", "Custom: my area’s bigha": "મારા વિસ્તારનો વીઘો", "Agri converters": "કૃષિ માપ", "Agri converter": "કૃષિ માપ", "Area": "જમીન", "Weight": "વજન", "Yield": "ઉપજ", "Region": "પ્રદેશ", "Kg in 1 maund, in your area": "તમારા વિસ્તારમાં {1} મણ = કેટલા કિલો", "Optional": "વૈકલ્પિક", "Maund sizes differ by place and trade; blank leaves maund out": "મણનું માપ જગ્યા અને વેપાર પ્રમાણે બદલાય છે; ખાલી રાખો તો મણ નહીં દેખાય", "Convert": "રૂપાંતર", "Quantity": "જથ્થો", "Unit": "એકમ", "In local units": "સ્થાનિક માપમાં", "Equals": "બરાબર", "In decimals": "ડેસિમલમાં", "Square feet": "ચોરસ ફૂટ", "Square metres": "ચોરસ મીટર", "Maund and seer": "મણ અને શેર", "Fill in the boxes above": "ઉપરના ખાના ભરો", "Fill in your area’s bigha size above": "ઉપર તમારા વિસ્તારના વીઘાનું માપ લખો", "Fill in the bigha size above": "ઉપર વીઘાનું માપ લખો", "Fill in kg in 1 maund above": "ઉપર {1} મણમાં કેટલા કિલો તે લખો", "Numbers only, please": "ફક્ત અંક લખો", "Bigha size: numbers more than 0, please": "વીઘાનું માપ: {0} થી મોટી સંખ્યા લખો", "Maund: kg more than 0, please": "મણ: {0} થી વધુ કિલો લખો", "Local units vary, even within a district. The land record (RoR, khatian) is the official area.": "એક જ જિલ્લામાં પણ સ્થાનિક માપ બદલાય છે. સત્તાવાર માપ જમીનના રેકોર્ડ (૭/૧૨) માં લખેલું છે.", "Unit conversion only. Yields and prices are what you type, not norms.": "ફક્ત એકમ રૂપાંતર. ઉપજ અને ભાવ તમે લખેલા છે, કોઈ ધોરણ નથી.", "Sq ft / bigha": "ચોરસ ફૂટ / વીઘા", "Katha / bigha": "કઠ્ઠા / વીઘા", "Chatak / katha": "છટાંક / કઠ્ઠા", "Local units → acres": "સ્થાનિક માપ → એકર", "Acres → local units": "એકર → સ્થાનિક માપ", "Acres": "એકર", "Decimals": "ડેસિમલ", "Hectares": "હેક્ટર", "Kilograms": "કિલો", "Quintals": "ક્વિન્ટલ", "Tonnes": "ટન", "Maunds": "મણ"},
-    ur: {"bigha": "بیگھہ", "katha": "کٹھا", "chatak": "چھٹانک", "dhur": "دھور", "lessa": "لیسا", "kanal": "کنال", "marla": "مرلہ", "guntha": "گنٹھا", "cent": "سینٹ", "acre": "ایکڑ", "decimal": "ڈیسمل", "hectare": "ہیکٹر", "biswa": "بسوہ", "biswansi": "بسوانسی", "sq ft": "مربع فٹ", "kg": "کلو", "quintal": "کوئنٹل", "tonne": "ٹن", "maund": "من", "seer": "سیر", "per": "/", "West Bengal": "مغربی بنگال", "Jharkhand, Bengal measure (e.g. Ranchi)": "جھارکھنڈ، بنگال پیمانہ (جیسے رانچی)", "Bihar and Jharkhand, Patna chain": "بہار اور جھارکھنڈ، پٹنہ پیمانہ", "Assam": "آسام", "Punjab and Haryana": "پنجاب اور ہریانہ", "Maharashtra, Karnataka and Telangana": "مہاراشٹر، کرناٹک اور تلنگانہ", "Kerala and Tamil Nadu": "کیرالہ اور تمل ناڈو", "Uttar Pradesh, pucca bigha": "اتر پردیش، پکا بیگھہ", "Rajasthan, pucca bigha": "راجستھان، پکا بیگھہ", "Rajasthan, kachha bigha": "راجستھان، کچا بیگھہ", "Custom: my area’s bigha": "میرے علاقے کا بیگھہ", "Agri converters": "زرعی پیمانے", "Agri converter": "زرعی پیمانے", "Area": "رقبہ", "Weight": "وزن", "Yield": "پیداوار", "Region": "علاقہ", "Kg in 1 maund, in your area": "آپ کے علاقے میں {{1}} من = کتنے کلو", "Optional": "اختیاری", "Maund sizes differ by place and trade; blank leaves maund out": "من کا پیمانہ جگہ اور تجارت کے لحاظ سے بدلتا ہے؛ خالی چھوڑیں تو من نہیں دکھے گا", "Convert": "تبدیل کریں", "Quantity": "مقدار", "Unit": "اکائی", "In local units": "مقامی پیمانے میں", "Equals": "برابر", "In decimals": "ڈیسمل میں", "Square feet": "مربع فٹ", "Square metres": "مربع میٹر", "Maund and seer": "من اور سیر", "Fill in the boxes above": "اوپر کے خانے بھریں", "Fill in your area’s bigha size above": "اوپر اپنے علاقے کے بیگھے کا پیمانہ لکھیں", "Fill in the bigha size above": "اوپر بیگھے کا پیمانہ لکھیں", "Fill in kg in 1 maund above": "اوپر لکھیں {{1}} من میں کتنے کلو", "Numbers only, please": "صرف اعداد لکھیں", "Bigha size: numbers more than 0, please": "بیگھے کا پیمانہ: {{0}} سے بڑا عدد لکھیں", "Maund: kg more than 0, please": "من: {{0}} سے زیادہ کلو لکھیں", "Local units vary, even within a district. The land record (RoR, khatian) is the official area.": "ایک ہی ضلع میں بھی مقامی پیمانے بدلتے ہیں۔ سرکاری رقبہ زمین کے ریکارڈ (خسرہ، کھتونی) میں درج رقبہ ہے۔", "Unit conversion only. Yields and prices are what you type, not norms.": "صرف اکائی کی تبدیلی۔ پیداوار اور قیمت آپ کی لکھی ہوئی ہیں، کوئی معیار نہیں۔", "Sq ft / bigha": "مربع فٹ / بیگھہ", "Katha / bigha": "کٹھا / بیگھہ", "Chatak / katha": "چھٹانک / کٹھا", "Local units → acres": "مقامی پیمانہ → ایکڑ", "Acres → local units": "ایکڑ → مقامی پیمانہ", "Acres": "ایکڑ", "Decimals": "ڈیسمل", "Hectares": "ہیکٹر", "Kilograms": "کلو", "Quintals": "کوئنٹل", "Tonnes": "ٹن", "Maunds": "من"},
+    ur: {"bigha": "بیگھہ", "katha": "کٹھا", "chatak": "چھٹانک", "dhur": "دھور", "lessa": "لیسا", "kanal": "کنال", "marla": "مرلہ", "guntha": "گنٹھا", "cent": "سینٹ", "acre": "ایکڑ", "decimal": "ڈیسمل", "hectare": "ہیکٹر", "biswa": "بسوہ", "biswansi": "بسوانسی", "sq ft": "مربع فٹ", "kg": "کلو", "quintal": "کوئنٹل", "tonne": "ٹن", "maund": "من", "seer": "سیر", "per": "/", "West Bengal": "مغربی بنگال", "Jharkhand, Bengal measure (e.g. Ranchi)": "جھارکھنڈ، بنگال پیمانہ (جیسے رانچی)", "Bihar and Jharkhand, Patna chain": "بہار اور جھارکھنڈ، پٹنہ پیمانہ", "Assam": "آسام", "Punjab and Haryana": "پنجاب اور ہریانہ", "Maharashtra, Karnataka and Telangana": "مہاراشٹر، کرناٹک اور تلنگانہ", "Kerala and Tamil Nadu": "کیرالہ اور تمل ناڈو", "Uttar Pradesh, pucca bigha": "اتر پردیش، پکا بیگھہ", "Rajasthan, pucca bigha": "راجستھان، پکا بیگھہ", "Rajasthan, kachha bigha": "راجستھان، کچا بیگھہ", "Custom: my area’s bigha": "میرے علاقے کا بیگھہ", "Agri converters": "زرعی پیمانے", "Agri converter": "زرعی پیمانے", "Area": "رقبہ", "Weight": "وزن", "Yield": "پیداوار", "Region": "علاقہ", "Kg in 1 maund, in your area": "آپ کے علاقے میں {1} من = کتنے کلو", "Optional": "اختیاری", "Maund sizes differ by place and trade; blank leaves maund out": "من کا پیمانہ جگہ اور تجارت کے لحاظ سے بدلتا ہے؛ خالی چھوڑیں تو من نہیں دکھے گا", "Convert": "تبدیل کریں", "Quantity": "مقدار", "Unit": "اکائی", "In local units": "مقامی پیمانے میں", "Equals": "برابر", "In decimals": "ڈیسمل میں", "Square feet": "مربع فٹ", "Square metres": "مربع میٹر", "Maund and seer": "من اور سیر", "Fill in the boxes above": "اوپر کے خانے بھریں", "Fill in your area’s bigha size above": "اوپر اپنے علاقے کے بیگھے کا پیمانہ لکھیں", "Fill in the bigha size above": "اوپر بیگھے کا پیمانہ لکھیں", "Fill in kg in 1 maund above": "اوپر لکھیں {1} من میں کتنے کلو", "Numbers only, please": "صرف اعداد لکھیں", "Bigha size: numbers more than 0, please": "بیگھے کا پیمانہ: {0} سے بڑا عدد لکھیں", "Maund: kg more than 0, please": "من: {0} سے زیادہ کلو لکھیں", "Local units vary, even within a district. The land record (RoR, khatian) is the official area.": "ایک ہی ضلع میں بھی مقامی پیمانے بدلتے ہیں۔ سرکاری رقبہ زمین کے ریکارڈ (خسرہ، کھتونی) میں درج رقبہ ہے۔", "Unit conversion only. Yields and prices are what you type, not norms.": "صرف اکائی کی تبدیلی۔ پیداوار اور قیمت آپ کی لکھی ہوئی ہیں، کوئی معیار نہیں۔", "Sq ft / bigha": "مربع فٹ / بیگھہ", "Katha / bigha": "کٹھا / بیگھہ", "Chatak / katha": "چھٹانک / کٹھا", "Local units → acres": "مقامی پیمانہ ← ایکڑ", "Acres → local units": "ایکڑ ← مقامی پیمانہ", "Acres": "ایکڑ", "Decimals": "ڈیسمل", "Hectares": "ہیکٹر", "Kilograms": "کلو", "Quintals": "کوئنٹل", "Tonnes": "ٹن", "Maunds": "من"},
     kn: {"bigha": "ಬಿಘಾ", "katha": "ಕಠಾ", "chatak": "ಛಟಾಕ್", "dhur": "ಧುರ್", "lessa": "ಲೆಸ್ಸಾ", "kanal": "ಕನಾಲ್", "marla": "ಮರ್ಲಾ", "guntha": "ಗುಂಟೆ", "cent": "ಸೆಂಟ್", "acre": "ಎಕರೆ", "decimal": "ಡೆಸಿಮಲ್", "hectare": "ಹೆಕ್ಟೇರ್", "biswa": "ಬಿಸ್ವಾ", "biswansi": "ಬಿಸ್ವಾನ್ಸಿ", "sq ft": "ಚದರ ಅಡಿ", "kg": "ಕಿಲೋ", "quintal": "ಕ್ವಿಂಟಾಲ್", "tonne": "ಟನ್", "maund": "ಮಣ", "seer": "ಸೇರು", "per": "/", "West Bengal": "ಪಶ್ಚಿಮ ಬಂಗಾಳ", "Jharkhand, Bengal measure (e.g. Ranchi)": "ಜಾರ್ಖಂಡ್, ಬಂಗಾಳ ಅಳತೆ (ಉದಾ. ರಾಂಚಿ)", "Bihar and Jharkhand, Patna chain": "ಬಿಹಾರ ಮತ್ತು ಜಾರ್ಖಂಡ್, ಪಾಟ್ನಾ ಅಳತೆ", "Assam": "ಅಸ್ಸಾಂ", "Punjab and Haryana": "ಪಂಜಾಬ್ ಮತ್ತು ಹರಿಯಾಣ", "Maharashtra, Karnataka and Telangana": "ಮಹಾರಾಷ್ಟ್ರ, ಕರ್ನಾಟಕ ಮತ್ತು ತೆಲಂಗಾಣ", "Kerala and Tamil Nadu": "ಕೇರಳ ಮತ್ತು ತಮಿಳುನಾಡು", "Uttar Pradesh, pucca bigha": "ಉತ್ತರ ಪ್ರದೇಶ, ಪಕ್ಕಾ ಬಿಘಾ", "Rajasthan, pucca bigha": "ರಾಜಸ್ಥಾನ, ಪಕ್ಕಾ ಬಿಘಾ", "Rajasthan, kachha bigha": "ರಾಜಸ್ಥಾನ, ಕಚ್ಚಾ ಬಿಘಾ", "Custom: my area’s bigha": "ನನ್ನ ಪ್ರದೇಶದ ಬಿಘಾ", "Agri converters": "ಕೃಷಿ ಅಳತೆ", "Agri converter": "ಕೃಷಿ ಅಳತೆ", "Area": "ವಿಸ್ತೀರ್ಣ", "Weight": "ತೂಕ", "Yield": "ಇಳುವರಿ", "Region": "ಪ್ರದೇಶ", "Kg in 1 maund, in your area": "ನಿಮ್ಮ ಪ್ರದೇಶದಲ್ಲಿ {1} ಮಣ = ಎಷ್ಟು ಕಿಲೋ", "Optional": "ಐಚ್ಛಿಕ", "Maund sizes differ by place and trade; blank leaves maund out": "ಮಣದ ಅಳತೆ ಸ್ಥಳ ಮತ್ತು ವ್ಯಾಪಾರದಂತೆ ಬದಲಾಗುತ್ತದೆ; ಖಾಲಿ ಬಿಟ್ಟರೆ ಮಣ ತೋರಿಸುವುದಿಲ್ಲ", "Convert": "ಪರಿವರ್ತಿಸಿ", "Quantity": "ಪ್ರಮಾಣ", "Unit": "ಘಟಕ", "In local units": "ಸ್ಥಳೀಯ ಅಳತೆಯಲ್ಲಿ", "Equals": "ಸಮ", "In decimals": "ಡೆಸಿಮಲ್‌ನಲ್ಲಿ", "Square feet": "ಚದರ ಅಡಿ", "Square metres": "ಚದರ ಮೀಟರ್", "Maund and seer": "ಮಣ ಮತ್ತು ಸೇರು", "Fill in the boxes above": "ಮೇಲಿನ ಪೆಟ್ಟಿಗೆಗಳನ್ನು ತುಂಬಿ", "Fill in your area’s bigha size above": "ಮೇಲೆ ನಿಮ್ಮ ಪ್ರದೇಶದ ಬಿಘಾ ಅಳತೆ ಬರೆಯಿರಿ", "Fill in the bigha size above": "ಮೇಲೆ ಬಿಘಾ ಅಳತೆ ಬರೆಯಿರಿ", "Fill in kg in 1 maund above": "ಮೇಲೆ {1} ಮಣದಲ್ಲಿ ಎಷ್ಟು ಕಿಲೋ ಎಂದು ಬರೆಯಿರಿ", "Numbers only, please": "ಅಂಕಿಗಳನ್ನು ಮಾತ್ರ ಬರೆಯಿರಿ", "Bigha size: numbers more than 0, please": "ಬಿಘಾ ಅಳತೆ: {0} ಕ್ಕಿಂತ ಹೆಚ್ಚಿನ ಸಂಖ್ಯೆ ಬರೆಯಿರಿ", "Maund: kg more than 0, please": "ಮಣ: {0} ಕ್ಕಿಂತ ಹೆಚ್ಚು ಕಿಲೋ ಬರೆಯಿರಿ", "Local units vary, even within a district. The land record (RoR, khatian) is the official area.": "ಒಂದೇ ಜಿಲ್ಲೆಯಲ್ಲೂ ಸ್ಥಳೀಯ ಅಳತೆಗಳು ಬದಲಾಗುತ್ತವೆ. ಅಧಿಕೃತ ವಿಸ್ತೀರ್ಣ ಭೂ ದಾಖಲೆಯಲ್ಲಿ (ಪಹಣಿ, ಆರ್‌ಟಿಸಿ) ಇರುವುದು.", "Unit conversion only. Yields and prices are what you type, not norms.": "ಘಟಕ ಪರಿವರ್ತನೆ ಮಾತ್ರ. ಇಳುವರಿ ಮತ್ತು ಬೆಲೆ ನೀವು ಬರೆದದ್ದು, ಮಾನದಂಡವಲ್ಲ.", "Sq ft / bigha": "ಚದರ ಅಡಿ / ಬಿಘಾ", "Katha / bigha": "ಕಠಾ / ಬಿಘಾ", "Chatak / katha": "ಛಟಾಕ್ / ಕಠಾ", "Local units → acres": "ಸ್ಥಳೀಯ ಅಳತೆ → ಎಕರೆ", "Acres → local units": "ಎಕರೆ → ಸ್ಥಳೀಯ ಅಳತೆ", "Acres": "ಎಕರೆ", "Decimals": "ಡೆಸಿಮಲ್", "Hectares": "ಹೆಕ್ಟೇರ್", "Kilograms": "ಕಿಲೋ", "Quintals": "ಕ್ವಿಂಟಾಲ್", "Tonnes": "ಟನ್", "Maunds": "ಮಣ"},
     or: {"bigha": "ବିଘା", "katha": "କଠା", "chatak": "ଛଟାକ", "dhur": "ଧୁର", "lessa": "ଲେସା", "kanal": "କନାଲ", "marla": "ମର୍ଲା", "guntha": "ଗୁଣ୍ଠ", "cent": "ସେଣ୍ଟ", "acre": "ଏକର", "decimal": "ଡିସମିଲ", "hectare": "ହେକ୍ଟର", "biswa": "ବିସ୍ୱା", "biswansi": "ବିସ୍ୱାନ୍ସି", "sq ft": "ବର୍ଗଫୁଟ", "kg": "କିଲୋ", "quintal": "କ୍ୱିଣ୍ଟାଲ", "tonne": "ଟନ", "maund": "ମହଣ", "seer": "ସେର", "per": "/", "West Bengal": "ପଶ୍ଚିମବଙ୍ଗ", "Jharkhand, Bengal measure (e.g. Ranchi)": "ଝାଡ଼ଖଣ୍ଡ, ବଙ୍ଗ ମାପ (ଯେପରି ରାଞ୍ଚି)", "Bihar and Jharkhand, Patna chain": "ବିହାର ଓ ଝାଡ଼ଖଣ୍ଡ, ପାଟଣା ମାପ", "Assam": "ଆସାମ", "Punjab and Haryana": "ପଞ୍ଜାବ ଓ ହରିୟାଣା", "Maharashtra, Karnataka and Telangana": "ମହାରାଷ୍ଟ୍ର, କର୍ଣ୍ଣାଟକ ଓ ତେଲେଙ୍ଗାନା", "Kerala and Tamil Nadu": "କେରଳ ଓ ତାମିଲନାଡୁ", "Uttar Pradesh, pucca bigha": "ଉତ୍ତର ପ୍ରଦେଶ, ପକ୍କା ବିଘା", "Rajasthan, pucca bigha": "ରାଜସ୍ଥାନ, ପକ୍କା ବିଘା", "Rajasthan, kachha bigha": "ରାଜସ୍ଥାନ, କଚ୍ଚା ବିଘା", "Custom: my area’s bigha": "ମୋ ଅଞ୍ଚଳର ବିଘା", "Agri converters": "କୃଷି ମାପ", "Agri converter": "କୃଷି ମାପ", "Area": "ଜମି ମାପ", "Weight": "ଓଜନ", "Yield": "ଅମଳ", "Region": "ଅଞ୍ଚଳ", "Kg in 1 maund, in your area": "ଆପଣଙ୍କ ଅଞ୍ଚଳରେ {1} ମହଣ = କେତେ କିଲୋ", "Optional": "ଇଚ୍ଛାଧୀନ", "Maund sizes differ by place and trade; blank leaves maund out": "ମହଣର ମାପ ସ୍ଥାନ ଓ ବେପାର ଅନୁସାରେ ଭିନ୍ନ; ଖାଲି ରଖିଲେ ମହଣ ଦେଖାଯିବ ନାହିଁ", "Convert": "ବଦଳାନ୍ତୁ", "Quantity": "ପରିମାଣ", "Unit": "ଏକକ", "In local units": "ସ୍ଥାନୀୟ ମାପରେ", "Equals": "ସମାନ", "In decimals": "ଡିସମିଲରେ", "Square feet": "ବର୍ଗଫୁଟ", "Square metres": "ବର୍ଗମିଟର", "Maund and seer": "ମହଣ ଓ ସେର", "Fill in the boxes above": "ଉପରର ଘର ପୂରଣ କରନ୍ତୁ", "Fill in your area’s bigha size above": "ଉପରେ ଆପଣଙ୍କ ଅଞ୍ଚଳର ବିଘା ମାପ ଲେଖନ୍ତୁ", "Fill in the bigha size above": "ଉପରେ ବିଘା ମାପ ଲେଖନ୍ତୁ", "Fill in kg in 1 maund above": "ଉପରେ {1} ମହଣରେ କେତେ କିଲୋ ଲେଖନ୍ତୁ", "Numbers only, please": "କେବଳ ସଂଖ୍ୟା ଲେଖନ୍ତୁ", "Bigha size: numbers more than 0, please": "ବିଘା ମାପ: {0}ରୁ ଅଧିକ ସଂଖ୍ୟା ଲେଖନ୍ତୁ", "Maund: kg more than 0, please": "ମହଣ: {0}ରୁ ଅଧିକ କିଲୋ ଲେଖନ୍ତୁ", "Local units vary, even within a district. The land record (RoR, khatian) is the official area.": "ଗୋଟିଏ ଜିଲ୍ଲାରେ ମଧ୍ୟ ସ୍ଥାନୀୟ ମାପ ଭିନ୍ନ ହୁଏ। ସରକାରୀ ମାପ ଜମି ରେକର୍ଡ (ଖତିୟାନ) ରେ ଲେଖାଥିବା ମାପ।", "Unit conversion only. Yields and prices are what you type, not norms.": "କେବଳ ଏକକ ବଦଳ। ଅମଳ ଓ ଦର ଆପଣ ଲେଖିଥିବା, କୌଣସି ମାନକ ନୁହେଁ।", "Sq ft / bigha": "ବର୍ଗଫୁଟ / ବିଘା", "Katha / bigha": "କଠା / ବିଘା", "Chatak / katha": "ଛଟାକ / କଠା", "Local units → acres": "ସ୍ଥାନୀୟ ମାପ → ଏକର", "Acres → local units": "ଏକର → ସ୍ଥାନୀୟ ମାପ", "Acres": "ଏକର", "Decimals": "ଡିସମିଲ", "Hectares": "ହେକ୍ଟର", "Kilograms": "କିଲୋ", "Quintals": "କ୍ୱିଣ୍ଟାଲ", "Tonnes": "ଟନ", "Maunds": "ମହଣ"},
     ml: {"bigha": "ബിഘ", "katha": "കഠ", "chatak": "ഛടാക്", "dhur": "ധുർ", "lessa": "ലെസ്സ", "kanal": "കനാൽ", "marla": "മർല", "guntha": "ഗുണ്ട", "cent": "സെന്റ്", "acre": "ഏക്കർ", "decimal": "ഡെസിമൽ", "hectare": "ഹെക്ടർ", "biswa": "ബിസ്വ", "biswansi": "ബിസ്വാൻസി", "sq ft": "ചതുരശ്ര അടി", "kg": "കിലോ", "quintal": "ക്വിന്റൽ", "tonne": "ടൺ", "maund": "മൗണ്ട്", "seer": "സേർ", "per": "/", "West Bengal": "പശ്ചിമ ബംഗാൾ", "Jharkhand, Bengal measure (e.g. Ranchi)": "ജാർഖണ്ഡ്, ബംഗാൾ അളവ് (ഉദാ. റാഞ്ചി)", "Bihar and Jharkhand, Patna chain": "ബിഹാർ, ജാർഖണ്ഡ്, പട്ന അളവ്", "Assam": "അസം", "Punjab and Haryana": "പഞ്ചാബ്, ഹരിയാന", "Maharashtra, Karnataka and Telangana": "മഹാരാഷ്ട്ര, കർണാടക, തെലങ്കാന", "Kerala and Tamil Nadu": "കേരളം, തമിഴ്നാട്", "Uttar Pradesh, pucca bigha": "ഉത്തർ പ്രദേശ്, പക്കാ ബിഘ", "Rajasthan, pucca bigha": "രാജസ്ഥാൻ, പക്കാ ബിഘ", "Rajasthan, kachha bigha": "രാജസ്ഥാൻ, കച്ചാ ബിഘ", "Custom: my area’s bigha": "എന്റെ പ്രദേശത്തെ ബിഘ", "Agri converters": "കൃഷി അളവുകൾ", "Agri converter": "കൃഷി അളവുകൾ", "Area": "വിസ്തീർണം", "Weight": "തൂക്കം", "Yield": "വിളവ്", "Region": "പ്രദേശം", "Kg in 1 maund, in your area": "നിങ്ങളുടെ പ്രദേശത്ത് {1} മൗണ്ട് = എത്ര കിലോ", "Optional": "ഐച്ഛികം", "Maund sizes differ by place and trade; blank leaves maund out": "മൗണ്ടിന്റെ തൂക്കം സ്ഥലവും കച്ചവടവും അനുസരിച്ച് മാറും; ഒഴിച്ചിട്ടാൽ മൗണ്ട് കാണിക്കില്ല", "Convert": "മാറ്റുക", "Quantity": "അളവ്", "Unit": "യൂണിറ്റ്", "In local units": "പ്രാദേശിക അളവിൽ", "Equals": "തുല്യം", "In decimals": "ഡെസിമലിൽ", "Square feet": "ചതുരശ്ര അടി", "Square metres": "ചതുരശ്ര മീറ്റർ", "Maund and seer": "മൗണ്ടും സേറും", "Fill in the boxes above": "മുകളിലെ കള്ളികൾ പൂരിപ്പിക്കുക", "Fill in your area’s bigha size above": "മുകളിൽ നിങ്ങളുടെ പ്രദേശത്തെ ബിഘയുടെ അളവ് എഴുതുക", "Fill in the bigha size above": "മുകളിൽ ബിഘയുടെ അളവ് എഴുതുക", "Fill in kg in 1 maund above": "മുകളിൽ {1} മൗണ്ടിൽ എത്ര കിലോ എന്ന് എഴുതുക", "Numbers only, please": "അക്കങ്ങൾ മാത്രം എഴുതുക", "Bigha size: numbers more than 0, please": "ബിഘയുടെ അളവ്: {0}-ൽ കൂടുതലുള്ള സംഖ്യ എഴുതുക", "Maund: kg more than 0, please": "മൗണ്ട്: {0}-ൽ കൂടുതൽ കിലോ എഴുതുക", "Local units vary, even within a district. The land record (RoR, khatian) is the official area.": "ഒരേ ജില്ലയിൽ പോലും പ്രാദേശിക അളവുകൾ മാറും. ഔദ്യോഗിക വിസ്തീർണം ഭൂരേഖയിൽ (തണ്ടപ്പേർ) ഉള്ളതാണ്.", "Unit conversion only. Yields and prices are what you type, not norms.": "യൂണിറ്റ് മാറ്റം മാത്രം. വിളവും വിലയും നിങ്ങൾ എഴുതിയതാണ്, മാനദണ്ഡമല്ല.", "Sq ft / bigha": "ചതുരശ്ര അടി / ബിഘ", "Katha / bigha": "കഠ / ബിഘ", "Chatak / katha": "ഛടാക് / കഠ", "Local units → acres": "പ്രാദേശിക അളവ് → ഏക്കർ", "Acres → local units": "ഏക്കർ → പ്രാദേശിക അളവ്", "Acres": "ഏക്കർ", "Decimals": "ഡെസിമൽ", "Hectares": "ഹെക്ടർ", "Kilograms": "കിലോ", "Quintals": "ക്വിന്റൽ", "Tonnes": "ടൺ", "Maunds": "മൗണ്ട്"},
     pa: {"bigha": "ਵਿੱਘਾ", "katha": "ਕੱਠਾ", "chatak": "ਛਟਾਂਕ", "dhur": "ਧੁਰ", "lessa": "ਲੇਸਾ", "kanal": "ਕਨਾਲ", "marla": "ਮਰਲਾ", "guntha": "ਗੁੰਠਾ", "cent": "ਸੈਂਟ", "acre": "ਏਕੜ", "decimal": "ਡੈਸੀਮਲ", "hectare": "ਹੈਕਟੇਅਰ", "biswa": "ਬਿਸਵਾ", "biswansi": "ਬਿਸਵਾਂਸੀ", "sq ft": "ਵਰਗ ਫੁੱਟ", "kg": "ਕਿੱਲੋ", "quintal": "ਕੁਇੰਟਲ", "tonne": "ਟਨ", "maund": "ਮਣ", "seer": "ਸੇਰ", "per": "/", "West Bengal": "ਪੱਛਮੀ ਬੰਗਾਲ", "Jharkhand, Bengal measure (e.g. Ranchi)": "ਝਾਰਖੰਡ, ਬੰਗਾਲ ਮਾਪ (ਜਿਵੇਂ ਰਾਂਚੀ)", "Bihar and Jharkhand, Patna chain": "ਬਿਹਾਰ ਅਤੇ ਝਾਰਖੰਡ, ਪਟਨਾ ਮਾਪ", "Assam": "ਅਸਾਮ", "Punjab and Haryana": "ਪੰਜਾਬ ਅਤੇ ਹਰਿਆਣਾ", "Maharashtra, Karnataka and Telangana": "ਮਹਾਰਾਸ਼ਟਰ, ਕਰਨਾਟਕ ਅਤੇ ਤੇਲੰਗਾਨਾ", "Kerala and Tamil Nadu": "ਕੇਰਲ ਅਤੇ ਤਾਮਿਲਨਾਡੂ", "Uttar Pradesh, pucca bigha": "ਉੱਤਰ ਪ੍ਰਦੇਸ਼, ਪੱਕਾ ਵਿੱਘਾ", "Rajasthan, pucca bigha": "ਰਾਜਸਥਾਨ, ਪੱਕਾ ਵਿੱਘਾ", "Rajasthan, kachha bigha": "ਰਾਜਸਥਾਨ, ਕੱਚਾ ਵਿੱਘਾ", "Custom: my area’s bigha": "ਮੇਰੇ ਇਲਾਕੇ ਦਾ ਵਿੱਘਾ", "Agri converters": "ਖੇਤੀ ਮਾਪ", "Agri converter": "ਖੇਤੀ ਮਾਪ", "Area": "ਰਕਬਾ", "Weight": "ਵਜ਼ਨ", "Yield": "ਝਾੜ", "Region": "ਖੇਤਰ", "Kg in 1 maund, in your area": "ਤੁਹਾਡੇ ਇਲਾਕੇ ਵਿੱਚ {1} ਮਣ = ਕਿੰਨੇ ਕਿੱਲੋ", "Optional": "ਵਿਕਲਪਿਕ", "Maund sizes differ by place and trade; blank leaves maund out": "ਮਣ ਦਾ ਮਾਪ ਥਾਂ ਅਤੇ ਵਪਾਰ ਅਨੁਸਾਰ ਬਦਲਦਾ ਹੈ; ਖਾਲੀ ਛੱਡੋ ਤਾਂ ਮਣ ਨਹੀਂ ਦਿਖੇਗਾ", "Convert": "ਬਦਲੋ", "Quantity": "ਮਾਤਰਾ", "Unit": "ਇਕਾਈ", "In local units": "ਸਥਾਨਕ ਮਾਪ ਵਿੱਚ", "Equals": "ਬਰਾਬਰ", "In decimals": "ਡੈਸੀਮਲ ਵਿੱਚ", "Square feet": "ਵਰਗ ਫੁੱਟ", "Square metres": "ਵਰਗ ਮੀਟਰ", "Maund and seer": "ਮਣ ਅਤੇ ਸੇਰ", "Fill in the boxes above": "ਉੱਪਰਲੇ ਖਾਨੇ ਭਰੋ", "Fill in your area’s bigha size above": "ਉੱਪਰ ਆਪਣੇ ਇਲਾਕੇ ਦੇ ਵਿੱਘੇ ਦਾ ਮਾਪ ਲਿਖੋ", "Fill in the bigha size above": "ਉੱਪਰ ਵਿੱਘੇ ਦਾ ਮਾਪ ਲਿਖੋ", "Fill in kg in 1 maund above": "ਉੱਪਰ ਲਿਖੋ {1} ਮਣ ਵਿੱਚ ਕਿੰਨੇ ਕਿੱਲੋ", "Numbers only, please": "ਸਿਰਫ਼ ਅੰਕ ਲਿਖੋ", "Bigha size: numbers more than 0, please": "ਵਿੱਘੇ ਦਾ ਮਾਪ: {0} ਤੋਂ ਵੱਡੀ ਗਿਣਤੀ ਲਿਖੋ", "Maund: kg more than 0, please": "ਮਣ: {0} ਤੋਂ ਵੱਧ ਕਿੱਲੋ ਲਿਖੋ", "Local units vary, even within a district. The land record (RoR, khatian) is the official area.": "ਇੱਕੋ ਜ਼ਿਲ੍ਹੇ ਵਿੱਚ ਵੀ ਸਥਾਨਕ ਮਾਪ ਬਦਲਦੇ ਹਨ। ਸਰਕਾਰੀ ਰਕਬਾ ਜ਼ਮੀਨੀ ਰਿਕਾਰਡ (ਜਮ੍ਹਾਂਬੰਦੀ, ਫ਼ਰਦ) ਵਾਲਾ ਹੈ।", "Unit conversion only. Yields and prices are what you type, not norms.": "ਸਿਰਫ਼ ਇਕਾਈ ਬਦਲੀ। ਝਾੜ ਅਤੇ ਭਾਅ ਤੁਹਾਡੇ ਲਿਖੇ ਹਨ, ਕੋਈ ਮਿਆਰ ਨਹੀਂ।", "Sq ft / bigha": "ਵਰਗ ਫੁੱਟ / ਵਿੱਘਾ", "Katha / bigha": "ਕੱਠਾ / ਵਿੱਘਾ", "Chatak / katha": "ਛਟਾਂਕ / ਕੱਠਾ", "Local units → acres": "ਸਥਾਨਕ ਮਾਪ → ਏਕੜ", "Acres → local units": "ਏਕੜ → ਸਥਾਨਕ ਮਾਪ", "Acres": "ਏਕੜ", "Decimals": "ਡੈਸੀਮਲ", "Hectares": "ਹੈਕਟੇਅਰ", "Kilograms": "ਕਿੱਲੋ", "Quintals": "ਕੁਇੰਟਲ", "Tonnes": "ਟਨ", "Maunds": "ਮਣ"},
-    as: {"bigha": "বিঘা", "katha": "কঠা", "chatak": "ছটাক", "dhur": "ধুৰ", "lessa": "লেচা", "kanal": "কানাল", "marla": "মাৰলা", "guntha": "গুণ্ঠা", "cent": "চেণ্ট", "acre": "একৰ", "decimal": "ডেচিমেল", "hectare": "হেক্টৰ", "biswa": "বিছৱা", "biswansi": "বিছৱাংচি", "sq ft": "বৰ্গফুট", "kg": "কিলো", "quintal": "কুইণ্টল", "tonne": "টন", "maund": "মোন", "seer": "সেৰ", "per": "/", "West Bengal": "পশ্চিমবংগ", "Jharkhand, Bengal measure (e.g. Ranchi)": "ঝাৰখণ্ড, বংগ জোখ (যেনে ৰাঁচী)", "Bihar and Jharkhand, Patna chain": "বিহাৰ আৰু ঝাৰখণ্ড, পাটনা জোখ", "Assam": "অসম", "Punjab and Haryana": "পাঞ্জাব আৰু হাৰিয়ানা", "Maharashtra, Karnataka and Telangana": "মহাৰাষ্ট্ৰ, কৰ্ণাটক আৰু তেলেংগানা", "Kerala and Tamil Nadu": "কেৰালা আৰু তামিলনাডু", "Uttar Pradesh, pucca bigha": "উত্তৰ প্ৰদেশ, পকা বিঘা", "Rajasthan, pucca bigha": "ৰাজস্থান, পকা বিঘা", "Rajasthan, kachha bigha": "ৰাজস্থান, কেঁচা বিঘা", "Custom: my area’s bigha": "মোৰ অঞ্চলৰ বিঘা", "Agri converters": "কৃষি জোখ", "Agri converter": "কৃষি জোখ", "Area": "মাটিৰ জোখ", "Weight": "ওজন", "Yield": "উৎপাদন", "Region": "অঞ্চল", "Kg in 1 maund, in your area": "আপোনাৰ অঞ্চলত {{1}} মোন = কিমান কিলো", "Optional": "ঐচ্ছিক", "Maund sizes differ by place and trade; blank leaves maund out": "মোনৰ জোখ ঠাই আৰু ব্যৱসায় অনুসৰি বেলেগ; খালী ৰাখিলে মোন দেখুওৱা নহ’ব", "Convert": "ৰূপান্তৰ", "Quantity": "পৰিমাণ", "Unit": "একক", "In local units": "স্থানীয় জোখত", "Equals": "সমান", "In decimals": "ডেচিমেলত", "Square feet": "বৰ্গফুট", "Square metres": "বৰ্গমিটাৰ", "Maund and seer": "মোন আৰু সেৰ", "Fill in the boxes above": "ওপৰৰ ঘৰবোৰ পূৰণ কৰক", "Fill in your area’s bigha size above": "ওপৰত আপোনাৰ অঞ্চলৰ বিঘাৰ জোখ লিখক", "Fill in the bigha size above": "ওপৰত বিঘাৰ জোখ লিখক", "Fill in kg in 1 maund above": "ওপৰত {{1}} মোনত কিমান কিলো লিখক", "Numbers only, please": "কেৱল সংখ্যা লিখক", "Bigha size: numbers more than 0, please": "বিঘাৰ জোখ: {{0}} তকৈ বেছি সংখ্যা লিখক", "Maund: kg more than 0, please": "মোন: {{0}} তকৈ বেছি কিলো লিখক", "Local units vary, even within a district. The land record (RoR, khatian) is the official area.": "একেখন জিলাতো স্থানীয় জোখ বেলেগ হ’ব পাৰে। চৰকাৰী জোখ মাটিৰ নথিত (জমাবন্দী, পট্টা) লিখা জোখ।", "Unit conversion only. Yields and prices are what you type, not norms.": "কেৱল একক ৰূপান্তৰ। উৎপাদন আৰু দাম আপুনি লিখা, কোনো মানদণ্ড নহয়।", "Sq ft / bigha": "বৰ্গফুট / বিঘা", "Katha / bigha": "কঠা / বিঘা", "Chatak / katha": "ছটাক / কঠা", "Local units → acres": "স্থানীয় জোখ → একৰ", "Acres → local units": "একৰ → স্থানীয় জোখ", "Acres": "একৰ", "Decimals": "ডেচিমেল", "Hectares": "হেক্টৰ", "Kilograms": "কিলো", "Quintals": "কুইণ্টল", "Tonnes": "টন", "Maunds": "মোন"},
+    as: {"bigha": "বিঘা", "katha": "কঠা", "chatak": "ছটাক", "dhur": "ধুৰ", "lessa": "লেচা", "kanal": "কানাল", "marla": "মাৰলা", "guntha": "গুণ্ঠা", "cent": "চেণ্ট", "acre": "একৰ", "decimal": "ডেচিমেল", "hectare": "হেক্টৰ", "biswa": "বিছৱা", "biswansi": "বিছৱাংচি", "sq ft": "বৰ্গফুট", "kg": "কিলো", "quintal": "কুইণ্টল", "tonne": "টন", "maund": "মোন", "seer": "সেৰ", "per": "/", "West Bengal": "পশ্চিমবংগ", "Jharkhand, Bengal measure (e.g. Ranchi)": "ঝাৰখণ্ড, বংগ জোখ (যেনে ৰাঁচী)", "Bihar and Jharkhand, Patna chain": "বিহাৰ আৰু ঝাৰখণ্ড, পাটনা জোখ", "Assam": "অসম", "Punjab and Haryana": "পাঞ্জাব আৰু হাৰিয়ানা", "Maharashtra, Karnataka and Telangana": "মহাৰাষ্ট্ৰ, কৰ্ণাটক আৰু তেলেংগানা", "Kerala and Tamil Nadu": "কেৰালা আৰু তামিলনাডু", "Uttar Pradesh, pucca bigha": "উত্তৰ প্ৰদেশ, পকা বিঘা", "Rajasthan, pucca bigha": "ৰাজস্থান, পকা বিঘা", "Rajasthan, kachha bigha": "ৰাজস্থান, কেঁচা বিঘা", "Custom: my area’s bigha": "মোৰ অঞ্চলৰ বিঘা", "Agri converters": "কৃষি জোখ", "Agri converter": "কৃষি জোখ", "Area": "মাটিৰ জোখ", "Weight": "ওজন", "Yield": "উৎপাদন", "Region": "অঞ্চল", "Kg in 1 maund, in your area": "আপোনাৰ অঞ্চলত {1} মোন = কিমান কিলো", "Optional": "ঐচ্ছিক", "Maund sizes differ by place and trade; blank leaves maund out": "মোনৰ জোখ ঠাই আৰু ব্যৱসায় অনুসৰি বেলেগ; খালী ৰাখিলে মোন দেখুওৱা নহ’ব", "Convert": "ৰূপান্তৰ", "Quantity": "পৰিমাণ", "Unit": "একক", "In local units": "স্থানীয় জোখত", "Equals": "সমান", "In decimals": "ডেচিমেলত", "Square feet": "বৰ্গফুট", "Square metres": "বৰ্গমিটাৰ", "Maund and seer": "মোন আৰু সেৰ", "Fill in the boxes above": "ওপৰৰ ঘৰবোৰ পূৰণ কৰক", "Fill in your area’s bigha size above": "ওপৰত আপোনাৰ অঞ্চলৰ বিঘাৰ জোখ লিখক", "Fill in the bigha size above": "ওপৰত বিঘাৰ জোখ লিখক", "Fill in kg in 1 maund above": "ওপৰত {1} মোনত কিমান কিলো লিখক", "Numbers only, please": "কেৱল সংখ্যা লিখক", "Bigha size: numbers more than 0, please": "বিঘাৰ জোখ: {0} তকৈ বেছি সংখ্যা লিখক", "Maund: kg more than 0, please": "মোন: {0} তকৈ বেছি কিলো লিখক", "Local units vary, even within a district. The land record (RoR, khatian) is the official area.": "একেখন জিলাতো স্থানীয় জোখ বেলেগ হ’ব পাৰে। চৰকাৰী জোখ মাটিৰ নথিত (জমাবন্দী, পট্টা) লিখা জোখ।", "Unit conversion only. Yields and prices are what you type, not norms.": "কেৱল একক ৰূপান্তৰ। উৎপাদন আৰু দাম আপুনি লিখা, কোনো মানদণ্ড নহয়।", "Sq ft / bigha": "বৰ্গফুট / বিঘা", "Katha / bigha": "কঠা / বিঘা", "Chatak / katha": "ছটাক / কঠা", "Local units → acres": "স্থানীয় জোখ → একৰ", "Acres → local units": "একৰ → স্থানীয় জোখ", "Acres": "একৰ", "Decimals": "ডেচিমেল", "Hectares": "হেক্টৰ", "Kilograms": "কিলো", "Quintals": "কুইণ্টল", "Tonnes": "টন", "Maunds": "মোন"},
   };
   // Finance, and the Basic messages, in the same languages and with the same English beneath
   const UI_T = {
@@ -2430,7 +2443,26 @@
     pa: {"EMI": "ਈਐਮਆਈ", "Flat": "ਫਲੈਟ", "Interest": "ਵਿਆਜ", "GST": "ਜੀਐਸਟੀ", "Age": "ਉਮਰ", "Loan amount": "ਕਰਜ਼ੇ ਦੀ ਰਕਮ", "Tenure": "ਮਿਆਦ", "Instalment every": "ਕਿਸ਼ਤ ਹਰ", "Month": "ਮਹੀਨੇ", "Quarter": "ਤਿਮਾਹੀ", "Half-year": "ਛਿਮਾਹੀ", "Year": "ਸਾਲ", "Loan amount (₹)": "ਕਰਜ਼ੇ ਦੀ ਰਕਮ (₹)", "Interest (% a year)": "ਵਿਆਜ (% ਸਾਲਾਨਾ)", "Tenure (months)": "ਮਿਆਦ (ਮਹੀਨੇ)", "Flat → reducing": "ਫਲੈਟ → ਘਟਦੀ", "Reducing → flat": "ਘਟਦੀ → ਫਲੈਟ", "Flat rate (% a year)": "ਫਲੈਟ ਦਰ (% ਸਾਲਾਨਾ)", "Reducing rate (% a year)": "ਘਟਦੀ ਦਰ (% ਸਾਲਾਨਾ)", "Principal (₹)": "ਮੂਲ (₹)", "Days": "ਦਿਨ", "Or from date": "ਜਾਂ ਇਸ ਤਾਰੀਖ ਤੋਂ", "To date": "ਇਸ ਤਾਰੀਖ ਤੱਕ", "Add GST": "ਜੀਐਸਟੀ ਜੋੜੋ", "Remove GST": "ਜੀਐਸਟੀ ਹਟਾਓ", "Amount before GST (₹)": "ਜੀਐਸਟੀ ਤੋਂ ਪਹਿਲਾਂ ਰਕਮ (₹)", "Amount with GST (₹)": "ਜੀਐਸਟੀ ਸਮੇਤ ਰਕਮ (₹)", "GST rate (%)": "ਜੀਐਸਟੀ ਦਰ (%)", "Date of birth": "ਜਨਮ ਤਾਰੀਖ", "Loan start": "ਕਰਜ਼ਾ ਸ਼ੁਰੂ", "Blank: today": "ਖਾਲੀ: ਅੱਜ", "For personal reference only. Use your bank's systems for official figures.": "ਸਿਰਫ਼ ਨਿੱਜੀ ਹਵਾਲੇ ਲਈ। ਅਧਿਕਾਰਤ ਅੰਕੜਿਆਂ ਲਈ ਆਪਣੇ ਬੈਂਕ ਦਾ ਸਿਸਟਮ ਵਰਤੋ।", "Work out": "ਪਤਾ ਕਰੋ", "Quarterly instalment": "ਤਿਮਾਹੀ ਕਿਸ਼ਤ", "Half-yearly instalment": "ਛਿਮਾਹੀ ਕਿਸ਼ਤ", "Yearly instalment": "ਸਾਲਾਨਾ ਕਿਸ਼ਤ", "monthly": "ਮਾਸਿਕ", "quarterly": "ਤਿਮਾਹੀ", "half-yearly": "ਛਿਮਾਹੀ", "yearly": "ਸਾਲਾਨਾ", "a month": "ਪ੍ਰਤੀ ਮਹੀਨਾ", "a quarter": "ਪ੍ਰਤੀ ਤਿਮਾਹੀ", "a half-year": "ਪ੍ਰਤੀ ਛਿਮਾਹੀ", "a year": "ਪ੍ਰਤੀ ਸਾਲ", "EMI (₹ a month)": "ਈਐਮਆਈ (₹ ਪ੍ਰਤੀ ਮਹੀਨਾ)", "Instalment (₹ a quarter)": "ਕਿਸ਼ਤ (₹ ਪ੍ਰਤੀ ਤਿਮਾਹੀ)", "Instalment (₹ a half-year)": "ਕਿਸ਼ਤ (₹ ਪ੍ਰਤੀ ਛਿਮਾਹੀ)", "Instalment (₹ a year)": "ਕਿਸ਼ਤ (₹ ਪ੍ਰਤੀ ਸਾਲ)", "Interest should be between $1 and $2": "ਵਿਆਜ $1 ਤੋਂ $2 ਦੇ ਵਿਚਕਾਰ ਹੋਣਾ ਚਾਹੀਦਾ ਹੈ", "The rate should be between $1 and $2": "ਦਰ $1 ਤੋਂ $2 ਦੇ ਵਿਚਕਾਰ ਹੋਣੀ ਚਾਹੀਦੀ ਹੈ", "GST should be between $1 and $2": "ਜੀਐਸਟੀ $1 ਤੋਂ $2 ਦੇ ਵਿਚਕਾਰ ਹੋਣਾ ਚਾਹੀਦਾ ਹੈ", "Tenure: whole months, from $1 to $2": "ਮਿਆਦ: ਪੂਰੇ ਮਹੀਨੇ, $1 ਤੋਂ $2", "Amounts should be more than $1": "ਰਕਮ $1 ਤੋਂ ਵੱਧ ਹੋਣੀ ਚਾਹੀਦੀ ਹੈ", "Tenure: for $1 instalments, a multiple of $2 months": "ਮਿਆਦ: $1 ਕਿਸ਼ਤਾਂ ਲਈ $2 ਮਹੀਨਿਆਂ ਦਾ ਗੁਣਜ", "Rate for each instalment": "ਹਰ ਕਿਸ਼ਤ ਦੀ ਦਰ", "Instalments": "ਕਿਸ਼ਤਾਂ", "Total interest": "ਕੁੱਲ ਵਿਆਜ", "Total payable": "ਕੁੱਲ ਦੇਣਯੋਗ", "This instalment doesn't cover the interest. It needs to be more than $1 $2.": "ਇਹ ਕਿਸ਼ਤ ਵਿਆਜ ਵੀ ਪੂਰਾ ਨਹੀਂ ਕਰਦੀ। ਇਹ $2 $1 ਤੋਂ ਵੱਧ ਹੋਣੀ ਚਾਹੀਦੀ ਹੈ।", "That would take more than $1 years": "ਇਸ ਵਿੱਚ $1 ਸਾਲ ਤੋਂ ਵੱਧ ਲੱਗਣਗੇ", "Last EMI": "ਆਖਰੀ ਈਐਮਆਈ", "Last instalment": "ਆਖਰੀ ਕਿਸ਼ਤ", "$1 year": "$1 ਸਾਲ", "$1 years": "$1 ਸਾਲ", "$1 month": "$1 ਮਹੀਨਾ", "$1 months": "$1 ਮਹੀਨੇ", "Reducing rate, a year": "ਘਟਦੀ ਦਰ, ਸਾਲਾਨਾ", "Flat rate, a year": "ਫਲੈਟ ਦਰ, ਸਾਲਾਨਾ", "EMI per ₹$1 lakh": "₹$1 ਲੱਖ 'ਤੇ ਈਐਮਆਈ", "Interest per ₹$1 lakh": "₹$1 ਲੱਖ 'ਤੇ ਵਿਆਜ", "Days: a whole number, up to $1": "ਦਿਨ: ਪੂਰੀ ਸੰਖਿਆ, $1 ਤੱਕ", "Interest for $1 day": "$1 ਦਿਨ ਦਾ ਵਿਆਜ", "Interest for $1 days": "$1 ਦਿਨਾਂ ਦਾ ਵਿਆਜ", "Principal + interest": "ਮੂਲ + ਵਿਆਜ", "Basis": "ਆਧਾਰ", "Simple, $1-day year": "ਸਾਧਾਰਨ, $1 ਦਿਨਾਂ ਦਾ ਸਾਲ", "Dates: pick them from the calendar": "ਤਾਰੀਖਾਂ ਕੈਲੰਡਰ ਤੋਂ ਚੁਣੋ", "The date of birth should be before the loan start": "ਜਨਮ ਤਾਰੀਖ ਕਰਜ਼ਾ ਸ਼ੁਰੂ ਹੋਣ ਤੋਂ ਪਹਿਲਾਂ ਹੋਣੀ ਚਾਹੀਦੀ ਹੈ", "Age at the last instalment": "ਆਖਰੀ ਕਿਸ਼ਤ ਵੇਲੇ ਉਮਰ", "Last instalment about $1": "ਆਖਰੀ ਕਿਸ਼ਤ ਲਗਭਗ $1", "Age at loan start": "ਕਰਜ਼ਾ ਸ਼ੁਰੂ ਵੇਲੇ ਉਮਰ", "$1 (today)": "$1 (ਅੱਜ)", "Last instalment $1 months after the start": "ਸ਼ੁਰੂ ਤੋਂ $1 ਮਹੀਨੇ ਬਾਅਦ ਆਖਰੀ ਕਿਸ਼ਤ", "Amount with GST": "ਜੀਐਸਟੀ ਸਮੇਤ ਰਕਮ", "Amount before GST": "ਜੀਐਸਟੀ ਤੋਂ ਪਹਿਲਾਂ ਰਕਮ", "GST included": "ਸ਼ਾਮਲ ਜੀਐਸਟੀ", "Can't divide by $1": "$1 ਨਾਲ ਭਾਗ ਨਹੀਂ ਹੋ ਸਕਦਾ", "Not defined": "ਪਰਿਭਾਸ਼ਿਤ ਨਹੀਂ", "Number too large": "ਸੰਖਿਆ ਬਹੁਤ ਵੱਡੀ", "Error": "ਗਲਤੀ", "Digits": "ਅੰਕ", "Repayment schedule": "ਕਿਸ਼ਤਾਂ ਦਾ ਵੇਰਵਾ", "No.": "ਕ੍ਰਮ", "Principal": "ਮੂਲ", "Balance": "ਬਕਾਇਆ", "Share": "ਸਾਂਝਾ ਕਰੋ", "Copied": "ਕਾਪੀ ਹੋ ਗਿਆ", "Worked out on ringcalc": "ringcalc ’ਤੇ ਹਿਸਾਬ ਲਾਇਆ"},
     as: {"EMI": "ইএমআই", "Flat": "ফ্লেট", "Interest": "সুত", "GST": "জিএছটি", "Age": "বয়স", "Loan amount": "ঋণৰ পৰিমাণ", "Tenure": "ম্যাদ", "Instalment every": "কিস্তি প্ৰতি", "Month": "মাহ", "Quarter": "তিনিমহীয়া", "Half-year": "ছমহীয়া", "Year": "বছৰ", "Loan amount (₹)": "ঋণৰ পৰিমাণ (₹)", "Interest (% a year)": "সুত (% বাৰ্ষিক)", "Tenure (months)": "ম্যাদ (মাহ)", "Flat → reducing": "ফ্লেট → হ্ৰাসমান", "Reducing → flat": "হ্ৰাসমান → ফ্লেট", "Flat rate (% a year)": "ফ্লেট হাৰ (% বাৰ্ষিক)", "Reducing rate (% a year)": "হ্ৰাসমান হাৰ (% বাৰ্ষিক)", "Principal (₹)": "মূলধন (₹)", "Days": "দিন", "Or from date": "বা এই তাৰিখৰ পৰা", "To date": "এই তাৰিখলৈ", "Add GST": "জিএছটি যোগ কৰক", "Remove GST": "জিএছটি বাদ দিয়ক", "Amount before GST (₹)": "জিএছটিৰ আগৰ পৰিমাণ (₹)", "Amount with GST (₹)": "জিএছটিসহ পৰিমাণ (₹)", "GST rate (%)": "জিএছটিৰ হাৰ (%)", "Date of birth": "জন্ম তাৰিখ", "Loan start": "ঋণ আৰম্ভ", "Blank: today": "খালী: আজি", "For personal reference only. Use your bank's systems for official figures.": "কেৱল ব্যক্তিগত প্ৰসংগৰ বাবে। আনুষ্ঠানিক হিচাপৰ বাবে আপোনাৰ বেংকৰ ব্যৱস্থা ব্যৱহাৰ কৰক।", "Work out": "উলিয়াওক", "Quarterly instalment": "তিনিমহীয়া কিস্তি", "Half-yearly instalment": "ছমহীয়া কিস্তি", "Yearly instalment": "বাৰ্ষিক কিস্তি", "monthly": "মাহেকীয়া", "quarterly": "তিনিমহীয়া", "half-yearly": "ছমহীয়া", "yearly": "বাৰ্ষিক", "a month": "প্ৰতি মাহে", "a quarter": "প্ৰতি তিনি মাহে", "a half-year": "প্ৰতি ছয় মাহে", "a year": "প্ৰতি বছৰে", "EMI (₹ a month)": "ইএমআই (₹ প্ৰতি মাহে)", "Instalment (₹ a quarter)": "কিস্তি (₹ প্ৰতি তিনি মাহে)", "Instalment (₹ a half-year)": "কিস্তি (₹ প্ৰতি ছয় মাহে)", "Instalment (₹ a year)": "কিস্তি (₹ প্ৰতি বছৰে)", "Interest should be between $1 and $2": "সুত $1 ৰ পৰা $2 ৰ ভিতৰত হ'ব লাগে", "The rate should be between $1 and $2": "হাৰ $1 ৰ পৰা $2 ৰ ভিতৰত হ'ব লাগে", "GST should be between $1 and $2": "জিএছটি $1 ৰ পৰা $2 ৰ ভিতৰত হ'ব লাগে", "Tenure: whole months, from $1 to $2": "ম্যাদ: সম্পূৰ্ণ মাহ, $1 ৰ পৰা $2", "Amounts should be more than $1": "পৰিমাণ $1 তকৈ বেছি হ'ব লাগে", "Tenure: for $1 instalments, a multiple of $2 months": "ম্যাদ: $1 কিস্তিৰ বাবে $2 মাহৰ গুণিতক", "Rate for each instalment": "প্ৰতিটো কিস্তিৰ হাৰ", "Instalments": "কিস্তিৰ সংখ্যা", "Total interest": "মুঠ সুত", "Total payable": "মুঠ দেয়", "This instalment doesn't cover the interest. It needs to be more than $1 $2.": "এই কিস্তিয়ে সুতো পূৰণ নকৰে। ই $2 $1 তকৈ বেছি হ'ব লাগে।", "That would take more than $1 years": "ইয়াত $1 বছৰতকৈ বেছি লাগিব", "Last EMI": "শেষ ইএমআই", "Last instalment": "শেষ কিস্তি", "$1 year": "$1 বছৰ", "$1 years": "$1 বছৰ", "$1 month": "$1 মাহ", "$1 months": "$1 মাহ", "Reducing rate, a year": "হ্ৰাসমান হাৰ, বাৰ্ষিক", "Flat rate, a year": "ফ্লেট হাৰ, বাৰ্ষিক", "EMI per ₹$1 lakh": "₹$1 লাখত ইএমআই", "Interest per ₹$1 lakh": "₹$1 লাখত সুত", "Days: a whole number, up to $1": "দিন: পূৰ্ণ সংখ্যা, $1 লৈকে", "Interest for $1 day": "$1 দিনৰ সুত", "Interest for $1 days": "$1 দিনৰ সুত", "Principal + interest": "মূলধন + সুত", "Basis": "ভিত্তি", "Simple, $1-day year": "সৰল, $1 দিনৰ বছৰ", "Dates: pick them from the calendar": "তাৰিখ কেলেণ্ডাৰৰ পৰা বাছক", "The date of birth should be before the loan start": "জন্ম তাৰিখ ঋণ আৰম্ভৰ আগত হ'ব লাগে", "Age at the last instalment": "শেষ কিস্তিৰ সময়ত বয়স", "Last instalment about $1": "শেষ কিস্তি প্ৰায় $1", "Age at loan start": "ঋণ আৰম্ভৰ সময়ত বয়স", "$1 (today)": "$1 (আজি)", "Last instalment $1 months after the start": "আৰম্ভৰ $1 মাহ পিছত শেষ কিস্তি", "Amount with GST": "জিএছটিসহ পৰিমাণ", "Amount before GST": "জিএছটিৰ আগৰ পৰিমাণ", "GST included": "অন্তৰ্ভুক্ত জিএছটি", "Can't divide by $1": "$1 ৰে হৰণ কৰিব নোৱাৰি", "Not defined": "সংজ্ঞাবদ্ধ নহয়", "Number too large": "সংখ্যাটো বহুত ডাঙৰ", "Error": "ত্ৰুটি", "Digits": "অংক", "Repayment schedule": "কিস্তিৰ বিৱৰণ", "No.": "ক্ৰম", "Principal": "মূলধন", "Balance": "বাকী", "Share": "শ্বেয়াৰ কৰক", "Copied": "কপি হ'ল", "Worked out on ringcalc": "ringcalc-ত হিচাপ কৰা"},
   };
-  for (const l in UI_T) Object.assign(AGRI_T[l], UI_T[l]);
+  // Added in 2.2.1. The singular "1 month" reads the same as the plural in these languages.
+  const UI_MORE = {
+    hi: { 'The end date should be on or after the start date': 'अंतिम तारीख शुरुआती तारीख के बाद या उसी दिन होनी चाहिए', 'CGST + SGST': 'सीजीएसटी + एसजीएसटी' },
+    bn: { 'The end date should be on or after the start date': 'শেষ তারিখ শুরুর তারিখের পরে বা একই দিনে হতে হবে', 'CGST + SGST': 'সিজিএসটি + এসজিএসটি' },
+    mr: { 'The end date should be on or after the start date': 'शेवटची तारीख सुरुवातीच्या तारखेनंतर किंवा त्याच दिवशी असावी' },
+    te: { 'The end date should be on or after the start date': 'చివరి తేదీ మొదటి తేదీ తర్వాత లేదా అదే రోజు ఉండాలి' },
+    ta: { 'The end date should be on or after the start date': 'கடைசித் தேதி தொடக்கத் தேதிக்குப் பின் அல்லது அதே நாளில் இருக்க வேண்டும்' },
+    gu: { 'The end date should be on or after the start date': 'છેલ્લી તારીખ શરૂઆતની તારીખ પછી અથવા એ જ દિવસે હોવી જોઈએ' },
+    ur: { 'The end date should be on or after the start date': 'آخری تاریخ شروع کی تاریخ کے بعد یا اسی دن ہونی چاہیے' },
+    kn: { 'The end date should be on or after the start date': 'ಕೊನೆಯ ದಿನಾಂಕ ಆರಂಭದ ದಿನಾಂಕದ ನಂತರ ಅಥವಾ ಅದೇ ದಿನ ಇರಬೇಕು' },
+    or: { 'The end date should be on or after the start date': 'ଶେଷ ତାରିଖ ଆରମ୍ଭ ତାରିଖ ପରେ କିମ୍ବା ସେହି ଦିନ ହେବା ଉଚିତ' },
+    ml: { 'The end date should be on or after the start date': 'അവസാന തീയതി ആരംഭ തീയതിക്ക് ശേഷമോ അതേ ദിവസമോ ആയിരിക്കണം' },
+    pa: { 'The end date should be on or after the start date': 'ਆਖਰੀ ਤਾਰੀਖ ਸ਼ੁਰੂਆਤੀ ਤਾਰੀਖ ਤੋਂ ਬਾਅਦ ਜਾਂ ਉਸੇ ਦਿਨ ਹੋਣੀ ਚਾਹੀਦੀ ਹੈ' },
+    as: { 'The end date should be on or after the start date': "শেষ তাৰিখ আৰম্ভণিৰ তাৰিখৰ পিছত বা একেদিনাই হ'ব লাগে" },
+  };
+  for (const l in UI_T) {
+    Object.assign(AGRI_T[l], UI_T[l], UI_MORE[l]);
+    const many = UI_T[l]['Last instalment $1 months after the start'];
+    if (many) AGRI_T[l]['Last instalment $1 month after the start'] ??= many;
+  }
   const AGRI_GLOSS = new Set(['mr', 'te', 'ta', 'gu', 'ur', 'kn', 'or', 'ml', 'pa', 'as']);
   const agriLang = () => (AGRI_T[language.id] ? language.id : 'en');
   let agriEnglish = false; // set while working out the English beneath the words
@@ -2515,9 +2547,13 @@
       // For anything but monthly, say how many instalments and the rate used for each
       const extra = p === 1 ? [] : [[tl('Rate for each instalment'), pct(v.R * p / 12)]];
       if (find === 'emi') {
-        const e = FIN.emi(v.P, v.R, k, p), paid = e * k;
-        return { label: tl(one.name), main: money(e), words: moneyWords(e), schedule: FIN.schedule(v.P, v.R, e, k, p),
-          rows: [...(p === 1 ? [] : [[tl('Instalments'), `${fmtRaw(String(k))}, ${tl(one.adj)}`]]), [tl('Total interest'), money(paid - v.P)], [tl('Total payable'), money(paid)], ...extra] };
+        // Banks charge the EMI to the paisa and let the last one settle what's left, so the
+        // totals are the sum of the instalments actually paid
+        const e = round2(FIN.emi(v.P, v.R, k, p)), schedule = FIN.schedule(v.P, v.R, e, k, p), paid = schedule.reduce((a, x) => a + x.pay, 0);
+        const lastPay = schedule[schedule.length - 1].pay;
+        const lastRow = Math.abs(lastPay - e) >= 0.5 ? [[tl(p === 1 ? 'Last EMI' : 'Last instalment'), money(lastPay)]] : [];
+        return { label: tl(one.name), main: money(e), words: moneyWords(e), schedule,
+          rows: [...(p === 1 ? [] : [[tl('Instalments'), `${fmtRaw(String(k))}, ${tl(one.adj)}`]]), ...lastRow, [tl('Total interest'), money(paid - v.P)], [tl('Total payable'), money(paid)], ...extra] };
       }
       if (find === 'loan') {
         const A = FIN.loan(v.E, v.R, k, p), paid = v.E * k;
@@ -2548,8 +2584,11 @@
         rows: [[tf('EMI per ₹$1 lakh', L('1')), money(e)], [tf('Interest per ₹$1 lakh', L('1')), money(e * v.N - 1e5)]] };
     }
     if (tab === 'days') {
+      // Two dates the wrong way round would otherwise leave the old day count in place
+      if (f.From && f.To && daysBetween(f.From, f.To) === null) return { error: tl('The end date should be on or after the start date') };
       const bad = need(['P', 'R', 'D']) || rateOk(v.R) || (!Number.isInteger(v.D) || v.D > 36500 ? { error: tf('Days: a whole number, up to $1', fmtRaw('36500')) } : null);
       if (bad) return bad;
+      if (v.P <= 0) return { error: tf('Amounts should be more than $1', L('0')) };
       const I = FIN.interest(v.P, v.R, v.D);
       return { label: tf(v.D === 1 ? 'Interest for $1 day' : 'Interest for $1 days', fmtRaw(String(v.D))), main: money(I), words: moneyWords(I),
         rows: [[tl('Principal + interest'), money(v.P + I)], [tl('Basis'), tf('Simple, $1-day year', L('365'))]] };
@@ -2566,16 +2605,19 @@
       const end = addMonths(start, v.N);
       return { label: tl('Age at the last instalment'), main: ageText(ageAt(dob, end)), sub: tf('Last instalment about $1', dateText(end)),
         rows: [[tl('Age at loan start'), ageText(ageAt(dob, start))], [tl('Loan start'), f.Start ? dateText(start) : tf('$1 (today)', dateText(start))],
-          [tl('Basis'), tf('Last instalment $1 months after the start', fmtRaw(String(v.N)))]] };
+          [tl('Basis'), tf(v.N === 1 ? 'Last instalment $1 month after the start' : 'Last instalment $1 months after the start', fmtRaw(String(v.N)))]] };
     }
     if (tab === 'gst') {
       const add = (opt.how || 'add') === 'add';
       const bad = need(['A', 'G']) || rateOk(v.G, 'GST');
       if (bad) return bad;
+      if (v.A <= 0) return { error: tf('Amounts should be more than $1', L('0')) };
       const g = add ? FIN.gstAdd(v.A, v.G) : FIN.gstRemove(v.A, v.G);
+      // Within one state the GST is charged as two halves, central and state
+      const split = [tl('CGST + SGST'), `${money(g.gst / 2)} + ${money(g.gst / 2)}`];
       return add
-        ? { label: tl('Amount with GST'), main: money(g.total), words: moneyWords(g.total), rows: [[tl('Amount before GST'), money(g.base)], [tl('GST'), money(g.gst)]] }
-        : { label: tl('Amount before GST'), main: money(g.base), words: moneyWords(g.base), rows: [[tl('GST included'), money(g.gst)], [tl('Amount with GST'), money(g.total)]] };
+        ? { label: tl('Amount with GST'), main: money(g.total), words: moneyWords(g.total), rows: [[tl('Amount before GST'), money(g.base)], [tl('GST'), money(g.gst)], split] }
+        : { label: tl('Amount before GST'), main: money(g.base), words: moneyWords(g.base), rows: [[tl('GST included'), money(g.gst)], split, [tl('Amount with GST'), money(g.total)]] };
     }
     return { wait: true };
   }
@@ -2705,7 +2747,11 @@
 
   finEl.addEventListener('input', e => {
     const id = e.target.id;
-    if (id === 'dFrom' || id === 'dTo') { const d = daysBetween($('dFrom').value, $('dTo').value); if (d !== null) { $('dD').value = String(d); fin.values.dD = String(d); } }
+    if (id === 'dFrom' || id === 'dTo') {
+      const d = daysBetween($('dFrom').value, $('dTo').value);
+      // Dates the wrong way round empty the days, and the answer says why
+      if (d !== null || ($('dFrom').value && $('dTo').value)) { $('dD').value = d === null ? '' : String(d); fin.values.dD = $('dD').value; }
+    }
     // Days typed by hand replace the dates, so the two never disagree
     if (id === 'dD') { $('dFrom').value = $('dTo').value = ''; fin.values.dFrom = fin.values.dTo = ''; }
     if (id) fin.values[id] = e.target.value;
@@ -2833,7 +2879,9 @@
     const kg = x * per[unit];
     const rows = [[tl('Kilograms'), lnum(r4(kg))], [tl('Quintals'), lnum(r4(kg / 100))], [tl('Tonnes'), lnum(r4(kg / 1000))]];
     if (md.kg) {
-      const mds = kg / md.kg, whole = Math.floor(mds + 1e-9), seer = r2((mds - whole) * 40);
+      const mds = kg / md.kg;
+      let whole = Math.floor(mds + 1e-9), seer = r2((mds - whole) * 40);
+      if (seer >= 40) { whole++; seer = 0; } // 39.9999 kg is 1 maund 0 seer, not 0 maund 40 seer
       rows.push([tl('Maunds'), lnum(r4(mds))], [tl('Maund and seer'), `${lnum(whole)} ${tl('maund')} ${lnum(seer)} ${tl('seer')}`]);
     }
     const main = unit === 'q' ? `${lnum(r4(kg))} ${tl('kg')}` : `${lnum(r4(kg / 100))} ${tl('quintal')}`;
@@ -2960,39 +3008,40 @@
   const THOUSAND = { hi: 'हज़ार', bn: 'হাজার', mr: 'हजार', te: 'వేలు', ta: 'ஆயிரம்', gu: 'હજાર', ur: 'ہزار', kn: 'ಸಾವಿರ', or: 'ହଜାର', ml: 'ആയിരം', pa: 'ਹਜ਼ਾਰ', as: 'হাজাৰ' };
   const unitName = i => (language.words ? language.words[i] : ['lakh', 'crore'][i]);
   const thousandName = () => THOUSAND[language.id] || 'thousand';
-  const round2 = x => Math.round(x * 100) / 100;
+  // A value as whole units and hundredths, rounded first so 0.996 carries to 1.00
+  const cents = (v, max) => { const r = Math.min(Math.round(v * 100), max * 100 + 99); return [Math.floor(r / 100), r % 100]; };
   // parts: wheels ({ n, fmt, head }) and fixed signs between them ({ sep }). split turns a value
   // into one position per wheel; join turns positions back into a value, keeping what's hidden.
   const WHEEL_KINDS = {
     money: {
-      parts: () => [{ n: 100, fmt: String, head: unitName(1) }, { sep: ',' }, { n: 100, fmt: zeros(2), head: unitName(0) }, { sep: ',' },
+      parts: () => [{ n: 1000, fmt: String, head: unitName(1) }, { sep: ',' }, { n: 100, fmt: zeros(2), head: unitName(0) }, { sep: ',' },
         { n: 100, fmt: zeros(2), head: thousandName() }, { sep: ',' }, { n: 1000, fmt: zeros(3), head: '' }],
-      split: v => { const n = Math.min(Math.floor(v), 999999999); return [Math.floor(n / 1e7), Math.floor(n / 1e5) % 100, Math.floor(n / 1e3) % 100, n % 1000]; },
-      join: (p, v) => p[0] * 1e7 + p[1] * 1e5 + p[2] * 1e3 + p[3] + round2(v - Math.floor(v)),
+      split: v => { const n = Math.min(Math.floor(round2(v)), 9999999999); return [Math.floor(n / 1e7), Math.floor(n / 1e5) % 100, Math.floor(n / 1e3) % 100, n % 1000]; },
+      join: (p, v) => p[0] * 1e7 + p[1] * 1e5 + p[2] * 1e3 + p[3] + round2(round2(v) - Math.floor(round2(v))),
     },
     big: {
-      parts: () => [{ n: 1000, fmt: String, head: thousandName() }, { sep: ',' }, { n: 1000, fmt: zeros(3), head: '' }, { sep: '.' }, { n: 100, fmt: zeros(2), head: '' }],
-      split: v => { const n = Math.min(Math.floor(v), 999999); return [Math.floor(n / 1000), n % 1000, Math.min(99, Math.round((Math.min(v, 999999.99) - n) * 100))]; },
+      parts: () => [{ n: 10000, fmt: String, head: thousandName() }, { sep: ',' }, { n: 1000, fmt: zeros(3), head: '' }, { sep: '.' }, { n: 100, fmt: zeros(2), head: '' }],
+      split: v => { const [n, c] = cents(v, 9999999); return [Math.floor(n / 1000), n % 1000, c]; },
       join: p => p[0] * 1000 + p[1] + p[2] / 100,
     },
     dec: {
-      parts: () => [{ n: 1000, fmt: String, head: '' }, { sep: '.' }, { n: 100, fmt: zeros(2), head: '' }],
-      split: v => { const n = Math.min(Math.floor(v), 999); return [n, Math.min(99, Math.round((Math.min(v, 999.99) - n) * 100))]; },
+      parts: () => [{ n: 100000, fmt: String, head: '' }, { sep: '.' }, { n: 100, fmt: zeros(2), head: '' }],
+      split: v => cents(v, 99999),
       join: p => p[0] + p[1] / 100,
     },
     pct: {
-      parts: () => [{ n: 51, fmt: String, head: '' }, { sep: '.' }, { n: 100, fmt: zeros(2), head: '' }, { sep: '%' }],
-      split: v => { const n = Math.min(Math.floor(v), 50); return [n, Math.min(99, Math.round((Math.min(v, 50.99) - n) * 100))]; },
+      parts: () => [{ n: 101, fmt: String, head: '' }, { sep: '.' }, { n: 100, fmt: zeros(2), head: '' }, { sep: '%' }],
+      split: v => cents(v, 100),
       join: p => p[0] + p[1] / 100,
     },
     months: {
-      parts: () => [{ n: 41, fmt: i => plural(i, 'year'), head: '', words: true }, { n: 12, fmt: i => plural(i, 'month'), head: '', words: true }],
-      split: v => { const n = Math.min(Math.round(v), 40 * 12 + 11); return [Math.floor(n / 12), n % 12]; },
+      parts: () => [{ n: 101, fmt: i => plural(i, 'year'), head: '', words: true }, { n: 12, fmt: i => plural(i, 'month'), head: '', words: true }],
+      split: v => { const n = Math.min(Math.round(v), 1200); return [Math.floor(n / 12), n % 12]; },
       join: p => p[0] * 12 + p[1],
     },
     days: {
-      parts: () => [{ n: 3651, fmt: String, head: '' }],
-      split: v => [Math.min(Math.round(v), 3650)],
+      parts: () => [{ n: 36501, fmt: String, head: '' }],
+      split: v => [Math.min(Math.round(v), 36500)],
       join: p => p[0],
     },
     gst: {
@@ -3002,6 +3051,14 @@
       join(p, v) { return this.list(v)[p[0]]; },
     },
   };
+  // An EMI paid every 3, 6 or 12 months: the months drum turns in those steps, so every
+  // position is a whole number of instalments
+  const tenureEvery = s => ({
+    parts: () => [{ n: 101, fmt: i => plural(i, 'year'), head: '', words: true }, ...(s < 12 ? [{ n: 12 / s, fmt: i => plural(i * s, 'month'), head: '', words: true }] : [])],
+    split: v => { const n = Math.min(Math.round(v), 1200); return [Math.floor(n / 12), Math.floor(n % 12 / s)]; },
+    join: p => p[0] * 12 + (p[1] || 0) * s,
+  });
+  const wheelKind = id => (id === 'fN' && fin.tab === 'emi' && fin.every > 1 ? tenureEvery(fin.every) : WHEEL_KINDS[WHEEL_FOR[id]]);
   const WHEEL_FOR = {
     fP: 'money', fE: 'money', dP: 'money', gA: 'money', fR: 'pct', flR: 'pct', dR: 'pct',
     fN: 'months', flN: 'months', aN: 'months', dD: 'days', gG: 'gst',
@@ -3010,32 +3067,79 @@
   // A value as a box holds it: plain digits in the chosen set, no grouping
   const boxText = v => L(String(round2(v)));
 
+  // Turning the decimal comma on or off rewrites every filled box in the new style, so a saved
+  // 8.5 stays 8.5 rather than being read again as 85.
+  function setCommaTo(on) {
+    const ids = [...Object.values(FIN_INPUTS).flatMap(o => Object.values(o)), ...LAND_INPUTS].filter(id => !/^(dFrom|dTo|aDob|aStart)$/.test(id));
+    const was = ids.map(id => [id, parseIn($(id).value)]);
+    comma = !!on;
+    was.forEach(([id, v]) => {
+      if (typeof v !== 'number' || !Number.isFinite(v)) return;
+      const text = L(String(v));
+      $(id).value = text;
+      (LAND_INPUTS.includes(id) ? land : fin).values[id] = text;
+    });
+    saveFin(); saveLand();
+    applyLanguage();
+  }
+
   // One drum. onPick runs whenever a new row reaches the band.
   function makeWheel({ n, fmt, words: isWords }, at, onPick) {
     const w = mk('div', 'wheel');
     w.tabIndex = 0; w.setAttribute('role', 'spinbutton');
     w.setAttribute('aria-valuemin', '0'); w.setAttribute('aria-valuemax', String(n - 1));
-    const rows = Array.from({ length: n }, (_, i) => { const r = mk('div', '', isWords ? fmt(i) : L(fmt(i))); r.dataset.i = i; return r; });
-    w.append(mk('i'), ...rows, mk('i'));
-    let idx = at, raf = 0, painted = [];
-    const label = () => { w.setAttribute('aria-valuenow', String(idx)); w.setAttribute('aria-valuetext', rows[idx].textContent); };
+    const text = i => (isWords ? fmt(i) : L(fmt(i)));
+    // Only the rows near the band exist; two spacers stand in for the rest, so even a drum of
+    // 36,501 days builds about 25 rows and stays light on a small phone
+    const top = mk('i'), bottom = mk('i'), made = new Map(), SPAN = 12;
+    w.append(top, bottom);
+    let lo = 0, hi = -1;
+    const build = c => {
+      const mid = Math.min(n - 1, Math.max(0, Math.round(c))), nlo = Math.max(0, mid - SPAN), nhi = Math.min(n - 1, mid + SPAN);
+      if (nlo === lo && nhi === hi) return;
+      made.forEach((r, i) => { if (i < nlo || i > nhi) { r.remove(); made.delete(i); } });
+      const row = i => { const r = mk('div', '', text(i)); r.dataset.i = i; made.set(i, r); return r; };
+      if (!made.size) bottom.before(...Array.from({ length: nhi - nlo + 1 }, (_, k) => row(nlo + k)));
+      else {
+        const first = Math.max(lo, nlo), last = Math.min(hi, nhi);
+        top.after(...Array.from({ length: Math.max(0, first - nlo) }, (_, k) => row(nlo + k)));
+        bottom.before(...Array.from({ length: Math.max(0, nhi - last) }, (_, k) => row(last + 1 + k)));
+      }
+      lo = nlo; hi = nhi;
+      top.style.height = `calc(var(--above) + ${lo * WHEEL_ROW}px)`;
+      bottom.style.height = `calc(var(--above) + ${(n - 1 - hi) * WHEEL_ROW}px)`;
+    };
+    let idx = at, raf = 0;
+    build(idx);
+    const label = () => { w.setAttribute('aria-valuenow', String(idx)); w.setAttribute('aria-valuetext', text(idx)); };
     // Rows tilt away and fade as they leave the band, as on a turning drum
     const paint = () => {
       raf = 0;
-      const c = w.scrollTop / WHEEL_ROW, lo = Math.max(0, Math.floor(c) - 3), hi = Math.min(n - 1, Math.ceil(c) + 3);
-      painted.forEach(i => { if (i < lo || i > hi) { rows[i].style.transform = ''; rows[i].style.opacity = ''; } });
-      painted = [];
-      for (let i = lo; i <= hi; i++) {
+      const c = w.scrollTop / WHEEL_ROW;
+      build(c);
+      made.forEach((r, i) => {
         const d = i - c;
-        rows[i].style.transform = `rotateX(${(-d * 22).toFixed(1)}deg)`;
-        rows[i].style.opacity = String(Math.max(0.45, 1 - Math.abs(d) * 0.16).toFixed(2));
-        painted.push(i);
-      }
+        if (Math.abs(d) > 3.5) { r.style.transform = ''; r.style.opacity = ''; return; }
+        r.style.transform = `rotateX(${(-d * 22).toFixed(1)}deg)`;
+        r.style.opacity = String(Math.max(0.45, 1 - Math.abs(d) * 0.16).toFixed(2));
+      });
       const now = Math.min(n - 1, Math.max(0, Math.round(c)));
       if (now !== idx) { idx = now; label(); buzz(4); onPick(now); }
     };
-    w.addEventListener('scroll', () => { if (!raf) raf = requestAnimationFrame(paint); }, { passive: true });
     const go = i => w.scrollTo({ top: Math.min(n - 1, Math.max(0, i)) * WHEEL_ROW, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+    // The drum settles on the nearest row once it stops. CSS snapping can't do this: it only
+    // knows the rows that exist, so a long flick would be pulled back to the last one built.
+    let touching = false, settle = 0;
+    const snap = () => { if (!touching && Math.abs(w.scrollTop - Math.round(w.scrollTop / WHEEL_ROW) * WHEEL_ROW) > 0.5) go(Math.round(w.scrollTop / WHEEL_ROW)); };
+    // Touch events, not pointer ones: a pointer is cancelled as soon as the finger starts to scroll
+    const lift = () => { touching = false; clearTimeout(settle); settle = setTimeout(snap, 160); };
+    w.addEventListener('touchstart', () => { touching = true; }, { passive: true });
+    w.addEventListener('touchend', lift, { passive: true });
+    w.addEventListener('touchcancel', lift, { passive: true });
+    w.addEventListener('scroll', () => {
+      if (!raf) raf = requestAnimationFrame(paint);
+      clearTimeout(settle); settle = setTimeout(snap, 160);
+    }, { passive: true });
     w.addEventListener('click', e => { const r = e.target.closest && e.target.closest('[data-i]'); if (r) go(Number(r.dataset.i)); });
     w.addEventListener('keydown', e => {
       const step = { ArrowUp: -1, ArrowDown: 1, PageUp: -10, PageDown: 10, Home: -n, End: n }[e.key];
@@ -3045,16 +3149,17 @@
     });
     label();
     // Called once the sheet is showing, when the drum can be turned to where it starts
-    w.place = () => { w.scrollTop = idx * WHEEL_ROW; paint(); };
+    w.place = () => { build(idx); w.scrollTop = idx * WHEEL_ROW; paint(); };
     return w;
   }
 
   function openWheel(input) {
-    const kind = WHEEL_KINDS[WHEEL_FOR[input.id]];
+    const kind = wheelKind(input.id);
     if (!kind) return;
     const typed = parseIn(input.value), start = Number.isFinite(typed) ? typed : 0;
     const pos = kind.split(start), parts = kind.parts(start), name = ownText(input.closest('.field').querySelector('span'));
     $('wheelTitle').textContent = name;
+    $('wheelView').lang = agriLang(); // the title and drums are in the Finance or Agri language
     const show = v => {
       const big = mk('span', '', fmtRaw(String(round2(v))) + (WHEEL_FOR[input.id] === 'pct' || WHEEL_FOR[input.id] === 'gst' ? '%' : ''));
       const extra = WHEEL_FOR[input.id] === 'months' ? years(v) : (WHEEL_FOR[input.id] === 'money' ? moneyWords(v) : '');
@@ -3079,7 +3184,8 @@
       col.append(head, wheel);
       return col;
     }));
-    show(start);
+    // What the drums show, so the big number never disagrees with them
+    show(kind.join(pos, start));
     showSheet($('wheelView'), wheels[0]);
     wheels.forEach(x => x.place());
   }
@@ -3108,12 +3214,12 @@
     press, setMode, applyTheme, applyNumerals, themes: THEMES.map(t => t.id),
     setRoman: on => { roman = !!on; render(); },
     setLanguage,
-    setComma: on => { comma = !!on; applyLanguage(); },
+    setComma: setCommaTo,
     setLakh: on => { lakh = !!on; applyLanguage(); },
     setWords: on => { words = !!on; saveNumerals(); render(); },
     setAmount: on => { amount = !!on; saveNumerals(); render(); renderFinance(); },
     fin: { FIN, compute: finCompute, parseIn, daysBetween, shareText },
-    wheel: { KINDS: WHEEL_KINDS, FOR: WHEEL_FOR },
+    wheel: { KINDS: WHEEL_KINDS, FOR: WHEEL_FOR, every: tenureEvery },
     land: { LAND, REGIONS: LAND_REGIONS, compute: landCompute, weight: weightCompute, yield: yieldCompute, yieldUnits },
     state: () => ({ tokens: JSON.parse(JSON.stringify(tokens)), justEvaluated, mode, angle, second, memory }),
   };
