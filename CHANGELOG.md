@@ -12,6 +12,14 @@ Add each change under **Unreleased** as you make it. When you release, rename th
 
 ## [Unreleased]
 
+### Added
+- EMI instalments every month, quarter, half-year or year, as tractor and crop loans often fall due with the harvest. The rate for each instalment is the yearly rate split evenly (a half-year at 10% a year is 5%), and the screen shows it. Finding a loan amount or a tenure works the same way.
+- An Age tab in Finance: from a date of birth, a loan start (today if left blank) and a tenure, the age at the last instalment. Calendar arithmetic only; no age limit is built in.
+- Weight and Yield in the Agri mode (Land until now). Weight converts kg, quintal and tonne, and maund and seer when you give your area's maund in kg. Yield converts per acre, per hectare and per bigha (or kanal) of the region chosen, in kg, quintal, tonne or maund.
+
+### Changed
+- The Land mode is now called Agri, with Area, Weight and Yield tabs. Area works as before.
+
 ## [1.6.0] - 2026-12-04
 
 Uttar Pradesh and Rajasthan in Land mode. 333 automated tests, up from 328.

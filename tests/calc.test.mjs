@@ -566,28 +566,28 @@ describe('fixes from the December code review', () => {
 });
 
 describe('Basic / Scientific switch in the chosen script\'s language', () => {
-  test('English with Western digits', () => assert.deepEqual(makeCalc().modeLabels, ['Basic', 'Scientific', 'Finance', 'Land']));
+  test('English with Western digits', () => assert.deepEqual(makeCalc().modeLabels, ['Basic', 'Scientific', 'Finance', 'Agri']));
   test('Bengali digits: Bengali words, marked as Bengali', () => {
     const c = makeCalc(); c.raw.applyNumerals('beng');
-    assert.deepEqual(c.modeLabels, ['সাধারণ', 'বৈজ্ঞানিক', 'আর্থিক', 'জমি']);
+    assert.deepEqual(c.modeLabels, ['সাধারণ', 'বৈজ্ঞানিক', 'আর্থিক', 'কৃষি']);
     assert.equal(c.modeLang, 'bn');
   });
   test('Devanagari digits: Hindi words', () => {
     const c = makeCalc(); c.raw.applyNumerals('deva');
-    assert.deepEqual(c.modeLabels, ['सामान्य', 'वैज्ञानिक', 'वित्तीय', 'भूमि']);
+    assert.deepEqual(c.modeLabels, ['सामान्य', 'वैज्ञानिक', 'वित्तीय', 'कृषि']);
   });
   test('back to English when Western digits are chosen again', () => {
     const c = makeCalc(); c.raw.applyNumerals('taml'); c.raw.applyNumerals('latn');
-    assert.deepEqual(c.modeLabels, ['Basic', 'Scientific', 'Finance', 'Land']);
+    assert.deepEqual(c.modeLabels, ['Basic', 'Scientific', 'Finance', 'Agri']);
     assert.equal(c.modeLang, '');
   });
   test('a saved script shows its words from the start', () => {
     const saved = { 'calculator-numerals': JSON.stringify({ id: 'gujr' }) };
-    assert.deepEqual(makeCalc({ saved }).modeLabels, ['સામાન્ય', 'વૈજ્ઞાનિક', 'નાણાકીય', 'જમીન']);
+    assert.deepEqual(makeCalc({ saved }).modeLabels, ['સામાન્ય', 'વૈજ્ઞાનિક', 'નાણાકીય', 'કૃષિ']);
   });
   test('scripts without checked words keep English', () => {
     const c = makeCalc(); c.raw.applyNumerals('khmr');
-    assert.deepEqual(c.modeLabels, ['Basic', 'Scientific', 'Finance', 'Land']);
+    assert.deepEqual(c.modeLabels, ['Basic', 'Scientific', 'Finance', 'Agri']);
   });
 });
 
@@ -802,4 +802,83 @@ describe('land mode', () => {
     const c = makeCalc({ saved: { 'calculator-mode': JSON.stringify({ mode: 'land' }) } });
     assert.equal(c.state.mode, 'land');
   });
+});
+
+describe('instalments every quarter, half-year or year', () => {
+  const fin = () => makeCalc().raw.fin;
+  const emi = (opt, f) => fin().compute('emi', f, { find: 'emi', ...opt });
+  test('monthly is unchanged: ₹1 lakh, 12%, 12 months', () => assert.equal(emi({}, { P: '100000', R: '12', N: '12' }).main, '₹ 8,884.88'));
+  test('half-yearly: ₹5 lakh, 10%, 5 years is 10 instalments of ₹64,752.29', () => {
+    const r = emi({ every: 6 }, { P: '500000', R: '10', N: '60' });
+    assert.equal(r.label, 'Half-yearly instalment');
+    assert.equal(r.main, '₹ 64,752.29');
+    assert.ok(r.rows.some(([k, v]) => k === 'Instalments' && v === '10, half-yearly'));
+    assert.ok(r.rows.some(([k, v]) => k === 'Rate for each instalment' && v === '5%'));
+  });
+  test('quarterly matches the textbook formula', () => {
+    const r = 0.11 / 4, n = 16, P = 800000, want = P * r * (1 + r) ** n / ((1 + r) ** n - 1);
+    assert.equal(emi({ every: 3 }, { P: '800000', R: '11', N: '48' }).main, '₹ ' + want.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 }));
+  });
+  test('yearly at 0% is the loan split evenly', () => assert.equal(emi({ every: 12 }, { P: '300000', R: '0', N: '36' }).main, '₹ 100,000.00'));
+  test('tenure must be a whole number of instalment periods', () => assert.match(emi({ every: 6 }, { P: '100000', R: '10', N: '15' }).error, /multiple of 6 months/));
+  test('loan amount from a half-yearly instalment goes back to the loan', () => {
+    const r = fin().compute('emi', { E: '64752.29', R: '10', N: '60' }, { find: 'loan', every: 6 });
+    assert.equal(r.main, '₹ 500,000.02'); // the instalment was rounded to the paisa
+  });
+  test('tenure from a yearly instalment, in months', () => {
+    const r = fin().compute('emi', { P: '300000', R: '10', E: '100000' }, { find: 'tenure', every: 12 });
+    assert.equal(r.main, '48 months');
+    assert.ok(r.rows.some(([k, v]) => k === 'Instalments' && v === '4, yearly'));
+  });
+  test('an instalment below the interest is refused, per period', () => {
+    assert.match(fin().compute('emi', { P: '100000', R: '12', E: '5000' }, { find: 'tenure', every: 6 }).error, /₹ 6,000.00 a half-year/);
+  });
+  test('the choice is kept between visits', () => {
+    const c = makeCalc({ saved: { 'calculator-finance': JSON.stringify({ every: 3 }) } });
+    assert.equal(c.el('fELabel').textContent, 'Instalment (₹ a quarter)');
+  });
+});
+
+describe('age at the last instalment', () => {
+  const age = (f, today = '2026-12-04') => makeCalc().raw.fin.compute('age', { Start: '', ...f }, { today });
+  test('born 15 Mar 1966, 60 months from 4 Dec 2026', () => {
+    const r = age({ Dob: '1966-03-15', N: '60' });
+    assert.equal(r.main, '65 years 8 months');
+    assert.equal(r.sub, 'Last instalment about 4 Dec 2031');
+    assert.equal(r.rows[0][1], '60 years 8 months');
+    assert.equal(r.rows[1][1], '4 Dec 2026 (today)');
+  });
+  test('a birthday on the last instalment day counts as a full year', () => assert.equal(age({ Dob: '1970-06-30', Start: '2025-06-30', N: '84' }).main, '62 years'));
+  test('a day short of the birthday does not', () => assert.equal(age({ Dob: '1970-07-01', Start: '2025-06-30', N: '84' }).main, '61 years 11 months'));
+  test('31 January plus one month is the end of February', () => assert.equal(age({ Dob: '2000-01-01', Start: '2024-01-31', N: '1' }).sub, 'Last instalment about 29 Feb 2024'));
+  test('waits for the date of birth and tenure', () => { assert.ok(age({ Dob: '', N: '60' }).wait); assert.ok(age({ Dob: '1970-01-01', N: '' }).wait); });
+  test('birth after the loan start is refused', () => assert.ok(age({ Dob: '2030-01-01', N: '12' }).error));
+  test('tenure in whole months', () => assert.ok(age({ Dob: '1970-01-01', N: '12.5' }).error));
+});
+
+describe('agri: weight and yield', () => {
+  const land = () => makeCalc().raw.land;
+  test('2.5 tonnes is 25 quintals', () => assert.equal(land().weight('t', { W: '2.5' }).main, '25 quintal'));
+  test('quintals show kilograms', () => assert.equal(land().weight('q', { W: '12' }).main, '1,200 kg'));
+  test('no maund unless its size is given', () => {
+    assert.ok(!land().weight('q', { W: '1' }).rows.some(([k]) => k === 'Maunds'));
+    assert.ok(land().weight('md', { W: '1' }).wait);
+  });
+  test('a 40 kg maund: 1 quintal is 2 maund 20 seer', () => {
+    const r = land().weight('q', { W: '1', M: '40' });
+    assert.ok(r.rows.some(([k, v]) => k === 'Maund and seer' && v === '2 maund 20 seer'));
+  });
+  test('a 37.3242 kg maund in maunds', () => assert.equal(land().weight('md', { W: '10', M: '37.3242' }).main, '3.7324 quintal'));
+  test('20 quintal per hectare is 8.09 quintal per acre', () => assert.equal(land().yield('wb', 'q/ha', { Y: '20' }).main, '8.09 q per acre'));
+  test('8 quintal per acre is 19.77 quintal per hectare', () => assert.equal(land().yield('wb', 'q/acre', { Y: '8' }).main, '19.77 q per hectare'));
+  test('West Bengal: 8 maund per bigha at 40 kg is 9.68 quintal per acre', () => {
+    const r = land().yield('wb', 'md/local', { Y: '8', M: '40' });
+    assert.ok(r.rows.some(([k, v]) => k === 'Quintal per acre' && v === '9.68'));
+  });
+  test('per bigha follows the region: Patna-chain bigha', () => {
+    const r = land().yield('patna', 'q/local', { Y: '10' });
+    assert.ok(r.rows.some(([k, v]) => k === 'Quintal per acre' && v === '16'));
+  });
+  test('Punjab: per kanal', () => assert.ok(land().yieldUnits('punjab', {}).list.some(([, n]) => n === 'quintal per kanal')));
+  test('Custom region waits for its bigha size', () => assert.ok(land().yield('custom', 'q/local', { Y: '5' }).wait));
 });

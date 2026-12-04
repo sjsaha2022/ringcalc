@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <!-- Content Security Policy: only this page's own scripts and styles may run. Written by tools/csp.mjs (npm run csp) -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-Mq5wMOoCydV+zkETYrtDFc1cBzonCK1Dzc/7frMl9CI=' 'sha256-fxmQWr4m5llVh6d5EWkcxrTfik16DqWcewnxrK8ym7c='; style-src 'sha256-wPvbztvv3STyq8PYWc55Ml7j7yuLWdLRk7taCo38dig='; img-src 'self' data:; font-src 'self'; connect-src 'self'; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-Mq5wMOoCydV+zkETYrtDFc1cBzonCK1Dzc/7frMl9CI=' 'sha256-9Jfo2CjicGcstnbN5Yj/mBUKxRoVtjKmZQfKODLWbvE='; style-src 'sha256-1teYhU4SN81KiXdQ0ODNGIydVe2ZPeXyczl80Ak/Joc='; img-src 'self' data:; font-src 'self'; connect-src 'self'; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
 <title>ringcalc</title>
 <meta name="description" content="A fast, simple calculator that works offline. Keyboard friendly, remembers your history, comes in fun themes and installs to your home screen.">
 <meta name="theme-color" content="#0b0d1a">
@@ -493,6 +493,7 @@
   [data-mode="fin"] .tape, [data-mode="fin"] .display, [data-mode="fin"] #pad,
   [data-mode="land"] .tape, [data-mode="land"] .display, [data-mode="land"] #pad { display: none !important; }
   .land { display: none; flex: 1; min-height: 0; overflow-y: auto; padding: 10px 2px 4px; font-family: var(--sys); }
+  .row2.wide2 { grid-template-columns: 2fr 3fr; }
   .row3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
   .row3 > [hidden] { display: none; }
   .field select {
@@ -692,7 +693,7 @@
             <option value="basic">Basic</option>
             <option value="sci">Scientific</option>
             <option value="fin">Finance</option>
-            <option value="land">Land</option>
+            <option value="land">Agri</option>
           </select>
         </label>
         <button class="glyph" id="themeBtn" aria-label="Settings" title="Settings: theme, numerals, Roman answers (T cycles themes)">
@@ -747,9 +748,10 @@
       <section class="finance" id="finance" aria-label="Finance calculators">
         <div class="fin-tabs" role="tablist" aria-label="Finance calculator">
           <button type="button" role="tab" id="tab-emi" data-tab="emi" aria-controls="panel-emi" aria-selected="true">EMI</button>
-          <button type="button" role="tab" id="tab-flat" data-tab="flat" aria-controls="panel-flat" aria-selected="false" tabindex="-1">Flat rate</button>
+          <button type="button" role="tab" id="tab-flat" data-tab="flat" aria-controls="panel-flat" aria-selected="false" tabindex="-1">Flat</button>
           <button type="button" role="tab" id="tab-days" data-tab="days" aria-controls="panel-days" aria-selected="false" tabindex="-1">Interest</button>
           <button type="button" role="tab" id="tab-gst" data-tab="gst" aria-controls="panel-gst" aria-selected="false" tabindex="-1">GST</button>
+          <button type="button" role="tab" id="tab-age" data-tab="age" aria-controls="panel-age" aria-selected="false" tabindex="-1">Age</button>
         </div>
 
         <div class="fin-panel" id="panel-emi" role="tabpanel" aria-labelledby="tab-emi">
@@ -758,8 +760,16 @@
             <button type="button" role="radio" data-find="loan" aria-checked="false">Loan amount</button>
             <button type="button" role="radio" data-find="tenure" aria-checked="false">Tenure</button>
           </div>
+          <div class="field"><span>Instalment every</span>
+            <div class="chips" role="radiogroup" aria-label="Instalment every">
+              <button type="button" role="radio" data-every="1" aria-checked="true">Month</button>
+              <button type="button" role="radio" data-every="3" aria-checked="false">Quarter</button>
+              <button type="button" role="radio" data-every="6" aria-checked="false">Half-year</button>
+              <button type="button" role="radio" data-every="12" aria-checked="false">Year</button>
+            </div>
+          </div>
           <label class="field" data-need="emi tenure"><span>Loan amount (₹)</span><input id="fP" inputmode="decimal" autocomplete="off"></label>
-          <label class="field" data-need="loan tenure"><span>EMI (₹ a month)</span><input id="fE" inputmode="decimal" autocomplete="off"></label>
+          <label class="field" data-need="loan tenure"><span id="fELabel">EMI (₹ a month)</span><input id="fE" inputmode="decimal" autocomplete="off"></label>
           <div class="row2">
             <label class="field"><span>Interest (% a year)</span><input id="fR" inputmode="decimal" autocomplete="off"></label>
             <label class="field" data-need="emi loan"><span>Tenure (months)</span><input id="fN" inputmode="numeric" autocomplete="off"><small class="hint" id="fNHint"></small></label>
@@ -804,9 +814,24 @@
           <div class="fin-out" id="out-gst" aria-live="polite"></div>
         </div>
 
+        <div class="fin-panel" id="panel-age" role="tabpanel" aria-labelledby="tab-age" hidden>
+          <div class="row2">
+            <label class="field"><span>Date of birth</span><input id="aDob" type="date"></label>
+            <label class="field"><span>Loan start</span><input id="aStart" type="date"><small class="hint">Blank: today</small></label>
+          </div>
+          <label class="field"><span>Tenure (months)</span><input id="aN" inputmode="numeric" autocomplete="off"><small class="hint" id="aNHint"></small></label>
+          <div class="fin-out" id="out-age" aria-live="polite"></div>
+        </div>
+
         <p class="fin-note">For personal reference only. Use your bank's systems for official figures.</p>
       </section>
-      <section class="land" id="land" aria-label="Land area converter">
+      <section class="land" id="land" aria-label="Agri converters">
+        <div class="fin-tabs" role="tablist" aria-label="Agri converter">
+          <button type="button" role="tab" id="ltab-area" data-ltab="area" aria-controls="lpanel-area" aria-selected="true">Area</button>
+          <button type="button" role="tab" id="ltab-weight" data-ltab="weight" aria-controls="lpanel-weight" aria-selected="false" tabindex="-1">Weight</button>
+          <button type="button" role="tab" id="ltab-yield" data-ltab="yield" aria-controls="lpanel-yield" aria-selected="false" tabindex="-1">Yield</button>
+        </div>
+        <div class="fin-panel" id="lRegionBox">
         <label class="field"><span>Region</span><select id="lRegion"></select></label>
         <p class="land-def" id="lDef"></p>
         <div class="row3" id="lCustom" hidden>
@@ -814,7 +839,9 @@
           <label class="field"><span>Katha / bigha</span><input id="lcK" inputmode="decimal" autocomplete="off"></label>
           <label class="field"><span>Chatak / katha</span><input id="lcC" inputmode="decimal" autocomplete="off"></label>
         </div>
-        <div class="fin-panel">
+        </div>
+        <label class="field" id="lMaund" hidden><span>Kg in 1 maund, in your area</span><input id="lM" inputmode="decimal" autocomplete="off" placeholder="Optional"><small class="hint">Maund sizes differ by place and trade; blank leaves maund out</small></label>
+        <div class="fin-panel" id="lpanel-area" role="tabpanel" aria-labelledby="ltab-area">
           <div class="chips" role="radiogroup" aria-label="Convert">
             <button type="button" role="radio" data-ldir="toStd" aria-checked="true">Local units → acres</button>
             <button type="button" role="radio" data-ldir="toLocal" aria-checked="false">Acres → local units</button>
@@ -830,7 +857,23 @@
           </div>
           <div class="fin-out" id="out-land" aria-live="polite"></div>
         </div>
-        <p class="fin-note">Local units vary, even within a district. The land record (RoR, khatian) is the official area.</p>
+        <div class="fin-panel" id="lpanel-weight" role="tabpanel" aria-labelledby="ltab-weight" hidden>
+          <div class="row2">
+            <label class="field"><span>Quantity</span><input id="wV" inputmode="decimal" autocomplete="off"></label>
+            <label class="field"><span>Unit</span><select id="wU">
+              <option value="kg">kg</option><option value="q">quintal</option><option value="t">tonne</option><option value="md">maund</option>
+            </select></label>
+          </div>
+          <div class="fin-out" id="out-weight" aria-live="polite"></div>
+        </div>
+        <div class="fin-panel" id="lpanel-yield" role="tabpanel" aria-labelledby="ltab-yield" hidden>
+          <div class="row2 wide2">
+            <label class="field"><span>Yield</span><input id="yV" inputmode="decimal" autocomplete="off"></label>
+            <label class="field"><span>Unit</span><select id="yU"></select></label>
+          </div>
+          <div class="fin-out" id="out-yield" aria-live="polite"></div>
+        </div>
+        <p class="fin-note" id="lNote">Local units vary, even within a district. The land record (RoR, khatian) is the official area.</p>
       </section>
     </div>
   </div>
@@ -898,7 +941,7 @@
   // Shown at the foot of Settings. VERSION follows package.json; BUILD goes up with every
   // deploy and must match CACHE in sw.js (calculator-v + BUILD): npm test checks both.
   const VERSION = '1.6.0';
-  const BUILD = 24;
+  const BUILD = 25;
   const MAX_DIGITS = 15;
   const MAX_TOKENS = 120;
   const HIST_KEY = 'calculator-history';
@@ -974,23 +1017,23 @@
     { id: 'taml',    name: 'Tamil',          zero: 0xBE6, indian: true, words: ['லட்சம்', 'கோடி', 'லட்சம் கோடி'] },
     { id: 'laoo',    name: 'Lao',            zero: 0xED0 },
   ];
-  // The mode names (Basic, Scientific, Finance, Land) in the language of each script, with that language's code for
+  // The mode names (Basic, Scientific, Finance, Agri) in the language of each script, with that language's code for
   // screen readers. Scripts used for several languages, or whose words haven't been checked,
   // keep English.
   const MODE_NAMES = {
-    arab: ['ar', 'أساسي', 'علمي', 'مالي', 'أرض'],
-    arabext: ['fa', 'ساده', 'علمی', 'مالی', 'زمین'],
-    deva: ['hi', 'सामान्य', 'वैज्ञानिक', 'वित्तीय', 'भूमि'],
-    beng: ['bn', 'সাধারণ', 'বৈজ্ঞানিক', 'আর্থিক', 'জমি'],
-    hanidec: ['zh', '标准', '科学', '金融', '土地'],
-    thai: ['th', 'พื้นฐาน', 'วิทยาศาสตร์', 'การเงิน', 'ที่ดิน'],
-    gujr: ['gu', 'સામાન્ય', 'વૈજ્ઞાનિક', 'નાણાકીય', 'જમીન'],
-    telu: ['te', 'సాధారణ', 'శాస్త్రీయ', 'ఆర్థిక', 'భూమి'],
-    guru: ['pa', 'ਸਧਾਰਨ', 'ਵਿਗਿਆਨਕ', 'ਵਿੱਤੀ', 'ਜ਼ਮੀਨ'],
-    knda: ['kn', 'ಸಾಮಾನ್ಯ', 'ವೈಜ್ಞಾನಿಕ', 'ಆರ್ಥಿಕ', 'ಭೂಮಿ'],
-    orya: ['or', 'ସାଧାରଣ', 'ବୈଜ୍ଞାନିକ', 'ଆର୍ଥିକ', 'ଜମି'],
-    mlym: ['ml', 'സാധാരണ', 'ശാസ്ത്രീയ', 'സാമ്പത്തിക', 'ഭൂമി'],
-    taml: ['ta', 'அடிப்படை', 'அறிவியல்', 'நிதி', 'நிலம்'],
+    arab: ['ar', 'أساسي', 'علمي', 'مالي', 'زراعة'],
+    arabext: ['fa', 'ساده', 'علمی', 'مالی', 'کشاورزی'],
+    deva: ['hi', 'सामान्य', 'वैज्ञानिक', 'वित्तीय', 'कृषि'],
+    beng: ['bn', 'সাধারণ', 'বৈজ্ঞানিক', 'আর্থিক', 'কৃষি'],
+    hanidec: ['zh', '标准', '科学', '金融', '农业'],
+    thai: ['th', 'พื้นฐาน', 'วิทยาศาสตร์', 'การเงิน', 'เกษตร'],
+    gujr: ['gu', 'સામાન્ય', 'વૈજ્ઞાનિક', 'નાણાકીય', 'કૃષિ'],
+    telu: ['te', 'సాధారణ', 'శాస్త్రీయ', 'ఆర్థిక', 'వ్యవసాయం'],
+    guru: ['pa', 'ਸਧਾਰਨ', 'ਵਿਗਿਆਨਕ', 'ਵਿੱਤੀ', 'ਖੇਤੀ'],
+    knda: ['kn', 'ಸಾಮಾನ್ಯ', 'ವೈಜ್ಞಾನಿಕ', 'ಆರ್ಥಿಕ', 'ಕೃಷಿ'],
+    orya: ['or', 'ସାଧାରଣ', 'ବୈଜ୍ଞାନିକ', 'ଆର୍ଥିକ', 'କୃଷି'],
+    mlym: ['ml', 'സാധാരണ', 'ശാസ്ത്രീയ', 'സാമ്പത്തിക', 'കൃഷി'],
+    taml: ['ta', 'அடிப்படை', 'அறிவியல்', 'நிதி', 'வேளாண்மை'],
   };
   NUMERALS.forEach(n => {
     n.digits = n.digits ? [...n.digits] : Array.from({ length: 10 }, (_, d) => String.fromCodePoint(n.zero + d));
@@ -2004,7 +2047,7 @@
     });
     document.querySelectorAll('#numList .row').forEach(b => checkRadio(b, b.dataset.num === numerals.id));
     // The mode names in the script's language
-    const [lang, ...names] = MODE_NAMES[numerals.id] || ['', 'Basic', 'Scientific', 'Finance', 'Land'];
+    const [lang, ...names] = MODE_NAMES[numerals.id] || ['', 'Basic', 'Scientific', 'Finance', 'Agri'];
     document.querySelectorAll('#modeSelect option').forEach(o => { o.textContent = names[MODES.indexOf(o.value)]; o.lang = lang; });
     $('modeSelect').lang = lang;
     saveNumerals();
@@ -2040,11 +2083,12 @@
   // Only arithmetic that no rule change can make wrong: nothing here encodes a bank's or the
   // government's policy (no scale of finance, subvention or GST slabs). Rates are typed in.
   const FIN = {
-    // Monthly reducing-balance instalments: r is the monthly rate, n the number of months
-    emi: (P, R, n) => { const r = R / 1200; return r ? P * r * Math.pow(1 + r, n) / (Math.pow(1 + r, n) - 1) : P / n; },
-    loan: (E, R, n) => { const r = R / 1200; return r ? E * (Math.pow(1 + r, n) - 1) / (r * Math.pow(1 + r, n)) : E * n; },
-    // Months (possibly part of one) to repay P at E a month; Infinity if E doesn't cover the interest
-    tenure: (P, R, E) => { const r = R / 1200; if (!r) return P / E; return E <= P * r ? Infinity : -Math.log(1 - P * r / E) / Math.log(1 + r); },
+    // Reducing-balance instalments, one every p months (1 = monthly, 3 = quarterly, 6, 12):
+    // r is the rate for one instalment period (the yearly rate × p / 12), n the number of instalments
+    emi: (P, R, n, p = 1) => { const r = R * p / 1200; return r ? P * r * Math.pow(1 + r, n) / (Math.pow(1 + r, n) - 1) : P / n; },
+    loan: (E, R, n, p = 1) => { const r = R * p / 1200; return r ? E * (Math.pow(1 + r, n) - 1) / (r * Math.pow(1 + r, n)) : E * n; },
+    // Instalments (possibly part of one) to repay P at E each; Infinity if E doesn't cover the interest
+    tenure: (P, R, E, p = 1) => { const r = R * p / 1200; if (!r) return P / E; return E <= P * r ? Infinity : -Math.log(1 - P * r / E) / Math.log(1 + r); },
     // A flat rate charges interest on the whole loan for the whole term; the reducing rate is the
     // one that gives the same EMI on the balance actually owed. Found by halving, to 1e-10.
     flatToReducing: (F, n) => {
@@ -2076,6 +2120,36 @@
 
   // Works out one calculator from what's typed. Returns what to show: { wait }, { error }, or
   // { label, main, sub, words, rows: [[name, value]] }
+  // Dates as { y, m, d } (m from 1), so time zones never move a day
+  const isoDate = s => { const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(s || ''); return m ? { y: +m[1], m: +m[2], d: +m[3] } : null; };
+  const todayDate = () => { const t = new Date(); return { y: t.getFullYear(), m: t.getMonth() + 1, d: t.getDate() }; };
+  const dateKey = o => o.y * 10000 + o.m * 100 + o.d;
+  const daysInMonth = (y, m) => new Date(Date.UTC(y, m, 0)).getUTCDate();
+  // The same day k months on; the 31st becomes the month's last day where it has fewer
+  function addMonths(o, k) {
+    const t = o.y * 12 + o.m - 1 + k, y = Math.floor(t / 12), m = t % 12 + 1;
+    return { y, m, d: Math.min(o.d, daysInMonth(y, m)) };
+  }
+  // Completed years, months and days from one date to another
+  function ageAt(born, at) {
+    let y = at.y - born.y, m = at.m - born.m, d = at.d - born.d;
+    if (d < 0) { m--; d += daysInMonth(at.m === 1 ? at.y - 1 : at.y, at.m === 1 ? 12 : at.m - 1); }
+    if (m < 0) { y--; m += 12; }
+    return { y, m, d };
+  }
+  const plural = (n, one) => `${L(String(n))} ${one}${n === 1 ? '' : 's'}`;
+  const ageText = a => plural(a.y, 'year') + (a.m ? ' ' + plural(a.m, 'month') : '');
+  const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+  const dateText = o => `${L(String(o.d))} ${MONTHS[o.m - 1]} ${L(String(o.y))}`;
+
+  // How often instalments fall due, in months
+  const EVERY = {
+    1: { name: 'EMI', adj: 'monthly', per: 'a month', field: 'EMI (₹ a month)' },
+    3: { name: 'Quarterly instalment', adj: 'quarterly', per: 'a quarter', field: 'Instalment (₹ a quarter)' },
+    6: { name: 'Half-yearly instalment', adj: 'half-yearly', per: 'a half-year', field: 'Instalment (₹ a half-year)' },
+    12: { name: 'Yearly instalment', adj: 'yearly', per: 'a year', field: 'Instalment (₹ a year)' },
+  };
+
   function finCompute(tab, f, opt = {}) {
     const v = {}; for (const k in f) v[k] = parseIn(f[k]);
     const need = keys => keys.some(k => v[k] === null) ? { wait: true } : keys.some(k => Number.isNaN(v[k])) ? { error: 'Numbers only, please' } : null;
@@ -2083,29 +2157,37 @@
     const monthsOk = n => (!Number.isInteger(n) || n < 1 || n > 1200 ? { error: 'Tenure: whole months, from 1 to 1,200' } : null);
     if (tab === 'emi') {
       const find = opt.find || 'emi';
+      const p = EVERY[opt.every] ? Number(opt.every) : 1, one = EVERY[p];
       const keys = { emi: ['P', 'R', 'N'], loan: ['E', 'R', 'N'], tenure: ['P', 'R', 'E'] }[find];
       const bad = need(keys) || rateOk(v.R) || (find !== 'tenure' && monthsOk(v.N));
       if (bad) return bad;
       if ((find !== 'loan' && v.P <= 0) || (find !== 'emi' && v.E <= 0)) return { error: 'Amounts should be more than 0' };
+      if (find !== 'tenure' && v.N % p) return { error: `Tenure: for ${one.adj} instalments, a multiple of ${p} months` };
+      const k = v.N / p, r = v.R * p / 1200;
+      // For anything but monthly, say how many instalments and the rate used for each
+      const extra = p === 1 ? [] : [['Rate for each instalment', pct(v.R * p / 12)]];
       if (find === 'emi') {
-        const e = FIN.emi(v.P, v.R, v.N), paid = e * v.N;
-        return { label: 'EMI', main: money(e), words: moneyWords(e), rows: [['Total interest', money(paid - v.P)], ['Total payable', money(paid)]] };
+        const e = FIN.emi(v.P, v.R, k, p), paid = e * k;
+        return { label: one.name, main: money(e), words: moneyWords(e),
+          rows: [...(p === 1 ? [] : [['Instalments', `${fmtRaw(String(k))}, ${one.adj}`]]), ['Total interest', money(paid - v.P)], ['Total payable', money(paid)], ...extra] };
       }
       if (find === 'loan') {
-        const L = FIN.loan(v.E, v.R, v.N), paid = v.E * v.N;
-        return { label: 'Loan amount', main: money(L), words: moneyWords(L), rows: [['Total interest', money(paid - L)], ['Total payable', money(paid)]] };
+        const L = FIN.loan(v.E, v.R, k, p), paid = v.E * k;
+        return { label: 'Loan amount', main: money(L), words: moneyWords(L),
+          rows: [...(p === 1 ? [] : [['Instalments', `${fmtRaw(String(k))}, ${one.adj}`]]), ['Total interest', money(paid - L)], ['Total payable', money(paid)], ...extra] };
       }
-      const t = FIN.tenure(v.P, v.R, v.E);
-      if (!Number.isFinite(t)) return { error: `This EMI doesn't cover the interest. It needs to be more than ${money(v.P * v.R / 1200)} a month.` };
-      const n = Math.max(1, Math.ceil(t - 1e-9)), r = v.R / 1200;
-      if (n > 1200) return { error: 'That would take more than 100 years' };
-      // What's left after n − 1 full EMIs, plus a month's interest, is the last one
+      const t = FIN.tenure(v.P, v.R, v.E, p);
+      if (!Number.isFinite(t)) return { error: `This instalment doesn't cover the interest. It needs to be more than ${money(v.P * r)} ${one.per}.` };
+      const n = Math.max(1, Math.ceil(t - 1e-9)), months = n * p;
+      if (months > 1200) return { error: 'That would take more than 100 years' };
+      // What's left after n − 1 full instalments, plus a period's interest, is the last one
       const g = Math.pow(1 + r, n - 1);
-      const lastEmi = r ? (v.P * g - v.E * (g - 1) / r) * (1 + r) : v.P - v.E * (n - 1);
-      const paid = v.E * (n - 1) + lastEmi;
-      const rows = [['Total interest', money(paid - v.P)], ['Total payable', money(paid)]];
-      if (v.E - lastEmi >= 0.5) rows.unshift(['Last EMI', money(lastEmi)]);
-      return { label: 'Tenure', main: fmtRaw(String(n)) + (n === 1 ? ' month' : ' months'), sub: n >= 12 ? years(n) : '', rows };
+      const last = r ? (v.P * g - v.E * (g - 1) / r) * (1 + r) : v.P - v.E * (n - 1);
+      const paid = v.E * (n - 1) + last;
+      const rows = [['Total interest', money(paid - v.P)], ['Total payable', money(paid)], ...extra];
+      if (v.E - last >= 0.5) rows.unshift([p === 1 ? 'Last EMI' : 'Last instalment', money(last)]);
+      if (p !== 1) rows.unshift(['Instalments', `${fmtRaw(String(n))}, ${one.adj}`]);
+      return { label: 'Tenure', main: fmtRaw(String(months)) + (months === 1 ? ' month' : ' months'), sub: months >= 12 ? years(months) : '', rows };
     }
     if (tab === 'flat') {
       const toReducing = (opt.dir || 'toReducing') === 'toReducing';
@@ -2122,6 +2204,20 @@
       const I = FIN.interest(v.P, v.R, v.D);
       return { label: `Interest for ${fmtRaw(String(v.D))} ${v.D === 1 ? 'day' : 'days'}`, main: money(I), words: moneyWords(I),
         rows: [['Principal + interest', money(v.P + I)], ['Basis', 'Simple, 365-day year']] };
+    }
+    if (tab === 'age') {
+      // Calendar arithmetic only: no age limit is built in, as limits differ by bank and product
+      const dob = isoDate(f.Dob), start = f.Start ? isoDate(f.Start) : (opt.today ? isoDate(opt.today) : todayDate());
+      if (!f.Dob || v.N === null) return { wait: true };
+      if (!dob || !start || dob.y < 1900) return { error: 'Dates: pick them from the calendar' };
+      if (Number.isNaN(v.N)) return { error: 'Numbers only, please' };
+      const bad = monthsOk(v.N);
+      if (bad) return bad;
+      if (dateKey(dob) >= dateKey(start)) return { error: 'The date of birth should be before the loan start' };
+      const end = addMonths(start, v.N);
+      return { label: 'Age at the last instalment', main: ageText(ageAt(dob, end)), sub: `Last instalment about ${dateText(end)}`,
+        rows: [['Age at loan start', ageText(ageAt(dob, start))], ['Loan start', dateText(start) + (f.Start ? '' : ' (today)')],
+          ['Basis', `Last instalment ${fmtRaw(String(v.N))} months after the start`]] };
     }
     if (tab === 'gst') {
       const add = (opt.how || 'add') === 'add';
@@ -2143,10 +2239,11 @@
 
   const FIN_KEY = 'calculator-finance';
   const FIN_INPUTS = { emi: { P: 'fP', E: 'fE', R: 'fR', N: 'fN' }, flat: { R: 'flR', N: 'flN' },
-    days: { P: 'dP', R: 'dR', D: 'dD', From: 'dFrom', To: 'dTo' }, gst: { A: 'gA', G: 'gG' } };
-  let fin = { tab: 'emi', find: 'emi', dir: 'toReducing', how: 'add', values: {} };
+    days: { P: 'dP', R: 'dR', D: 'dD', From: 'dFrom', To: 'dTo' }, gst: { A: 'gA', G: 'gG' }, age: { Dob: 'aDob', Start: 'aStart', N: 'aN' } };
+  let fin = { tab: 'emi', find: 'emi', every: 1, dir: 'toReducing', how: 'add', values: {} };
   try { const s = JSON.parse(localStorage.getItem(FIN_KEY)); if (s && typeof s === 'object') fin = { ...fin, ...s, values: { ...(s.values || {}) } }; } catch (e) {}
   if (!FIN_INPUTS[fin.tab]) fin.tab = 'emi';
+  if (!EVERY[fin.every]) fin.every = 1;
   const saveFin = () => { try { localStorage.setItem(FIN_KEY, JSON.stringify(fin)); } catch (e) {} };
   const finEl = $('finance');
   Object.values(FIN_INPUTS).forEach(ids => Object.values(ids).forEach(id => { const v = fin.values[id]; if (typeof v === 'string') $(id).value = v; }));
@@ -2166,6 +2263,8 @@
     finEl.querySelectorAll('[role="tab"]').forEach(b => { const on = b.dataset.tab === fin.tab; b.setAttribute('aria-selected', String(on)); b.tabIndex = on ? 0 : -1; });
     Object.keys(FIN_INPUTS).forEach(t => { $('panel-' + t).hidden = t !== fin.tab; });
     finEl.querySelectorAll('[data-find]').forEach(b => checkRadio(b, b.dataset.find === fin.find));
+    finEl.querySelectorAll('[data-every]').forEach(b => checkRadio(b, Number(b.dataset.every) === fin.every));
+    $('fELabel').textContent = EVERY[fin.every].field;
     finEl.querySelectorAll('[data-dir]').forEach(b => checkRadio(b, b.dataset.dir === fin.dir));
     finEl.querySelectorAll('[data-how]').forEach(b => checkRadio(b, b.dataset.how === fin.how));
     finEl.querySelectorAll('[data-need]').forEach(l => { l.hidden = !l.dataset.need.split(' ').includes(fin.find); });
@@ -2174,6 +2273,8 @@
     const n = parseIn($('fN').value), fn = parseIn($('flN').value);
     $('fNHint').textContent = Number.isInteger(n) && n >= 12 && n <= 1200 ? years(n) : '';
     $('flNHint').textContent = Number.isInteger(fn) && fn >= 12 && fn <= 1200 ? years(fn) : '';
+    const an = parseIn($('aN').value);
+    $('aNHint').textContent = Number.isInteger(an) && an >= 12 && an <= 1200 ? years(an) : '';
     const f = {}; for (const [k, id] of Object.entries(FIN_INPUTS[fin.tab])) f[k] = $(id).value;
     showResult($('out-' + fin.tab), finCompute(fin.tab, f, fin));
   }
@@ -2191,6 +2292,7 @@
     if (!b) return;
     if (b.dataset.tab) fin.tab = b.dataset.tab;
     else if (b.dataset.find) fin.find = b.dataset.find;
+    else if (b.dataset.every) fin.every = Number(b.dataset.every);
     else if (b.dataset.dir) fin.dir = b.dataset.dir;
     else if (b.dataset.how) fin.how = b.dataset.how;
     else return;
@@ -2287,11 +2389,65 @@
         ['Square feet', lnum(r2(sqft))], ['Square metres', lnum(r2(sqft / LAND.sqm))]] };
   }
 
+  // ---------- Weight and yield ----------
+  // Kilogram, quintal (100 kg) and tonne (1,000 kg) are fixed. The maund is not, so it is used only
+  // when you give its size; a seer is always a fortieth of a maund.
+  function maundOf(v) {
+    const m = parseIn(v.M);
+    if (m === null) return { kg: null };
+    return Number.isNaN(m) || m <= 0 ? { error: 'Maund: kg more than 0, please' } : { kg: m };
+  }
+  function weightCompute(unit, v) {
+    const md = maundOf(v);
+    if (md.error) return { error: md.error };
+    const per = { kg: 1, q: 100, t: 1000, md: md.kg };
+    if (unit === 'md' && !md.kg) return { wait: true, waitText: 'Fill in kg in 1 maund above' };
+    const x = parseIn(v.W);
+    if (x === null) return { wait: true };
+    if (Number.isNaN(x)) return { error: 'Numbers only, please' };
+    const kg = x * per[unit];
+    const rows = [['Kilograms', lnum(r4(kg))], ['Quintals', lnum(r4(kg / 100))], ['Tonnes', lnum(r4(kg / 1000))]];
+    if (md.kg) {
+      const mds = kg / md.kg, whole = Math.floor(mds + 1e-9), seer = r2((mds - whole) * 40);
+      rows.push(['Maunds', lnum(r4(mds))], ['Maund and seer', `${lnum(whole)} maund ${lnum(seer)} seer`]);
+    }
+    const main = unit === 'q' ? `${lnum(r4(kg))} kg` : `${lnum(r4(kg / 100))} quintal`;
+    return { label: 'Equals', main, rows: rows.filter(([k]) => !(unit === 'q' ? k === 'Kilograms' : k === 'Quintals')) };
+  }
+  // Yield units: [id, name, kg in one, sq ft in one]. "Per bigha" (or kanal) follows the region chosen.
+  function yieldUnits(regionId, v) {
+    const md = maundOf(v), u = landUnits(regionId, v);
+    const list = [['q/acre', 'quintal per acre', 100, LAND.acre], ['kg/acre', 'kg per acre', 1, LAND.acre],
+      ['q/ha', 'quintal per hectare', 100, LAND.hectare], ['kg/ha', 'kg per hectare', 1, LAND.hectare], ['t/ha', 'tonne per hectare', 1000, LAND.hectare]];
+    const local = u.units && u.units[0][0] !== 'acre' ? u.units[0] : regionId === 'custom' ? ['bigha', null] : null;
+    if (local) list.push(['q/local', `quintal per ${local[0]}`, 100, local[1]], ['kg/local', `kg per ${local[0]}`, 1, local[1]]);
+    if (local) list.push(['md/local', `maund per ${local[0]}`, md.kg, local[1]]);
+    list.push(['md/acre', 'maund per acre', md.kg, LAND.acre]);
+    return { list, local: u, maund: md };
+  }
+  function yieldCompute(regionId, unit, v) {
+    const { list, local, maund } = yieldUnits(regionId, v);
+    const me = list.find(x => x[0] === unit) || list[0];
+    if (maund.error) return { error: maund.error };
+    if (me[0].endsWith('/local') && !me[3]) return local.error ? { error: local.error } : { wait: true, waitText: local.wait || 'Fill in the bigha size above' };
+    if (me[0].startsWith('md/') && !me[2]) return { wait: true, waitText: 'Fill in kg in 1 maund above' };
+    const x = parseIn(v.Y);
+    if (x === null) return { wait: true };
+    if (Number.isNaN(x)) return { error: 'Numbers only, please' };
+    const kgPerSqft = x * me[2] / me[3];
+    const show = list.filter(([id, , kg, sq]) => id !== me[0] && kg && sq);
+    const head = show.find(([id]) => id === (me[0] === 'q/ha' ? 'q/acre' : 'q/ha'));
+    return { label: 'Equals', main: `${lnum(r2(kgPerSqft * head[3] / head[2]))} ${head[1].replace('quintal', 'q')}`,
+      rows: show.filter(x => x !== head).map(([, name, kg, sq]) => [name[0].toUpperCase() + name.slice(1), lnum(r2(kgPerSqft * sq / kg))]) };
+  }
+
   const LAND_KEY = 'calculator-land';
-  const LAND_INPUTS = ['lcB', 'lcK', 'lcC', 'lU0', 'lU1', 'lU2', 'lA', 'lD'];
-  let land = { region: 'wb', dir: 'toStd', values: {} };
+  const LAND_INPUTS = ['lcB', 'lcK', 'lcC', 'lU0', 'lU1', 'lU2', 'lA', 'lD', 'lM', 'wV', 'yV'];
+  let land = { tab: 'area', region: 'wb', dir: 'toStd', wUnit: 'q', yUnit: 'q/acre', values: {} };
   try { const s = JSON.parse(localStorage.getItem(LAND_KEY)); if (s && typeof s === 'object') land = { ...land, ...s, values: { ...(s.values || {}) } }; } catch (e) {}
   if (!LAND_REGIONS.some(r => r.id === land.region)) land.region = 'wb';
+  if (!['area', 'weight', 'yield'].includes(land.tab)) land.tab = 'area';
+  if (!['kg', 'q', 't', 'md'].includes(land.wUnit)) land.wUnit = 'q';
   const saveLand = () => { try { localStorage.setItem(LAND_KEY, JSON.stringify(land)); } catch (e) {} };
   const landEl = $('land');
   LAND_REGIONS.forEach(r => { const o = document.createElement('option'); o.value = r.id; o.textContent = r.name; $('lRegion').append(o); });
@@ -2310,16 +2466,45 @@
     $('lU2F').hidden = units.length < 3;
     $('lDef').textContent = u.units ? landDefinition(u.units) + ' · 1 acre = 100 decimal = 43,560 sq ft' : '';
     $('lDef').hidden = !u.units;
-    const r = landCompute(land.region, land.dir, v);
-    showResult($('out-land'), r);
+    showResult($('out-land'), landCompute(land.region, land.dir, v));
+
+    landEl.querySelectorAll('[data-ltab]').forEach(b => { const on = b.dataset.ltab === land.tab; b.setAttribute('aria-selected', String(on)); b.tabIndex = on ? 0 : -1; });
+    ['area', 'weight', 'yield'].forEach(t => { $('lpanel-' + t).hidden = t !== land.tab; });
+    $('lRegionBox').hidden = land.tab === 'weight';
+    $('lMaund').hidden = land.tab === 'area';
+    $('lNote').textContent = land.tab === 'area' ? 'Local units vary, even within a district. The land record (RoR, khatian) is the official area.'
+      : 'Unit conversion only. Yields and prices are what you type, not norms.';
+    Object.assign(v, { M: $('lM').value, W: $('wV').value, Y: $('yV').value });
+    $('wU').value = land.wUnit;
+    showResult($('out-weight'), weightCompute(land.wUnit, v));
+    // The yield units list changes with the region (per bigha, per kanal ...)
+    const yl = yieldUnits(land.region, v).list;
+    if (!yl.some(x => x[0] === land.yUnit)) land.yUnit = 'q/acre';
+    const sig = yl.map(x => x[1]).join('|');
+    if ($('yU').dataset.sig !== sig) {
+      $('yU').replaceChildren(...yl.map(([id, name]) => { const o = document.createElement('option'); o.value = id; o.textContent = name; return o; }));
+      $('yU').dataset.sig = sig;
+    }
+    $('yU').value = land.yUnit;
+    showResult($('out-yield'), yieldCompute(land.region, land.yUnit, v));
   }
 
   landEl.addEventListener('input', e => { if (e.target.id && e.target.tagName === 'INPUT') { land.values[e.target.id] = e.target.value; saveLand(); renderLand(); } });
   $('lRegion').addEventListener('change', e => { land.region = e.target.value; saveLand(); renderLand(); });
+  $('wU').addEventListener('change', e => { land.wUnit = e.target.value; saveLand(); renderLand(); });
+  $('yU').addEventListener('change', e => { land.yUnit = e.target.value; saveLand(); renderLand(); });
   landEl.addEventListener('click', e => {
-    const b = e.target.closest && e.target.closest('[data-ldir]');
+    const b = e.target.closest && e.target.closest('[data-ldir], [data-ltab]');
     if (!b) return;
-    land.dir = b.dataset.ldir; saveLand(); renderLand();
+    if (b.dataset.ltab) land.tab = b.dataset.ltab; else land.dir = b.dataset.ldir;
+    saveLand(); renderLand();
+  });
+  landEl.querySelector('.fin-tabs').addEventListener('keydown', e => {
+    const step = { ArrowRight: 1, ArrowLeft: -1 }[e.key];
+    const tabs = [...landEl.querySelectorAll('[role="tab"]')], i = tabs.indexOf(e.target);
+    if (!step || i < 0) return;
+    e.preventDefault(); e.stopPropagation();
+    const next = tabs[(i + step + tabs.length) % tabs.length]; next.click(); next.focus();
   });
   landEl.querySelectorAll('.chips').forEach(arrowRadios);
 
@@ -2339,7 +2524,7 @@
     setWords: on => { words = !!on; saveNumerals(); render(); },
     setAmount: on => { amount = !!on; saveNumerals(); render(); renderFinance(); },
     fin: { FIN, compute: finCompute, parseIn, daysBetween },
-    land: { LAND, REGIONS: LAND_REGIONS, compute: landCompute },
+    land: { LAND, REGIONS: LAND_REGIONS, compute: landCompute, weight: weightCompute, yield: yieldCompute, yieldUnits },
     state: () => ({ tokens: JSON.parse(JSON.stringify(tokens)), justEvaluated, mode, angle, second, memory }),
   };
 
