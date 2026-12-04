@@ -13,6 +13,7 @@ Add each change under **Unreleased** as you make it. When you release, rename th
 ## [Unreleased]
 
 ### Added
+- An Amount in words setting writes answers out in rupees, as on a cheque: Rupees Twelve Lakh Seventy-Five Thousand Only. It uses Hindi with Devanagari digits (बारह लाख पचहत्तर हज़ार रुपये मात्र) and Bengali with Bengali digits (বারো লাখ পঁচাত্তর হাজার টাকা মাত্র), to the paisa, up to 99,99,999 crore. Off unless switched on.
 - Settings shows which version of the app is running, such as "ringcalc 1.2.0 · build 21", so an out-of-date copy on a phone is easy to spot.
 - The Basic / Scientific switch is in the language of the chosen digit set: Hindi, Bengali, Gujarati, Punjabi, Telugu, Kannada, Odia, Malayalam, Tamil, Arabic, Persian, Chinese and Thai. Burmese, Khmer and Lao keep English for now.
 - Arrow keys move the choice in the Basic/Scientific switch and the numerals list, and Tab stops only on the chosen one.

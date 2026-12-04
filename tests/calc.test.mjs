@@ -602,3 +602,41 @@ describe('version in Settings', () => {
   });
   test('VERSION matches package.json', () => assert.equal(version, JSON.parse(read('../package.json')).version));
 });
+
+describe('amount in words, as on a cheque', () => {
+  const words = (s, id) => { const c = makeCalc(); if (id) c.raw.applyNumerals(id); c.raw.setAmount(true); return c.type(s); };
+  const cases = [
+    ['1275000=', 'Rupees Twelve Lakh Seventy-Five Thousand Only'],
+    ['125000.5=', 'Rupees One Lakh Twenty-Five Thousand and Fifty Paise Only'],
+    ['0.75=', 'Seventy-Five Paise Only'],
+    ['1999=', 'Rupees One Thousand Nine Hundred Ninety-Nine Only'],
+    ['12345678=', 'Rupees One Crore Twenty-Three Lakh Forty-Five Thousand Six Hundred Seventy-Eight Only'],
+    ['1000000000=', 'Rupees One Hundred Crore Only'],
+    ['10.999=', 'Rupees Eleven Only'],   // rounds to the paisa
+  ];
+  for (const [s, want] of cases) test(`English: ${s}`, () => assert.equal(words(s).preview, want));
+  test('Hindi with Devanagari digits', () => {
+    assert.equal(words('1275000=', 'deva').preview, 'बारह लाख पचहत्तर हज़ार रुपये मात्र');
+    assert.equal(words('125000.5=', 'deva').preview, 'एक लाख पच्चीस हज़ार रुपये और पचास पैसे मात्र');
+    assert.equal(words('12345678=', 'deva').preview, 'एक करोड़ तेईस लाख पैंतालीस हज़ार छह सौ अठहत्तर रुपये मात्र');
+  });
+  test('Bengali with Bengali digits', () => {
+    assert.equal(words('1275000=', 'beng').preview, 'বারো লাখ পঁচাত্তর হাজার টাকা মাত্র');
+    assert.equal(words('1999=', 'beng').preview, 'এক হাজার নয়শত নিরানব্বই টাকা মাত্র');
+    assert.equal(words('0.75=', 'beng').preview, 'পঁচাত্তর পয়সা মাত্র');
+  });
+  test('marked with its language for screen readers', () => {
+    assert.equal(words('7=', 'beng').el('preview').lang, 'bn');
+    assert.equal(words('7=').el('preview').lang, 'en-IN');
+  });
+  test('nothing for zero or a negative answer', () => {
+    assert.equal(words('0=').preview, '');
+    assert.equal(words('5-8=').preview, '');
+  });
+  test('while typing a sum, the live answer still shows', () => assert.equal(words('1000+1').preview, '= 1,001'));
+  test('off by default: short words as before', () => assert.equal(makeCalc().type('12750000=').preview, '12.75 million'));
+  test('kept between visits', () => {
+    const c = makeCalc(); c.raw.setAmount(true);
+    assert.equal(JSON.parse(c.storage.get('calculator-numerals')).amount, true);
+  });
+});

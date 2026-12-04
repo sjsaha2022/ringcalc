@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <!-- Content Security Policy: only this page's own scripts and styles may run. Written by tools/csp.mjs (npm run csp) -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-Mq5wMOoCydV+zkETYrtDFc1cBzonCK1Dzc/7frMl9CI=' 'sha256-7ygZPlblySEblzk0ScY/eochVAOf/4bMCuHGJku9LHE='; style-src 'sha256-wjUFVerzHK0QCBZRoYtFwOLa5vEFscEf/UND2EUtcRM='; img-src 'self' data:; font-src 'self'; connect-src 'self'; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-Mq5wMOoCydV+zkETYrtDFc1cBzonCK1Dzc/7frMl9CI=' 'sha256-dImu82/ufF8y/ejjlXnAOrVWejQsKT29igbRzj9NWpM='; style-src 'sha256-eP+hbiUX/l+5iAYRMiuYGEV12jJ1mtKHpQ3da5LH93M='; img-src 'self' data:; font-src 'self'; connect-src 'self'; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
 <title>ringcalc</title>
 <meta name="description" content="A fast, simple calculator that works offline. Keyboard friendly, remembers your history, comes in fun themes and installs to your home screen.">
 <meta name="theme-color" content="#0b0d1a">
@@ -240,6 +240,8 @@
     max-width: 100%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   #preview.err { color: var(--clear); }
   #preview.both { font-size: 20px; }
+  /* A whole amount in words can be long: it wraps, smaller, onto a second line */
+  #preview.amount { font-size: 17px; line-height: 1.3; white-space: normal; text-overflow: clip; }
   .display.slide #expr { animation: slide .18s var(--ease); }
   @keyframes slide { from { transform: translateX(14px); opacity: .5; } }
   .shake { animation: shake .3s; }
@@ -740,6 +742,10 @@
         <span><span class="title">Big numbers in words</span><span class="sub">Shows 12.75 crore under 12,75,00,000, or 3.2 million under 3,200,000. Follows Lakhs and crores; Indian scripts use their own words, e.g. २.५ करोड़</span></span>
         <input type="checkbox" class="switch" id="wordsSwitch" role="switch">
       </label></li>
+      <li><label class="row setting" for="amountSwitch">
+        <span><span class="title">Amount in words</span><span class="sub">Writes answers out in rupees, as on a cheque: Rupees Twelve Lakh Seventy-Five Thousand Only. In Hindi with Devanagari digits and Bengali with Bengali digits</span></span>
+        <input type="checkbox" class="switch" id="amountSwitch" role="switch">
+      </label></li>
     </ul>
     <p class="version" id="version"></p>
   </div>
@@ -884,6 +890,7 @@
   let numerals = NUMERALS[0], roman = false;
   let comma = false; // decimal comma: 1.234,5 instead of 1,234.5
   let words = true;  // big numbers in words under the answer: 12.75 crore, 3.2 million
+  let amount = false; // answers written out in rupees, as on a cheque
   let lakh = false;  // lakh and crore grouping (12,34,567) with any digit set, not only Indian scripts
   let lastAnswer = null;
   let memory = null; // the stored number, or null when memory is empty
@@ -1120,6 +1127,52 @@
     return (r !== a ? '≈ ' : '') + fmtNum(v < 0 ? -q : q) + ' ' + name;
   }
 
+  // Amounts written out in rupees, as on a cheque, in lakhs and crores: English, Hindi with
+  // Devanagari digits, Bengali with Bengali digits. Up to 99,999 crore-crore, to the paisa.
+  const HI_0_99 = ('शून्य एक दो तीन चार पाँच छह सात आठ नौ दस ग्यारह बारह तेरह चौदह पंद्रह सोलह सत्रह अठारह उन्नीस ' +
+    'बीस इक्कीस बाईस तेईस चौबीस पच्चीस छब्बीस सत्ताईस अट्ठाईस उनतीस तीस इकतीस बत्तीस तैंतीस चौंतीस पैंतीस छत्तीस सैंतीस अड़तीस उनतालीस ' +
+    'चालीस इकतालीस बयालीस तैंतालीस चवालीस पैंतालीस छियालीस सैंतालीस अड़तालीस उनचास पचास इक्यावन बावन तिरेपन चौवन पचपन छप्पन सत्तावन अट्ठावन उनसठ ' +
+    'साठ इकसठ बासठ तिरेसठ चौंसठ पैंसठ छियासठ सड़सठ अड़सठ उनहत्तर सत्तर इकहत्तर बहत्तर तिहत्तर चौहत्तर पचहत्तर छिहत्तर सतहत्तर अठहत्तर उन्यासी ' +
+    'अस्सी इक्यासी बयासी तिरासी चौरासी पचासी छियासी सत्तासी अट्ठासी नवासी नब्बे इक्यानवे बानवे तिरानवे चौरानवे पचानवे छियानवे सत्तानवे अट्ठानवे निन्यानवे').split(' ');
+  const BN_0_99 = ('শূন্য এক দুই তিন চার পাঁচ ছয় সাত আট নয় দশ এগারো বারো তেরো চোদ্দ পনেরো ষোলো সতেরো আঠারো উনিশ ' +
+    'কুড়ি একুশ বাইশ তেইশ চব্বিশ পঁচিশ ছাব্বিশ সাতাশ আঠাশ ঊনত্রিশ তিরিশ একত্রিশ বত্রিশ তেত্রিশ চৌত্রিশ পঁয়ত্রিশ ছত্রিশ সাঁইত্রিশ আটত্রিশ ঊনচল্লিশ ' +
+    'চল্লিশ একচল্লিশ বিয়াল্লিশ তেতাল্লিশ চুয়াল্লিশ পঁয়তাল্লিশ ছেচল্লিশ সাতচল্লিশ আটচল্লিশ ঊনপঞ্চাশ পঞ্চাশ একান্ন বাহান্ন তিপ্পান্ন চুয়ান্ন পঞ্চান্ন ছাপ্পান্ন সাতান্ন আটান্ন ঊনষাট ' +
+    'ষাট একষট্টি বাষট্টি তেষট্টি চৌষট্টি পঁয়ষট্টি ছেষট্টি সাতষট্টি আটষট্টি ঊনসত্তর সত্তর একাত্তর বাহাত্তর তিয়াত্তর চুয়াত্তর পঁচাত্তর ছিয়াত্তর সাতাত্তর আটাত্তর ঊনআশি ' +
+    'আশি একাশি বিরাশি তিরাশি চুরাশি পঁচাশি ছিয়াশি সাতাশি অষ্টাশি ঊননব্বই নব্বই একানব্বই বিরানব্বই তিরানব্বই চুরানব্বই পঁচানব্বই ছিয়ানব্বই সাতানব্বই আটানব্বই নিরানব্বই').split(' ');
+  const EN_ONES = 'Zero One Two Three Four Five Six Seven Eight Nine Ten Eleven Twelve Thirteen Fourteen Fifteen Sixteen Seventeen Eighteen Nineteen'.split(' ');
+  const EN_TENS = ['', '', 'Twenty', 'Thirty', 'Forty', 'Fifty', 'Sixty', 'Seventy', 'Eighty', 'Ninety'];
+  const AMOUNT = {
+    en: { two: n => (n < 20 ? EN_ONES[n] : EN_TENS[Math.floor(n / 10)] + (n % 10 ? '-' + EN_ONES[n % 10] : '')),
+      hundred: h => EN_ONES[h] + ' Hundred', thousand: 'Thousand', lakh: 'Lakh', crore: 'Crore',
+      say: (r, p) => r ? 'Rupees ' + r + (p ? ' and ' + p + ' Paise' : '') + ' Only' : p + ' Paise Only' },
+    hi: { two: n => HI_0_99[n], hundred: h => HI_0_99[h] + ' सौ', thousand: 'हज़ार', lakh: 'लाख', crore: 'करोड़',
+      say: (r, p) => (r ? r + ' रुपये' : '') + (r && p ? ' और ' : '') + (p ? p + ' पैसे' : '') + ' मात्र' },
+    bn: { two: n => BN_0_99[n], hundred: h => BN_0_99[h] + 'শত', thousand: 'হাজার', lakh: 'লাখ', crore: 'কোটি',
+      say: (r, p) => (r ? r + ' টাকা' : '') + (r && p ? ' ' : '') + (p ? p + ' পয়সা' : '') + ' মাত্র' },
+  };
+  const amountLang = () => (numerals.id === 'deva' ? 'hi' : numerals.id === 'beng' ? 'bn' : 'en');
+  // A whole number in lakhs and crores; the number of crores is itself written the same way
+  function indianWords(n, A) {
+    const out = [];
+    const crore = Math.floor(n / 1e7), rest = n % 1e7;
+    if (crore) out.push(indianWords(crore, A) + ' ' + A.crore);
+    const lakh = Math.floor(rest / 1e5), thousand = Math.floor(rest % 1e5 / 1000), hundred = Math.floor(rest % 1000 / 100), ones = rest % 100;
+    if (lakh) out.push(A.two(lakh) + ' ' + A.lakh);
+    if (thousand) out.push(A.two(thousand) + ' ' + A.thousand);
+    if (hundred) out.push(A.hundred(hundred));
+    if (ones) out.push(A.two(ones));
+    return out.join(' ');
+  }
+  // '' when there's nothing sensible to write: zero, a negative, or too big to hold exactly
+  function amountWords(v) {
+    if (!Number.isFinite(v) || v <= 0 || v >= EXACT_LIMIT) return '';
+    let rupees = Math.floor(v), paise = Math.round((v - rupees) * 100);
+    if (paise === 100) { rupees++; paise = 0; }
+    if (!rupees && !paise) return '';
+    const A = AMOUNT[amountLang()];
+    return A.say(rupees ? indianWords(rupees, A) : '', paise ? A.two(paise) : '');
+  }
+
   // Whole numbers 1 to 3,999 in Roman numerals
   function toRoman(v) {
     if (!Number.isInteger(v) || v < 1 || v > 3999) return null;
@@ -1224,8 +1277,15 @@
     }
     // A single number, typed or answered, gets its words on its own: 2,50,00,000 → 2.5 crore
     if (!previewEl.textContent && done.length === 1 && done[0].t === 'num') previewEl.textContent = numberWords(Number(done[0].v));
+    // With Amount in words on, an answer or a number on its own is written out in full instead
+    previewEl.classList.remove('amount');
+    if (amount && done.length === 1 && done[0].t === 'num' && !previewEl.classList.contains('roman') && !previewEl.classList.contains('err')) {
+      const a = amountWords(Number(done[0].v));
+      if (a) { previewEl.textContent = a; previewEl.classList.remove('both'); previewEl.classList.add('amount'); }
+    }
     // Number words in an Indian script are read in that language; errors and Roman numerals aren't
-    previewEl.lang = previewEl.classList.contains('err') || previewEl.classList.contains('roman') ? '' : wordsLang();
+    previewEl.lang = previewEl.classList.contains('err') || previewEl.classList.contains('roman') ? ''
+      : previewEl.classList.contains('amount') ? (amountLang() === 'en' ? 'en-IN' : amountLang()) : wordsLang();
 
     // M on the display while memory holds a number
     const memTag = $('memTag');
@@ -1788,11 +1848,11 @@
   // ---------- Numerals (choice kept in this browser) ----------
   try {
     const s = JSON.parse(localStorage.getItem(NUMERALS_KEY));
-    if (s) { numerals = NUMERALS.find(n => n.id === s.id) || NUMERALS[0]; roman = !!s.roman; comma = !!s.comma; lakh = !!s.lakh; words = s.words !== false; }
+    if (s) { numerals = NUMERALS.find(n => n.id === s.id) || NUMERALS[0]; roman = !!s.roman; comma = !!s.comma; lakh = !!s.lakh; words = s.words !== false; amount = !!s.amount; }
     // First visit: a phone set to an Indian region (en-IN, hi-IN, bn-IN ...) starts with lakhs and crores
     else lakh = [].concat(navigator.languages || navigator.language || []).some(l => /-IN\b/i.test(l));
   } catch (e) {}
-  const saveNumerals = () => { try { localStorage.setItem(NUMERALS_KEY, JSON.stringify({ id: numerals.id, roman, comma, lakh, words })); } catch (e) {} };
+  const saveNumerals = () => { try { localStorage.setItem(NUMERALS_KEY, JSON.stringify({ id: numerals.id, roman, comma, lakh, words, amount })); } catch (e) {} };
 
   function applyNumerals(id) {
     numerals = NUMERALS.find(n => n.id === id) || NUMERALS[0];
@@ -1829,6 +1889,8 @@
   $('lakhSwitch').addEventListener('change', e => { lakh = e.target.checked; applyNumerals(numerals.id); });
   $('wordsSwitch').checked = words;
   $('wordsSwitch').addEventListener('change', e => { words = e.target.checked; saveNumerals(); render(); });
+  $('amountSwitch').checked = amount;
+  $('amountSwitch').addEventListener('change', e => { amount = e.target.checked; saveNumerals(); render(); });
 
   $('version').textContent = `ringcalc ${VERSION} · build ${BUILD}`;
   applyNumerals(numerals.id);
@@ -1844,6 +1906,7 @@
     setComma: on => { comma = !!on; applyNumerals(numerals.id); },
     setLakh: on => { lakh = !!on; applyNumerals(numerals.id); },
     setWords: on => { words = !!on; saveNumerals(); render(); },
+    setAmount: on => { amount = !!on; saveNumerals(); render(); },
     state: () => ({ tokens: JSON.parse(JSON.stringify(tokens)), justEvaluated, mode, angle, second, memory }),
   };
 
