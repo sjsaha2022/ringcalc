@@ -17,6 +17,8 @@ Add each change under **Unreleased** as you make it. When you release, rename th
 - Tests for the service worker, the keyboard, screen reader output and damaged saved history. 251 tests, up from 173.
 
 ### Changed
+- Lakhs and crores grouping is on from the first visit on a phone set to an Indian region (en-IN, hi-IN, bn-IN and so on). A choice made in Settings still wins.
+- The comma key on a keyboard is the decimal point only with the decimal comma setting. Before, 1,500 + 2,500 typed with thousands commas came to 4.
 - Minus after × or ÷ now starts a negative number, as it already did after a power: 3 × −5 is −15. Pressing another operator after it still changes your mind: 3 × − + 2 is 5.
 - ± works on brackets and functions: sin(30) then ± is −sin(30).
 - Screen readers can read the sum and the live answer on the display, not only the answer after =.
@@ -24,6 +26,9 @@ Add each change under **Unreleased** as you make it. When you release, rename th
 - The Basic/Scientific switch has a taller touch area.
 
 ### Fixed
+- Answers smaller than 0.000001 turned huge when you carried on from them: 1 ÷ 10,000,000 = then + 1 gave 10,000,001, because the minus in 1e−7 was taken off. Ans, history and copy were affected too.
+- A minus with nothing after it counted as 0: 5 × − = gave 0, and 5 ÷ − said "Can't divide by 0" before the number was typed. It is now left out until a number follows.
+- Factorial said "Not defined" for sums that show a whole number but carry floating-point noise, such as ((0.1 + 0.2) × 10)!. It now gives 6.
 - A minus in front of a bracket, a function, π, e or Ans was taken as −0, so −(2 + 3), −sin(30) and −π all came to 0, and 2^−(1 + 2) to 1. They now give −5, −0.5, −3.14159265359 and 0.125.
 - Numbers over about 10 billion lost their decimals: 123,456,789,012 + 0.45 showed 123,456,789,012. Big numbers now keep up to 15 significant digits.
 - (−8)^(1 ÷ 3) said "Not defined"; odd roots of negative numbers now work with ^ as they did with ʸ√, so it is −2. 0^−1 now says "Can't divide by 0".

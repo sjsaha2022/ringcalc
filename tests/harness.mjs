@@ -42,8 +42,9 @@ class FakeEl {
   getBoundingClientRect() { return { top: 0, left: 0, right: 0, bottom: 0, width: 0, height: 0 }; }
 }
 
-// A fresh calculator. saved is what this browser kept from earlier visits, by storage key.
-export function makeCalc({ saved = {} } = {}) {
+// A fresh calculator. saved is what this browser kept from earlier visits, by storage key;
+// languages is the phone's language list, as navigator.languages gives it.
+export function makeCalc({ saved = {}, languages = ['en-US'] } = {}) {
   const byId = new Map();
   const getEl = id => { if (!byId.has(id)) byId.set(id, new FakeEl(id)); return byId.get(id); };
   const store = new Map(Object.entries(saved));
@@ -60,7 +61,7 @@ export function makeCalc({ saved = {} } = {}) {
   };
   Object.assign(window, {
     window,
-    navigator: { userActivation: { hasBeenActive: false } },
+    navigator: { userActivation: { hasBeenActive: false }, languages },
     localStorage: {
       getItem: k => (store.has(k) ? store.get(k) : null),
       setItem: (k, v) => store.set(k, String(v)), removeItem: k => store.delete(k),

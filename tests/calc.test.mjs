@@ -529,3 +529,37 @@ describe('screen readers', () => {
     assert.equal(c.el('announce').lang, '');
   });
 });
+
+describe('fixes from the December code review', () => {
+  test('a small answer keeps its minus exponent: 1 ÷ 10,000,000 then + 1 is 1.0000001, not 10,000,001',
+    () => assert.equal(typed('1÷10000000=+1='), '1.0000001'));
+  test('a small answer times 2 stays small', () => assert.equal(typed('1÷10000000=×2='), '2e−7'));
+  test('1/x of a small answer is big', () => assert.equal(sci('1 ÷ 1 0 0 0 0 0 0 0 = post:⁻¹ =').display, '10,000,000'));
+  test('Ans of a small answer stays small', () => assert.equal(sci('1 ÷ 1 0 0 0 0 0 0 0 = 0 + ans =').display, '1e−7'));
+  test('a minus with nothing after it is dropped on =: 5 × − = is 5, not 0', () => assert.equal(typed('5×-='), '5'));
+  test('5 ÷ − does not say "Can\'t divide by 0" before the number is typed', () => {
+    const c = makeCalc().type('5÷-');
+    assert.ok(!c.previewIsError);
+  });
+  test('5 × − then 3 is still −15', () => assert.equal(typed('5×-3='), `${MINUS}15`));
+  test('(0.1 + 0.2) × 10 then ! is 6', () => assert.equal(sci('( ( 0 . 1 + 0 . 2 ) × 1 0 ) post:! =').display, '6'));
+  test('the comma key is ignored without the decimal comma setting: 1,500 + 2,500 is 4,000', () => {
+    const c = makeCalc();
+    for (const k of '1,500+2,500=') c.keydown(k);
+    assert.equal(c.display, '4,000');
+  });
+  test('the comma key is the decimal point with the decimal comma setting', () => {
+    const c = makeCalc(); c.raw.setComma(true);
+    for (const k of '1,5+1=') c.keydown(k);
+    assert.equal(c.display, '2,5');
+  });
+  test('a phone set to India starts with lakhs and crores', () => {
+    assert.equal(makeCalc({ languages: ['en-IN'] }).type('1234567=').display, '12,34,567');
+    assert.equal(makeCalc({ languages: ['bn-IN', 'en'] }).type('1234567=').display, '12,34,567');
+  });
+  test('other phones start with Western grouping', () => assert.equal(makeCalc({ languages: ['en-GB'] }).type('1234567=').display, '1,234,567'));
+  test('a saved choice wins over the phone\'s region', () => {
+    const saved = { 'calculator-numerals': JSON.stringify({ id: 'latn', lakh: false }) };
+    assert.equal(makeCalc({ saved, languages: ['en-IN'] }).type('1234567=').display, '1,234,567');
+  });
+});

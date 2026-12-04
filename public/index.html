@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <!-- Content Security Policy: only this page's own scripts and styles may run. Written by tools/csp.mjs (npm run csp) -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-Mq5wMOoCydV+zkETYrtDFc1cBzonCK1Dzc/7frMl9CI=' 'sha256-xNpsF7XBmK/HZbcKlyiY+RctZXBdmWO2BTjd7INwzGU='; style-src 'sha256-bTK2dH3DbKoWB0YhD0TFgJbgbGnu1EQs9n/6k4an36E='; img-src 'self' data:; font-src 'self'; connect-src 'self'; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-Mq5wMOoCydV+zkETYrtDFc1cBzonCK1Dzc/7frMl9CI=' 'sha256-nWTMWoHSbXYHDuOVOYtLcl7kazOuquXBKK4pgGUNKVE='; style-src 'sha256-bTK2dH3DbKoWB0YhD0TFgJbgbGnu1EQs9n/6k4an36E='; img-src 'self' data:; font-src 'self'; connect-src 'self'; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
 <title>ringcalc</title>
 <meta name="description" content="A fast, simple calculator that works offline. Keyboard friendly, remembers your history, comes in fun themes and installs to your home screen.">
 <meta name="theme-color" content="#0b0d1a">
@@ -892,10 +892,12 @@
   class CalcError { constructor(msg) { this.msg = msg; } }
   const fail = msg => { throw new CalcError(msg); };
 
-  // Drops what can't be worked out yet (a trailing operator or empty bracket) and closes open brackets
+  // Drops what can't be worked out yet (a trailing operator, empty bracket or a minus with nothing
+  // after it) and closes open brackets
+  const unfinished = t => !!t && (t.t === 'op' || t.t === '(' || lonelyMinus(t));
   function complete(list) {
     const t = list.slice();
-    while (t.length && (t[t.length - 1].t === 'op' || t[t.length - 1].t === '(')) t.pop();
+    while (unfinished(t[t.length - 1])) t.pop();
     for (let n = openCount(t); n > 0; n--) t.push({ t: ')' });
     return t;
   }
@@ -1005,7 +1007,7 @@
         pct = false;
         if (p === '²') v = v * v;
         else if (p === '³') v = v * v * v;
-        else if (p === '!') v = factorial(v);
+        else if (p === '!') v = factorial(round(v)); // (0.1 + 0.2) × 10 is 3, not 3.0000000000000004
         else if (p === '⁻¹') { if (v === 0) fail("Can't divide by 0"); v = 1 / v; }
         else if (p === '%') { v = v / 100; pct = true; }
       }
@@ -1015,7 +1017,7 @@
       const tok = t[i++];
       if (!tok) fail(SYNTAX);
       // Numbers come back without their minus sign; power() puts it back
-      if (tok.t === 'num') return { v: Number(tok.v.replace('-', '')), pct: false, neg: tok.v.startsWith('-') };
+      if (tok.t === 'num') return { v: Number(tok.v.replace(/^-/, '')), pct: false, neg: tok.v.startsWith('-') };
       if (tok.t === 'const') return { v: tok.v === 'π' ? Math.PI : Math.E, pct: false, neg: !!tok.neg };
       if (tok.t === '(') {
         const r = sum();
@@ -1373,7 +1375,7 @@
   // Returns an error message to show, if the sum can't be worked out
   function equals() {
     if (!tokens.length || justEvaluated) return;
-    while (tokens.length && (last().t === 'op' || last().t === '(')) tokens.pop();
+    while (unfinished(last())) tokens.pop();
     if (!tokens.length) return;
     // A number on its own becomes the answer (for Ans, Roman numerals and screen readers),
     // but isn't a sum worth keeping in history
@@ -1562,7 +1564,7 @@
   const KEYMAP = {
     '+': '+', '-': '-', '*': '×', 'x': '×', 'X': '×', '/': '÷', '÷': '÷', '×': '×',
     'Enter': '=', '=': '=', 'Backspace': 'back', 'Escape': 'clear', 'Delete': 'clear',
-    '%': '%', '.': '.', ',': '.', 'n': 'neg', 'F9': 'neg',
+    '%': '%', '.': '.', 'n': 'neg', 'F9': 'neg',
   };
   const SCI_KEYMAP = { '(': '(', ')': ')', '^': 'op:^', '!': 'post:!', 'p': 'const:π', 'P': 'const:π', 'e': 'const:e', 'E': 'const:e' };
   // The control last clicked or tapped. It keeps focus afterwards, but wasn't reached with the
@@ -1584,7 +1586,9 @@
     if (e.key === 'h' || e.key === 'H') { e.preventDefault(); openHistory(); return; }
     if (e.key === 't' || e.key === 'T') { e.preventDefault(); cycleTheme(e.shiftKey ? -1 : 1); return; }
     if (e.key === 'm' || e.key === 'M') { e.preventDefault(); setMode(mode === 'sci' ? 'basic' : 'sci'); return; }
-    let k = /^[0-9]$/.test(e.key) ? e.key : NATIVE_DIGIT[e.key] || (e.key === '٫' ? '.' : KEYMAP[e.key]);
+    // The comma key is the decimal point only with the decimal comma setting: otherwise
+    // 1,500 typed as a thousands separator would become 1.5
+    let k = /^[0-9]$/.test(e.key) ? e.key : NATIVE_DIGIT[e.key] || (e.key === '٫' || (e.key === ',' && comma) ? '.' : KEYMAP[e.key]);
     if (!k && mode === 'sci') k = SCI_KEYMAP[e.key];
     if (!k) return;
     e.preventDefault();
@@ -1760,6 +1764,8 @@
   try {
     const s = JSON.parse(localStorage.getItem(NUMERALS_KEY));
     if (s) { numerals = NUMERALS.find(n => n.id === s.id) || NUMERALS[0]; roman = !!s.roman; comma = !!s.comma; lakh = !!s.lakh; words = s.words !== false; }
+    // First visit: a phone set to an Indian region (en-IN, hi-IN, bn-IN ...) starts with lakhs and crores
+    else lakh = [].concat(navigator.languages || navigator.language || []).some(l => /-IN\b/i.test(l));
   } catch (e) {}
   const saveNumerals = () => { try { localStorage.setItem(NUMERALS_KEY, JSON.stringify({ id: numerals.id, roman, comma, lakh, words })); } catch (e) {} };
 
