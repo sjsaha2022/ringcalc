@@ -12,6 +12,12 @@ Add each change under **Unreleased** as you make it. When you release, rename th
 
 ## [Unreleased]
 
+### Added
+- A Land mode that converts local land units to acres and decimals and back, with the answer also in hectares, square feet and square metres. Regions built in: West Bengal; Jharkhand, Bengal measure; Bihar and Jharkhand, Patna chain; Assam; Punjab and Haryana (kanal, marla); Maharashtra, Karnataka and Telangana (guntha); Kerala and Tamil Nadu (cent). A Custom region takes your own bigha size, katha per bigha and chatak per katha, because these units differ from place to place. The sizes used are always shown on screen, and the screen says the land record is the official area.
+
+### Changed
+- The mode is now chosen from a dropdown (Basic, Scientific, Finance, Land) instead of side-by-side switch buttons, which had no room for a fourth. Its names follow the chosen script, as before, and M still moves to the next mode.
+
 ## [1.4.0] - 2026-12-04
 
 A Finance mode for everyday loan arithmetic. 309 automated tests, up from 287.

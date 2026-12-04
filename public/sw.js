@@ -6,7 +6,7 @@
 // updates the cache for next time.
 // The home address (/) is fetched as index.html. Amplify's CDN kept serving browsers an
 // out-of-date copy of / after deploys, while index.html, the same file, came back current.
-const CACHE = 'calculator-v22';
+const CACHE = 'calculator-v23';
 const SLOW_MS = 3000;
 // Paths are relative to this file, so the app works at a site's root (Amplify)
 // or in a folder (GitHub Pages serves it at /ringcalc/)

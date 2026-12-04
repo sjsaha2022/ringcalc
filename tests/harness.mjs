@@ -49,12 +49,12 @@ export function makeCalc({ saved = {}, languages = ['en-US'] } = {}) {
   const getEl = id => { if (!byId.has(id)) byId.set(id, new FakeEl(id)); return byId.get(id); };
   const store = new Map(Object.entries(saved));
   const listeners = {};
-  // The Basic / Scientific switch, so tests can read its labels
-  const modeButtons = ['basic', 'sci', 'fin'].map(m => Object.assign(new FakeEl(), { dataset: { mode: m } }));
+  // The mode dropdown's choices, so tests can read their labels
+  const modeOptions = ['basic', 'sci', 'fin', 'land'].map(m => Object.assign(new FakeEl(), { value: m }));
   const document = {
     documentElement: new FakeEl('html'), body: new FakeEl('body'), activeElement: null,
     getElementById: getEl, createElement: () => new FakeEl(),
-    querySelector: () => new FakeEl(), querySelectorAll: sel => (sel === '.seg button' ? modeButtons : []),
+    querySelector: () => new FakeEl(), querySelectorAll: sel => (sel === '#modeSelect option' ? modeOptions : []),
     addEventListener: (type, fn) => { (listeners[type] ||= []).push(fn); },
   };
   const window = {
@@ -106,9 +106,9 @@ export function makeCalc({ saved = {}, languages = ['en-US'] } = {}) {
       (listeners.keydown || []).forEach(fn => fn(e));
       return handled;
     },
-    // The Basic / Scientific switch's labels and their language
-    get modeLabels() { return modeButtons.map(b => b.textContent); },
-    get modeLang() { return modeButtons[0].lang; },
+    // The mode dropdown's labels and their language
+    get modeLabels() { return modeOptions.map(o => o.textContent); },
+    get modeLang() { return modeOptions[0].lang; },
     // A page element by id, as the app sees it
     el: id => getEl(id),
     get storage() { return store; },

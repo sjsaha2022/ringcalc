@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <!-- Content Security Policy: only this page's own scripts and styles may run. Written by tools/csp.mjs (npm run csp) -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-Mq5wMOoCydV+zkETYrtDFc1cBzonCK1Dzc/7frMl9CI=' 'sha256-OCP1Ng4DpMIffFKCr/GbIkSuYkmmmxXCVyjSkYg+njQ='; style-src 'sha256-Q0coNC5OkBk3pvRsyqjqjb7Q6IuEJF22PgRQvrs+SlI='; img-src 'self' data:; font-src 'self'; connect-src 'self'; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-Mq5wMOoCydV+zkETYrtDFc1cBzonCK1Dzc/7frMl9CI=' 'sha256-onQjNPyysCkU5q3NUGwp5gY1p7foU7VjVwD+pYmEt4o='; style-src 'sha256-wPvbztvv3STyq8PYWc55Ml7j7yuLWdLRk7taCo38dig='; img-src 'self' data:; font-src 'self'; connect-src 'self'; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
 <title>ringcalc</title>
 <meta name="description" content="A fast, simple calculator that works offline. Keyboard friendly, remembers your history, comes in fun themes and installs to your home screen.">
 <meta name="theme-color" content="#0b0d1a">
@@ -298,29 +298,19 @@
     .display { min-height: 90px; }
   }
 
-  /* ================= Mode switch: a segmented control ================= */
-  .seg {
-    position: relative; display: grid; grid-template-columns: 1fr 1fr 1fr;
-    padding: 2px; border-radius: 10px; background: var(--fill);
-    font: 500 13px var(--sys);
+  /* ================= Mode chooser: a dropdown ================= */
+  .mode-pick { position: relative; display: inline-flex; }
+  .mode-pick select {
+    appearance: none; -webkit-appearance: none; font: 600 14px var(--sys); color: var(--ink); cursor: pointer;
+    background: var(--fill); border: 0; border-radius: 10px; min-height: 34px; padding: 0 34px 0 14px;
+    color-scheme: light dark;
   }
-  .seg button {
-    position: relative; z-index: 1; font: inherit; color: var(--muted); cursor: pointer;
-    background: none; border: 0; padding: 0 12px; min-height: 30px; border-radius: 8px;
-    transition: color .25s;
+  .mode-pick select:focus-visible { outline: 2px solid var(--op); outline-offset: 1px; }
+  /* The down arrow, drawn with two borders */
+  .mode-pick::after {
+    content: ''; position: absolute; right: 14px; top: 50%; width: 7px; height: 7px; pointer-events: none;
+    border: solid var(--muted); border-width: 0 2px 2px 0; transform: translateY(-70%) rotate(45deg);
   }
-  /* A taller invisible touch area than the 30px the bar has room for */
-  .seg button::after { content: ''; position: absolute; inset: -7px 0; }
-  .seg button[aria-checked="true"] { color: var(--ink); font-weight: 600; }
-  .seg button:focus-visible { outline: 2px solid var(--op); outline-offset: 1px; }
-  .seg .thumb {
-    position: absolute; top: 2px; bottom: 2px; left: 2px; width: calc((100% - 4px) / 3);
-    border-radius: 8px; background: var(--k-fn);
-    box-shadow: 0 1px 3px rgba(0,0,0,.25), inset 0 1px 0 color-mix(in srgb, #fff 10%, transparent);
-    transition: transform .35s var(--ease);
-  }
-  [data-mode="sci"] .seg .thumb { transform: translateX(100%); }
-  [data-mode="fin"] .seg .thumb { transform: translateX(200%); }
 
   /* ================= Scientific panel: slides open above the keypad ================= */
   .sci-wrap {
@@ -356,7 +346,7 @@
     [data-mode="sci"] .key.sk { height: clamp(30px, 4.6vh, 40px); font-size: 15px; }
     [data-mode="sci"] .display { min-height: 70px; }
   }
-  @media (max-width: 360px) { .seg button { padding: 0 8px; } .key.sk { font-size: 14px; } }
+  @media (max-width: 360px) { .key.sk { font-size: 14px; } }
 
   /* ================= Phones: the phone is the device, so drop the bezel ================= */
   @media (max-width: 520px) {
@@ -480,9 +470,7 @@
     .bar { min-height: 56px; }
     .glyph { width: 52px; height: 52px; }
     .glyph svg { width: 28px; height: 28px; }
-    .seg { font-size: 16px; border-radius: 12px; }
-    .seg button { min-height: 38px; padding: 0 24px; border-radius: 10px; }
-    .seg .thumb { border-radius: 10px; }
+    .mode-pick select { font-size: 16px; min-height: 40px; border-radius: 12px; padding: 0 40px 0 18px; }
     .tape .e { font-size: 16px; }
     .tape .r { font-size: 22px; }
   }
@@ -501,8 +489,18 @@
 
   /* ================= Finance mode: four calculators in place of the keypad ================= */
   .finance { display: none; flex: 1; min-height: 0; overflow-y: auto; padding: 10px 2px 4px; font-family: var(--sys); }
-  [data-mode="fin"] .finance { display: flex; flex-direction: column; gap: 14px; }
-  [data-mode="fin"] .tape, [data-mode="fin"] .display, [data-mode="fin"] #pad { display: none !important; }
+  [data-mode="fin"] .finance, [data-mode="land"] .land { display: flex; flex-direction: column; gap: 14px; }
+  [data-mode="fin"] .tape, [data-mode="fin"] .display, [data-mode="fin"] #pad,
+  [data-mode="land"] .tape, [data-mode="land"] .display, [data-mode="land"] #pad { display: none !important; }
+  .land { display: none; flex: 1; min-height: 0; overflow-y: auto; padding: 10px 2px 4px; font-family: var(--sys); }
+  .row3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+  .row3 > [hidden] { display: none; }
+  .field select {
+    width: 100%; min-width: 0; font: 500 16px var(--sys); color: var(--ink); color-scheme: light dark;
+    background: var(--fill); border: 1px solid var(--hair); border-radius: 12px; padding: 10px 12px;
+  }
+  .field select:focus { outline: 2px solid var(--op); outline-offset: 0; }
+  .land-def { margin: 0 2px; font-size: 13px; line-height: 1.45; color: var(--muted); }
   .fin-tabs, .chips { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 3px; padding: 3px; border-radius: 12px; background: var(--fill); }
   .chips { border-radius: 10px; }
   .fin-tabs button, .chips button {
@@ -539,11 +537,11 @@
   .fin-note { margin: auto 0 0; padding-top: 4px; font-size: 12px; color: var(--muted); text-align: center; }
   @media (orientation: landscape) and (max-height: 540px),
          (orientation: landscape) and (pointer: coarse) and (min-height: 541px) {
-    [data-mode="fin"] .finance { grid-column: 1 / -1; grid-row: 2 / -1; }
-    [data-mode="fin"] .fin-panel { display: grid; grid-template-columns: 1fr 1fr; gap: 12px 20px; align-items: start; }
+    [data-mode="fin"] .finance, [data-mode="land"] .land { grid-column: 1 / -1; grid-row: 2 / -1; }
+    .fin-panel { display: grid; grid-template-columns: 1fr 1fr; gap: 12px 20px; align-items: start; }
     /* Boxes on the left, the answer on the right */
-    [data-mode="fin"] .fin-panel > * { grid-column: 1; }
-    [data-mode="fin"] .fin-panel > .fin-out { grid-column: 2; grid-row: 1 / span 6; }
+    .fin-panel > * { grid-column: 1; }
+    .fin-panel > .fin-out { grid-column: 2; grid-row: 1 / span 6; }
   }
 
   /* ================= Sheets: frosted panels that slide up from the bottom ================= */
@@ -673,7 +671,7 @@
   .hud svg { width: 18px; height: 18px; color: var(--eq); flex: none; }
 
   @media (prefers-reduced-motion: reduce) {
-    .sheet, .scrim, .hud, .key, .glyph, .seg button, .seg .thumb, .sci-wrap, .switch, .switch::after { transition: none; }
+    .sheet, .scrim, .hud, .key, .glyph, .sci-wrap, .switch, .switch::after { transition: none; }
     .display.slide #expr, .shake { animation: none; }
   }
   [hidden] { display: none !important; }
@@ -689,12 +687,14 @@
         <button class="glyph" id="histBtn" aria-label="History" title="History (H)">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 12a8.5 8.5 0 1 0 2.6-6.1L3.5 8.5"/><path d="M3.5 3.8v4.7h4.7"/><path d="M12 7.5V12l3 2"/></svg>
         </button>
-        <div class="seg" role="radiogroup" aria-label="Mode" title="Switch mode (M)">
-          <span class="thumb" aria-hidden="true"></span>
-          <button type="button" role="radio" data-mode="basic" aria-checked="true">Basic</button>
-          <button type="button" role="radio" data-mode="sci" aria-checked="false">Scientific</button>
-          <button type="button" role="radio" data-mode="fin" aria-checked="false">Finance</button>
-        </div>
+        <label class="mode-pick" title="Mode (M moves to the next)">
+          <select id="modeSelect" aria-label="Mode">
+            <option value="basic">Basic</option>
+            <option value="sci">Scientific</option>
+            <option value="fin">Finance</option>
+            <option value="land">Land</option>
+          </select>
+        </label>
         <button class="glyph" id="themeBtn" aria-label="Settings" title="Settings: theme, numerals, Roman answers (T cycles themes)">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/><circle cx="12" cy="12" r="3"/></svg>
         </button>
@@ -806,6 +806,32 @@
 
         <p class="fin-note">For personal reference only. Use your bank's systems for official figures.</p>
       </section>
+      <section class="land" id="land" aria-label="Land area converter">
+        <label class="field"><span>Region</span><select id="lRegion"></select></label>
+        <p class="land-def" id="lDef"></p>
+        <div class="row3" id="lCustom" hidden>
+          <label class="field"><span>Sq ft / bigha</span><input id="lcB" inputmode="decimal" autocomplete="off"></label>
+          <label class="field"><span>Katha / bigha</span><input id="lcK" inputmode="decimal" autocomplete="off"></label>
+          <label class="field"><span>Chatak / katha</span><input id="lcC" inputmode="decimal" autocomplete="off"></label>
+        </div>
+        <div class="fin-panel">
+          <div class="chips" role="radiogroup" aria-label="Convert">
+            <button type="button" role="radio" data-ldir="toStd" aria-checked="true">Local units → acres</button>
+            <button type="button" role="radio" data-ldir="toLocal" aria-checked="false">Acres → local units</button>
+          </div>
+          <div class="row3" id="lLocalIn">
+            <label class="field"><span id="lU0L">Bigha</span><input id="lU0" inputmode="decimal" autocomplete="off"></label>
+            <label class="field"><span id="lU1L">Katha</span><input id="lU1" inputmode="decimal" autocomplete="off"></label>
+            <label class="field" id="lU2F"><span id="lU2L">Chatak</span><input id="lU2" inputmode="decimal" autocomplete="off"></label>
+          </div>
+          <div class="row2" id="lStdIn" hidden>
+            <label class="field"><span>Acres</span><input id="lA" inputmode="decimal" autocomplete="off"></label>
+            <label class="field"><span>Decimals</span><input id="lD" inputmode="decimal" autocomplete="off"></label>
+          </div>
+          <div class="fin-out" id="out-land" aria-live="polite"></div>
+        </div>
+        <p class="fin-note">Local units vary, even within a district. The land record (RoR, khatian) is the official area.</p>
+      </section>
     </div>
   </div>
 </div>
@@ -872,7 +898,7 @@
   // Shown at the foot of Settings. VERSION follows package.json; BUILD goes up with every
   // deploy and must match CACHE in sw.js (calculator-v + BUILD): npm test checks both.
   const VERSION = '1.4.0';
-  const BUILD = 22;
+  const BUILD = 23;
   const MAX_DIGITS = 15;
   const MAX_TOKENS = 120;
   const HIST_KEY = 'calculator-history';
@@ -948,23 +974,23 @@
     { id: 'taml',    name: 'Tamil',          zero: 0xBE6, indian: true, words: ['லட்சம்', 'கோடி', 'லட்சம் கோடி'] },
     { id: 'laoo',    name: 'Lao',            zero: 0xED0 },
   ];
-  // The Basic / Scientific / Finance switch in the language of each script, with that language's code for
+  // The mode names (Basic, Scientific, Finance, Land) in the language of each script, with that language's code for
   // screen readers. Scripts used for several languages, or whose words haven't been checked,
   // keep English.
   const MODE_NAMES = {
-    arab: ['ar', 'أساسي', 'علمي', 'مالي'],
-    arabext: ['fa', 'ساده', 'علمی', 'مالی'],
-    deva: ['hi', 'सामान्य', 'वैज्ञानिक', 'वित्तीय'],
-    beng: ['bn', 'সাধারণ', 'বৈজ্ঞানিক', 'আর্থিক'],
-    hanidec: ['zh', '标准', '科学', '金融'],
-    thai: ['th', 'พื้นฐาน', 'วิทยาศาสตร์', 'การเงิน'],
-    gujr: ['gu', 'સામાન્ય', 'વૈજ્ઞાનિક', 'નાણાકીય'],
-    telu: ['te', 'సాధారణ', 'శాస్త్రీయ', 'ఆర్థిక'],
-    guru: ['pa', 'ਸਧਾਰਨ', 'ਵਿਗਿਆਨਕ', 'ਵਿੱਤੀ'],
-    knda: ['kn', 'ಸಾಮಾನ್ಯ', 'ವೈಜ್ಞಾನಿಕ', 'ಆರ್ಥಿಕ'],
-    orya: ['or', 'ସାଧାରଣ', 'ବୈଜ୍ଞାନିକ', 'ଆର୍ଥିକ'],
-    mlym: ['ml', 'സാധാരണ', 'ശാസ്ത്രീയ', 'സാമ്പത്തിക'],
-    taml: ['ta', 'அடிப்படை', 'அறிவியல்', 'நிதி'],
+    arab: ['ar', 'أساسي', 'علمي', 'مالي', 'أرض'],
+    arabext: ['fa', 'ساده', 'علمی', 'مالی', 'زمین'],
+    deva: ['hi', 'सामान्य', 'वैज्ञानिक', 'वित्तीय', 'भूमि'],
+    beng: ['bn', 'সাধারণ', 'বৈজ্ঞানিক', 'আর্থিক', 'জমি'],
+    hanidec: ['zh', '标准', '科学', '金融', '土地'],
+    thai: ['th', 'พื้นฐาน', 'วิทยาศาสตร์', 'การเงิน', 'ที่ดิน'],
+    gujr: ['gu', 'સામાન્ય', 'વૈજ્ઞાનિક', 'નાણાકીય', 'જમીન'],
+    telu: ['te', 'సాధారణ', 'శాస్త్రీయ', 'ఆర్థిక', 'భూమి'],
+    guru: ['pa', 'ਸਧਾਰਨ', 'ਵਿਗਿਆਨਕ', 'ਵਿੱਤੀ', 'ਜ਼ਮੀਨ'],
+    knda: ['kn', 'ಸಾಮಾನ್ಯ', 'ವೈಜ್ಞಾನಿಕ', 'ಆರ್ಥಿಕ', 'ಭೂಮಿ'],
+    orya: ['or', 'ସାଧାରଣ', 'ବୈଜ୍ଞାନିକ', 'ଆର୍ଥିକ', 'ଜମି'],
+    mlym: ['ml', 'സാധാരണ', 'ശാസ്ത്രീയ', 'സാമ്പത്തിക', 'ഭൂമി'],
+    taml: ['ta', 'அடிப்படை', 'அறிவியல்', 'நிதி', 'நிலம்'],
   };
   NUMERALS.forEach(n => {
     n.digits = n.digits ? [...n.digits] : Array.from({ length: 10 }, (_, d) => String.fromCodePoint(n.zero + d));
@@ -1683,13 +1709,14 @@
     $('angleTag').textContent = angle === 'deg' ? 'DEG' : 'RAD';
   }
 
-  // ---------- Mode: Basic or Scientific (kept in this browser) ----------
+  // ---------- Mode: Basic, Scientific, Finance or Land (kept in this browser) ----------
+  const MODES = ['basic', 'sci', 'fin', 'land'];
   try {
     const s = JSON.parse(localStorage.getItem(MODE_KEY));
-    if (s) { mode = ['sci', 'fin'].includes(s.mode) ? s.mode : 'basic'; angle = s.angle === 'rad' ? 'rad' : 'deg'; }
+    if (s) { mode = MODES.includes(s.mode) ? s.mode : 'basic'; angle = s.angle === 'rad' ? 'rad' : 'deg'; }
   } catch (e) {}
   function saveMode() { try { localStorage.setItem(MODE_KEY, JSON.stringify({ mode, angle })); } catch (e) {} }
-  // Radio groups (mode, numerals): Tab stops on the chosen one, and arrow keys move the choice
+  // Radio groups (numerals, finance choices): Tab stops on the chosen one, and arrow keys move the choice
   function checkRadio(b, on) { b.setAttribute('aria-checked', String(on)); b.tabIndex = on ? 0 : -1; }
   function arrowRadios(group) {
     group.addEventListener('keydown', e => {
@@ -1701,19 +1728,19 @@
       next.click(); next.focus();
     });
   }
-  arrowRadios(document.querySelector('.seg'));
   arrowRadios($('numList'));
 
   function setMode(m) {
-    mode = ['sci', 'fin'].includes(m) ? m : 'basic';
+    mode = MODES.includes(m) ? m : 'basic';
     document.documentElement.dataset.mode = mode;
-    document.querySelectorAll('.seg button').forEach(b => checkRadio(b, b.dataset.mode === mode));
+    $('modeSelect').value = mode;
     $('sciWrap').inert = mode !== 'sci';
     $('finance').inert = mode !== 'fin';
+    $('land').inert = mode !== 'land';
     saveMode();
     fit(); setTimeout(fit, 400); // again once the panel has finished opening
   }
-  document.querySelectorAll('.seg button').forEach(b => b.addEventListener('click', () => setMode(b.dataset.mode)));
+  $('modeSelect').addEventListener('change', e => { setMode(e.target.value); e.target.blur(); });
 
   // ---------- Pointer input ----------
   // Holding the backspace key clears everything
@@ -1771,8 +1798,8 @@
   const keyboardFocused = el => el !== clicked;
   document.addEventListener('keydown', e => {
     if (e.key === 'Tab') clicked = null; // focus is moving by keyboard now
-    // Typing in a finance box: the keys are for the box, not the calculator
-    if (e.target.matches && e.target.matches('input:not([type="checkbox"])')) return;
+    // Typing in a box or choosing from a list: the keys are for it, not the calculator
+    if (e.target.matches && e.target.matches('input:not([type="checkbox"]), select')) return;
     if (e.ctrlKey || e.metaKey || e.altKey) {
       if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'c' && !window.getSelection().toString()) { e.preventDefault(); copyResult(); }
       return;
@@ -1784,8 +1811,8 @@
     if (control && (e.key === 'Enter' || e.key === ' ') && keyboardFocused(control)) return;
     if (e.key === 'h' || e.key === 'H') { e.preventDefault(); openHistory(); return; }
     if (e.key === 't' || e.key === 'T') { e.preventDefault(); cycleTheme(e.shiftKey ? -1 : 1); return; }
-    if (e.key === 'm' || e.key === 'M') { e.preventDefault(); setMode({ basic: 'sci', sci: 'fin', fin: 'basic' }[mode]); return; }
-    if (mode === 'fin') return; // the keypad is put away
+    if (e.key === 'm' || e.key === 'M') { e.preventDefault(); setMode(MODES[(MODES.indexOf(mode) + 1) % MODES.length]); return; }
+    if (mode === 'fin' || mode === 'land') return; // the keypad is put away
     // The comma key is the decimal point only with the decimal comma setting: otherwise
     // 1,500 typed as a thousands separator would become 1.5
     let k = /^[0-9]$/.test(e.key) ? e.key : NATIVE_DIGIT[e.key] || (e.key === '٫' || (e.key === ',' && comma) ? '.' : KEYMAP[e.key]);
@@ -1976,12 +2003,13 @@
       else if (b.dataset.k === '.') b.textContent = decSign();
     });
     document.querySelectorAll('#numList .row').forEach(b => checkRadio(b, b.dataset.num === numerals.id));
-    // Basic and Scientific in the script's language
-    const [lang, basic, sci, finName] = MODE_NAMES[numerals.id] || ['', 'Basic', 'Scientific', 'Finance'];
-    document.querySelectorAll('.seg button').forEach(b => { b.textContent = { basic, sci, fin: finName }[b.dataset.mode]; b.lang = lang; });
+    // The mode names in the script's language
+    const [lang, ...names] = MODE_NAMES[numerals.id] || ['', 'Basic', 'Scientific', 'Finance', 'Land'];
+    document.querySelectorAll('#modeSelect option').forEach(o => { o.textContent = names[MODES.indexOf(o.value)]; o.lang = lang; });
+    $('modeSelect').lang = lang;
     saveNumerals();
     render();
-    renderFinance(); // its amounts follow the digit set, grouping and decimal sign
+    renderFinance(); renderLand(); // their numbers follow the digit set, grouping and decimal sign
     if (openSheet === $('histView')) renderHistory();
   }
 
@@ -2126,7 +2154,7 @@
   function mk(tag, cls, text) { const el = document.createElement(tag); if (cls) el.className = cls; if (text != null) el.textContent = text; return el; }
   function showResult(el, r) {
     el.replaceChildren();
-    if (r.wait) { el.append(mk('p', 'wait', 'Fill in the boxes above')); return; }
+    if (r.wait) { el.append(mk('p', 'wait', r.waitText || 'Fill in the boxes above')); return; }
     if (r.error) { el.append(mk('p', 'err', r.error)); return; }
     el.append(mk('div', 'lbl', r.label), mk('div', 'big', r.main));
     if (r.sub) el.append(mk('div', 'sub', r.sub));
@@ -2178,6 +2206,118 @@
   });
   finEl.querySelectorAll('.chips').forEach(arrowRadios);
 
+  // ---------- Land mode: local land units to acres and back ----------
+  // Acre, decimal (also called dismil, cent or shatak), hectare and square metre are the same
+  // everywhere. Bigha and katha are not: they differ by state and sometimes by district, so each
+  // region's sizes are shown on screen, and Custom takes your own.
+  const LAND = { acre: 43560, decimal: 435.6, hectare: 107639.10416709722, sqm: 10.763910416709722 };
+  const LAND_REGIONS = [
+    { id: 'wb', name: 'West Bengal', units: [['bigha', 14400], ['katha', 720], ['chatak', 45]] },
+    { id: 'jh', name: 'Jharkhand, Bengal measure (e.g. Ranchi)', units: [['bigha', 14400], ['katha', 720], ['chatak', 45]] },
+    { id: 'patna', name: 'Bihar and Jharkhand, Patna chain', units: [['bigha', 27225], ['katha', 1361.25], ['dhur', 68.0625]] },
+    { id: 'assam', name: 'Assam', units: [['bigha', 14400], ['katha', 2880], ['lessa', 144]] },
+    { id: 'punjab', name: 'Punjab and Haryana', units: [['kanal', 5445], ['marla', 272.25]] },
+    { id: 'guntha', name: 'Maharashtra, Karnataka and Telangana', units: [['acre', 43560], ['guntha', 1089]] },
+    { id: 'cent', name: 'Kerala and Tamil Nadu', units: [['acre', 43560], ['cent', 435.6]] },
+    { id: 'custom', name: 'Custom: my area’s bigha', units: null },
+  ];
+  const r2 = x => Math.round(x * 100) / 100, r4 = x => Math.round(x * 10000) / 10000;
+  const lnum = x => fmtRaw(String(x));
+
+  // A region's units, largest first, each with its size in square feet
+  function landUnits(regionId, v) {
+    const reg = LAND_REGIONS.find(r => r.id === regionId) || LAND_REGIONS[0];
+    if (reg.units) return { units: reg.units };
+    const b = parseIn(v.cB), k = parseIn(v.cK), c = parseIn(v.cC);
+    if (b === null || k === null || c === null) return { wait: 'Fill in your area’s bigha size above' };
+    if ([b, k, c].some(x => Number.isNaN(x) || x <= 0)) return { error: 'Bigha size: numbers more than 0, please' };
+    return { units: [['bigha', b], ['katha', b / k], ['chatak', b / k / c]] };
+  }
+  // "1 bigha = 20 katha = 14,400 sq ft · 1 katha = 16 chatak = 720 sq ft"
+  function landDefinition(units) {
+    return units.map(([name, size], i) => i < units.length - 1
+      ? `1 ${name} = ${lnum(r4(size / units[i + 1][1]))} ${units[i + 1][0]} = ${lnum(r2(size))} sq ft`
+      : `1 ${name} = ${lnum(r2(size))} sq ft`).join(' · ');
+  }
+  // Square feet as whole units down the ladder, the last to two decimals: 3 bigha 0 katha 8 chatak
+  function landBreakdown(sqft, units) {
+    const last = units[units.length - 1][1];
+    let s = r2(sqft / last);
+    const parts = [];
+    for (let i = 0; i < units.length - 1; i++) {
+      const per = units[i][1] / last, q = Math.floor(s / per + 1e-9);
+      s = r2(s - q * per);
+      parts.push(`${lnum(q)} ${units[i][0]}`);
+    }
+    parts.push(`${lnum(s)} ${units[units.length - 1][0]}`);
+    return parts.join(' ');
+  }
+  function acreDecimal(sqft) {
+    const acres = sqft / LAND.acre;
+    let a = Math.floor(acres + 1e-9), d = r2((acres - a) * 100);
+    if (d >= 100) { a++; d = 0; }
+    return `${lnum(a)} acre ${lnum(d)} decimal`;
+  }
+
+  // Works out the conversion from what's typed: { wait } or { error } or what to show
+  function landCompute(regionId, dir, v) {
+    const u = landUnits(regionId, v);
+    if (u.wait) return { wait: true, waitText: u.wait };
+    if (u.error) return { error: u.error };
+    const units = u.units;
+    if (dir === 'toLocal') {
+      const a = parseIn(v.A), d = parseIn(v.D);
+      if (a === null && d === null) return { wait: true };
+      if (Number.isNaN(a) || Number.isNaN(d)) return { error: 'Numbers only, please' };
+      const sqft = (a || 0) * LAND.acre + (d || 0) * LAND.decimal;
+      return { label: 'In local units', main: landBreakdown(sqft, units), sub: `= ${lnum(r4(sqft / units[0][1]))} ${units[0][0]}`,
+        rows: [['Square feet', lnum(r2(sqft))], ['Hectares', lnum(r4(sqft / LAND.hectare))], ['Square metres', lnum(r2(sqft / LAND.sqm))]] };
+    }
+    const vals = units.map((_, i) => parseIn(v['u' + i]));
+    if (vals.every(x => x === null)) return { wait: true };
+    if (vals.some(x => Number.isNaN(x))) return { error: 'Numbers only, please' };
+    const sqft = vals.reduce((t, x, i) => t + (x || 0) * units[i][1], 0);
+    return { label: 'Area', main: `${lnum(r4(sqft / LAND.acre))} acre`, sub: acreDecimal(sqft),
+      rows: [['In decimals', lnum(r2(sqft / LAND.decimal))], ['Hectares', lnum(r4(sqft / LAND.hectare))],
+        ['Square feet', lnum(r2(sqft))], ['Square metres', lnum(r2(sqft / LAND.sqm))]] };
+  }
+
+  const LAND_KEY = 'calculator-land';
+  const LAND_INPUTS = ['lcB', 'lcK', 'lcC', 'lU0', 'lU1', 'lU2', 'lA', 'lD'];
+  let land = { region: 'wb', dir: 'toStd', values: {} };
+  try { const s = JSON.parse(localStorage.getItem(LAND_KEY)); if (s && typeof s === 'object') land = { ...land, ...s, values: { ...(s.values || {}) } }; } catch (e) {}
+  if (!LAND_REGIONS.some(r => r.id === land.region)) land.region = 'wb';
+  const saveLand = () => { try { localStorage.setItem(LAND_KEY, JSON.stringify(land)); } catch (e) {} };
+  const landEl = $('land');
+  LAND_REGIONS.forEach(r => { const o = document.createElement('option'); o.value = r.id; o.textContent = r.name; $('lRegion').append(o); });
+  LAND_INPUTS.forEach(id => { const v = land.values[id]; if (typeof v === 'string') $(id).value = v; });
+
+  function renderLand() {
+    $('lRegion').value = land.region;
+    $('lCustom').hidden = land.region !== 'custom';
+    landEl.querySelectorAll('[data-ldir]').forEach(b => checkRadio(b, b.dataset.ldir === land.dir));
+    $('lLocalIn').hidden = land.dir !== 'toStd';
+    $('lStdIn').hidden = land.dir !== 'toLocal';
+    const v = { cB: $('lcB').value, cK: $('lcK').value, cC: $('lcC').value, u0: $('lU0').value, u1: $('lU1').value, u2: $('lU2').value, A: $('lA').value, D: $('lD').value };
+    const u = landUnits(land.region, v);
+    const units = u.units || [['bigha', 0], ['katha', 0], ['chatak', 0]];
+    units.forEach(([name], i) => { $('lU' + i + 'L').textContent = name[0].toUpperCase() + name.slice(1); });
+    $('lU2F').hidden = units.length < 3;
+    $('lDef').textContent = u.units ? landDefinition(u.units) + ' · 1 acre = 100 decimal = 43,560 sq ft' : '';
+    $('lDef').hidden = !u.units;
+    const r = landCompute(land.region, land.dir, v);
+    showResult($('out-land'), r);
+  }
+
+  landEl.addEventListener('input', e => { if (e.target.id && e.target.tagName === 'INPUT') { land.values[e.target.id] = e.target.value; saveLand(); renderLand(); } });
+  $('lRegion').addEventListener('change', e => { land.region = e.target.value; saveLand(); renderLand(); });
+  landEl.addEventListener('click', e => {
+    const b = e.target.closest && e.target.closest('[data-ldir]');
+    if (!b) return;
+    land.dir = b.dataset.ldir; saveLand(); renderLand();
+  });
+  landEl.querySelectorAll('.chips').forEach(arrowRadios);
+
   $('version').textContent = `ringcalc ${VERSION} · build ${BUILD}`;
   applyNumerals(numerals.id);
   applyTheme(theme, false);
@@ -2194,6 +2334,7 @@
     setWords: on => { words = !!on; saveNumerals(); render(); },
     setAmount: on => { amount = !!on; saveNumerals(); render(); renderFinance(); },
     fin: { FIN, compute: finCompute, parseIn, daysBetween },
+    land: { LAND, REGIONS: LAND_REGIONS, compute: landCompute },
     state: () => ({ tokens: JSON.parse(JSON.stringify(tokens)), justEvaluated, mode, angle, second, memory }),
   };
 

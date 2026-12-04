@@ -566,28 +566,28 @@ describe('fixes from the December code review', () => {
 });
 
 describe('Basic / Scientific switch in the chosen script\'s language', () => {
-  test('English with Western digits', () => assert.deepEqual(makeCalc().modeLabels, ['Basic', 'Scientific', 'Finance']));
+  test('English with Western digits', () => assert.deepEqual(makeCalc().modeLabels, ['Basic', 'Scientific', 'Finance', 'Land']));
   test('Bengali digits: Bengali words, marked as Bengali', () => {
     const c = makeCalc(); c.raw.applyNumerals('beng');
-    assert.deepEqual(c.modeLabels, ['সাধারণ', 'বৈজ্ঞানিক', 'আর্থিক']);
+    assert.deepEqual(c.modeLabels, ['সাধারণ', 'বৈজ্ঞানিক', 'আর্থিক', 'জমি']);
     assert.equal(c.modeLang, 'bn');
   });
   test('Devanagari digits: Hindi words', () => {
     const c = makeCalc(); c.raw.applyNumerals('deva');
-    assert.deepEqual(c.modeLabels, ['सामान्य', 'वैज्ञानिक', 'वित्तीय']);
+    assert.deepEqual(c.modeLabels, ['सामान्य', 'वैज्ञानिक', 'वित्तीय', 'भूमि']);
   });
   test('back to English when Western digits are chosen again', () => {
     const c = makeCalc(); c.raw.applyNumerals('taml'); c.raw.applyNumerals('latn');
-    assert.deepEqual(c.modeLabels, ['Basic', 'Scientific', 'Finance']);
+    assert.deepEqual(c.modeLabels, ['Basic', 'Scientific', 'Finance', 'Land']);
     assert.equal(c.modeLang, '');
   });
   test('a saved script shows its words from the start', () => {
     const saved = { 'calculator-numerals': JSON.stringify({ id: 'gujr' }) };
-    assert.deepEqual(makeCalc({ saved }).modeLabels, ['સામાન્ય', 'વૈજ્ઞાનિક', 'નાણાકીય']);
+    assert.deepEqual(makeCalc({ saved }).modeLabels, ['સામાન્ય', 'વૈજ્ઞાનિક', 'નાણાકીય', 'જમીન']);
   });
   test('scripts without checked words keep English', () => {
     const c = makeCalc(); c.raw.applyNumerals('khmr');
-    assert.deepEqual(c.modeLabels, ['Basic', 'Scientific', 'Finance']);
+    assert.deepEqual(c.modeLabels, ['Basic', 'Scientific', 'Finance', 'Land']);
   });
 });
 
@@ -730,17 +730,71 @@ describe('finance mode', () => {
     assert.equal(fin(c => c.setLakh(true)).compute('emi', { E: '10000', R: '10', N: '60' }, { find: 'loan' }).words, '≈ 4.707 lakh');
     assert.equal(fin(c => c.setAmount(true)).compute('gst', { A: '1000', G: '18' }, { how: 'add' }).words, 'Rupees One Thousand One Hundred Eighty Only');
   });
-  test('Finance is a third mode, kept between visits, and M cycles through all three', () => {
+  test('Finance is a mode, kept between visits, and M cycles through all four', () => {
     const c = makeCalc();
     c.raw.setMode('fin');
     assert.equal(c.state.mode, 'fin');
     assert.equal(JSON.parse(c.storage.get('calculator-mode')).mode, 'fin');
     assert.equal(makeCalc({ saved: { 'calculator-mode': JSON.stringify({ mode: 'fin' }) } }).state.mode, 'fin');
+    c.keydown('m'); assert.equal(c.state.mode, 'land');
     c.keydown('m'); assert.equal(c.state.mode, 'basic');
     c.keydown('m'); assert.equal(c.state.mode, 'sci');
   });
   test('digit keys do nothing to the hidden keypad in Finance mode', () => {
     const c = makeCalc(); c.raw.setMode('fin');
     c.keydown('5'); assert.deepEqual(c.state.tokens, []);
+  });
+});
+
+describe('land mode', () => {
+  const land = () => makeCalc().raw.land;
+  const toLocal = (region, A, D = '') => land().compute(region, 'toLocal', { A, D });
+  const toStd = (region, u0, u1 = '', u2 = '') => land().compute(region, 'toStd', { u0, u1, u2 });
+  test('West Bengal: 1 acre is 3 bigha 0 katha 8 chatak', () => assert.equal(toLocal('wb', '1').main, '3 bigha 0 katha 8 chatak'));
+  test('West Bengal: 1 bigha is 0.3306 acre, 33.06 decimal', () => {
+    const r = toStd('wb', '1');
+    assert.equal(r.main, '0.3306 acre');
+    assert.equal(r.sub, '0 acre 33.06 decimal');
+  });
+  test('West Bengal: 1 katha is 1.65 decimal', () => assert.equal(toStd('wb', '', '1').rows[0][1], '1.65'));
+  test('West Bengal: 1 acre 50 decimal', () => assert.equal(toLocal('wb', '1', '50').main, '4 bigha 10 katha 12 chatak'));
+  test('Jharkhand Bengal measure matches West Bengal', () => assert.equal(toLocal('jh', '1').main, '3 bigha 0 katha 8 chatak'));
+  test('Patna chain: 1 acre is 1 bigha 12 katha', () => assert.equal(toLocal('patna', '1').main, '1 bigha 12 katha 0 dhur'));
+  test('Patna chain: 1 bigha is 0.625 acre', () => assert.equal(toStd('patna', '1').main, '0.625 acre'));
+  test('Assam: 1 acre is 3 bigha 0 katha 2.5 lessa', () => assert.equal(toLocal('assam', '1').main, '3 bigha 0 katha 2.5 lessa'));
+  test('Punjab and Haryana: 1 acre is 8 kanal', () => assert.equal(toLocal('punjab', '1').main, '8 kanal 0 marla'));
+  test('Guntha: 1 acre 10 guntha is 1.25 acre', () => assert.equal(toStd('guntha', '1', '10').main, '1.25 acre'));
+  test('Cent: 50 cent is half an acre', () => assert.equal(toStd('cent', '', '50').main, '0.5 acre'));
+  test('1 hectare is about 2.4711 acre', () => assert.equal(land().compute('wb', 'toStd', { u0: String(107639.10416709722 / 14400) }).main, '2.4711 acre'));
+  test('Custom: a 27,000 sq ft bigha of 20 katha, 20 chatak', () => {
+    const r = land().compute('custom', 'toStd', { cB: '27000', cK: '20', cC: '20', u0: '1', u1: '10' });
+    assert.equal(r.rows[2][1], '40,500');
+  });
+  test('Custom waits for the bigha size', () => {
+    const r = land().compute('custom', 'toStd', { u0: '1' });
+    assert.ok(r.wait); assert.match(r.waitText, /bigha size/);
+  });
+  test('Custom refuses a zero katha count', () => assert.ok(land().compute('custom', 'toStd', { cB: '14400', cK: '0', cC: '16', u0: '1' }).error));
+  test('empty boxes wait; letters are an error', () => {
+    assert.ok(toStd('wb', '').wait);
+    assert.ok(toStd('wb', 'abc').error);
+    assert.ok(toLocal('wb', '-1').error);
+  });
+  test('Land mode is kept, and M cycles through it back to Basic', () => {
+    const c = makeCalc();
+    c.raw.setMode('land');
+    assert.equal(c.state.mode, 'land');
+    assert.equal(JSON.parse(c.storage.get('calculator-mode')).mode, 'land');
+    c.keydown('m');
+    assert.equal(c.state.mode, 'basic');
+  });
+  test('the keypad is put away in Land mode', () => {
+    const c = makeCalc(); c.raw.setMode('land');
+    c.keydown('7');
+    assert.equal(c.display, '0');
+  });
+  test('a saved Land mode opens in Land', () => {
+    const c = makeCalc({ saved: { 'calculator-mode': JSON.stringify({ mode: 'land' }) } });
+    assert.equal(c.state.mode, 'land');
   });
 });
