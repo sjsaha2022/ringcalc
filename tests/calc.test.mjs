@@ -1072,16 +1072,17 @@ describe('finance and calculator messages in the language', () => {
 });
 
 describe('the digits switch in the top bar', () => {
-  test('hidden in English', () => assert.equal(makeCalc().el('digitBtn').hidden, true));
-  test('shows the digits in use, and follows the switch in settings', () => {
+  test('hidden in English', () => assert.equal(makeCalc().el('digitPick').hidden, true));
+  test('shows 123 and the language\'s digits side by side, the one in use checked', () => {
     const c = makeCalc(); c.raw.setLanguage('bn', false);
-    const b = c.el('digitBtn');
-    assert.equal(b.hidden, false);
-    assert.equal(b.textContent, '123');
-    assert.equal(b.getAttribute('aria-pressed'), 'false');
+    assert.equal(c.el('digitPick').hidden, false);
+    assert.equal(c.el('digitLatn').textContent, '123');
+    assert.equal(c.el('digitOwn').textContent, '১২৩');
+    assert.equal(c.el('digitLatn').getAttribute('aria-checked'), 'true');
+    assert.equal(c.el('digitOwn').getAttribute('aria-checked'), 'false');
     c.raw.setLanguage('bn', true);
-    assert.equal(b.textContent, '১২৩');
-    assert.equal(b.getAttribute('aria-pressed'), 'true');
+    assert.equal(c.el('digitOwn').getAttribute('aria-checked'), 'true');
+    assert.equal(c.el('digitLatn').getAttribute('aria-checked'), 'false');
     assert.equal(c.el('nativeSwitch').checked, true);
   });
 });

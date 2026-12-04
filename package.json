@@ -1,6 +1,6 @@
 {
   "name": "ringcalc",
-  "version": "2.1.0",
+  "version": "2.1.1",
   "private": true,
   "description": "A calculator PWA. No build step and no dependencies; public/ is the site.",
   "license": "MIT",

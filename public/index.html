@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <!-- Content Security Policy: only this page's own scripts and styles may run. Written by tools/csp.mjs (npm run csp) -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-Mq5wMOoCydV+zkETYrtDFc1cBzonCK1Dzc/7frMl9CI=' 'sha256-CgmtYsWsm6sYma9xns3cCLDEYgZc4Giz/3tuJEwjS7c='; style-src 'sha256-JqS3la2uUz34sQZqilykSj5T6xGR+/36HVY/sAy6G5A='; img-src 'self' data:; font-src 'self'; connect-src 'self'; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-Mq5wMOoCydV+zkETYrtDFc1cBzonCK1Dzc/7frMl9CI=' 'sha256-na2YnhyEXEvHH4a4m6MsKbqdg106JIP9sjzAnMs8JAw='; style-src 'sha256-EZbcYWibjLLDswAP32b4vlunsOHt3FaYcGT4IXW2ER0='; img-src 'self' data:; font-src 'self'; connect-src 'self'; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
 <title>ringcalc</title>
 <meta name="description" content="A calculator for Indian agri lending and land: harvest-matched EMIs, bigha and katha to acres, crop weights and yields, in English and 12 Indian languages. Works offline and installs to your home screen.">
 <meta name="theme-color" content="#0b0d1a">
@@ -192,8 +192,14 @@
   .glyph svg { width: 24px; height: 24px; }
   .bar-end { display: flex; align-items: center; gap: 2px; }
   /* The digits switch: shows the digits in use, 123 or the language's own */
-  .glyph.digits { width: auto; min-width: 44px; padding: 0 10px; border-radius: 22px; font: 600 14px/1 var(--sys); letter-spacing: .02em; }
-  .glyph.digits[aria-pressed="true"] { background: var(--fill); }
+  /* The digits choice: Western and the language's own, side by side; the one in use is raised */
+  .digit-pick { display: inline-grid; grid-auto-flow: column; gap: 2px; padding: 3px; border-radius: 10px; background: var(--fill); }
+  .digit-pick button {
+    font: 500 14px/1 var(--sys); color: var(--muted); background: none; border: 0; cursor: pointer;
+    min-width: 40px; min-height: 30px; padding: 0 7px; border-radius: 7px; letter-spacing: .02em;
+  }
+  .digit-pick button[aria-checked="true"] { background: var(--k-fn); color: var(--ink); font-weight: 600; box-shadow: 0 1px 3px rgba(0,0,0,.2); }
+  .digit-pick button:focus-visible { outline: 2px solid var(--op); outline-offset: 1px; }
   .glyph:hover { background: var(--fill); }
   .glyph:active { transform: scale(.9); }
   .glyph:focus-visible { outline: 2px solid var(--op); outline-offset: 0; }
@@ -714,7 +720,10 @@
           </select>
         </label>
         <div class="bar-end">
-        <button class="glyph digits" id="digitBtn" type="button" aria-pressed="false" hidden title="Digits: tap to switch"></button>
+        <div class="digit-pick" id="digitPick" role="radiogroup" aria-label="Digits" hidden>
+          <button type="button" role="radio" id="digitLatn" lang="en" aria-checked="true">123</button>
+          <button type="button" role="radio" id="digitOwn" aria-checked="false"></button>
+        </div>
         <button class="glyph" id="themeBtn" aria-label="Settings" title="Settings: theme, numerals, Roman answers (T cycles themes)">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/><circle cx="12" cy="12" r="3"/></svg>
         </button>
@@ -966,8 +975,8 @@
 (() => {
   // Shown at the foot of Settings. VERSION follows package.json; BUILD goes up with every
   // deploy and must match CACHE in sw.js (calculator-v + BUILD): npm test checks both.
-  const VERSION = '2.1.0';
-  const BUILD = 29;
+  const VERSION = '2.1.1';
+  const BUILD = 30;
   const MAX_DIGITS = 15;
   const MAX_TOKENS = 120;
   const HIST_KEY = 'calculator-history';
@@ -2113,13 +2122,12 @@
     $('nativeRow').hidden = language.id === 'en';
     $('nativeSwitch').checked = nativeDigits;
     // The same choice in the top bar, one tap away: it shows the digits in use
-    const db = $('digitBtn'), ownDigits = (NUMERALS.find(n => n.id === language.script) || NUMERALS[0]).digits.slice(1, 4).join('');
-    db.hidden = language.id === 'en';
-    db.textContent = nativeDigits ? ownDigits : '123';
-    db.lang = nativeDigits ? language.id : 'en';
-    db.setAttribute('aria-pressed', String(nativeDigits));
-    db.setAttribute('aria-label', `${tl('Digits')}: ${nativeDigits ? ownDigits : '123'}`);
-    db.title = nativeDigits ? `${ownDigits} → 123` : `123 → ${ownDigits}`;
+    // Both shown side by side, so it's plain what the choice is and which is in use
+    const ownDigits = (NUMERALS.find(n => n.id === language.script) || NUMERALS[0]).digits.slice(1, 4).join('');
+    $('digitPick').hidden = language.id === 'en';
+    $('digitPick').setAttribute('aria-label', tl('Digits'));
+    $('digitLatn').textContent = '123'; $('digitOwn').textContent = ownDigits; $('digitOwn').lang = language.id;
+    checkRadio($('digitLatn'), !nativeDigits); checkRadio($('digitOwn'), nativeDigits);
     const own = NUMERALS.find(n => n.id === language.script) || NUMERALS[0];
     $('nativeSub').textContent = `Shows ${own.digits.slice(1, 4).join('')} instead of 123`;
     // The mode names in the language
@@ -2145,7 +2153,9 @@
     li.append(b); $('numList').append(li);
   });
   $('nativeSwitch').addEventListener('change', e => setLanguage(language.id, e.target.checked));
-  $('digitBtn').addEventListener('click', () => setLanguage(language.id, !nativeDigits));
+  $('digitLatn').addEventListener('click', () => setLanguage(language.id, false));
+  $('digitOwn').addEventListener('click', () => setLanguage(language.id, true));
+  arrowRadios($('digitPick'));
 
   $('romanSwitch').checked = roman;
   $('romanSwitch').addEventListener('change', e => { roman = e.target.checked; saveNumerals(); render(); });

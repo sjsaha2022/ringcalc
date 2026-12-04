@@ -12,6 +12,11 @@ Add each change under **Unreleased** as you make it. When you release, rename th
 
 ## [Unreleased]
 
+## [2.1.1] - 2026-12-04
+
+### Changed
+- The digits switch in the top bar now shows both choices side by side, 123 and the language's own (such as ১২৩), with the one in use raised, as the Finance tabs are. Before, it showed only the digits in use, so it wasn't clear that a tap would switch them.
+
 ## [2.1.0] - 2026-12-04
 
 The Finance mode and the calculator's messages now speak the chosen language, as the Agri mode does. 396 automated tests, up from 384.
@@ -191,7 +196,8 @@ The first release, live at https://ringcalc.amplify.app.
 - **75 automated tests**, run by GitHub Actions on Node 20 and 22.
 - **Project files:** an MIT licence and a README with status badges.
 
-[Unreleased]: https://github.com/sjsaha2022/ringcalc/compare/v2.1.0...HEAD
+[Unreleased]: https://github.com/sjsaha2022/ringcalc/compare/v2.1.1...HEAD
+[2.1.1]: https://github.com/sjsaha2022/ringcalc/compare/v2.1.0...v2.1.1
 [2.1.0]: https://github.com/sjsaha2022/ringcalc/compare/v2.0.0...v2.1.0
 [2.0.0]: https://github.com/sjsaha2022/ringcalc/compare/v1.7.0...v2.0.0
 [1.7.0]: https://github.com/sjsaha2022/ringcalc/compare/v1.6.0...v1.7.0
