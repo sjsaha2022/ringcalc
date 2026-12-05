@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <!-- Content Security Policy: only this page's own scripts and styles may run. Written by tools/csp.mjs (npm run csp) -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-mbT1loq1dPBm44dk91T3z4DV914EnhjazeF8kKDfvw4=' 'sha256-CUNAgr81oPZ/vOiMfnn2l3rPOUyk2ATtHJbzZnaRycs='; style-src 'sha256-LG7Q5Y85PwQdsP/xUKO0XOpdCUiTrXcOBfz/69XorUQ='; img-src 'self' data:; font-src 'self'; connect-src 'self'; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-mbT1loq1dPBm44dk91T3z4DV914EnhjazeF8kKDfvw4=' 'sha256-ZteSKGjUGxRlijaDPzo00vMzvvdq1CxV4tTTSQdWP3I='; style-src 'sha256-/iWVgm9bC1e+FFdbZWhd5waLtW86lwTgizrbQQemDTc='; img-src 'self' data:; font-src 'self'; connect-src 'self'; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
 <title>ringcalc</title>
 <meta name="description" content="A calculator for Indian agri lending and land: harvest-matched EMIs, bigha and katha to acres, crop weights and yields, in English and 12 Indian languages. Works offline and installs to your home screen.">
 <meta name="theme-color" content="#0b0d1a">
@@ -527,9 +527,13 @@
 
   /* ================= Finance mode: four calculators in place of the keypad ================= */
   .finance { display: none; flex: 1; min-height: 0; overflow-y: auto; padding: 10px 2px 4px; font-family: var(--sys); }
-  [data-mode="fin"] .finance, [data-mode="land"] .land { display: flex; flex-direction: column; gap: 14px; }
+  [data-mode="fin"] #finance, [data-mode="land"] .land, [data-mode="apr"] #appraise { display: flex; flex-direction: column; gap: 14px; }
+  .apr-title { font-size: 17px; margin: 0; }
+  .apr-sub { margin: 4px 0 -4px; font-weight: 600; opacity: .8; }
+  .apr-crop { display: flex; flex-direction: column; gap: 10px; }
   [data-mode="fin"] .tape, [data-mode="fin"] .display, [data-mode="fin"] #pad,
-  [data-mode="land"] .tape, [data-mode="land"] .display, [data-mode="land"] #pad { display: none !important; }
+  [data-mode="land"] .tape, [data-mode="land"] .display, [data-mode="land"] #pad,
+  [data-mode="apr"] .tape, [data-mode="apr"] .display, [data-mode="apr"] #pad { display: none !important; }
   .land { display: none; flex: 1; min-height: 0; overflow-y: auto; padding: 10px 2px 4px; font-family: var(--sys); }
   .row2.wide2 { grid-template-columns: 2fr 3fr; }
   .row3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
@@ -618,6 +622,10 @@
   .fin-out dl { display: grid; grid-template-columns: auto 1fr; gap: 6px 12px; margin: 12px 0 0; padding-top: 10px; border-top: 1px solid var(--hair); font-size: 15px; }
   .fin-out dt { color: var(--muted); }
   .fin-out dd { margin: 0; text-align: right; color: var(--ink); font-variant-numeric: tabular-nums; white-space: nowrap; }
+  /* Appraise: long names and values, so both wrap */
+  #out-lap dl { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+  #out-lap dd { white-space: normal; }
+  #out-lap .big { font-size: clamp(26px, 8vw, 38px); }
   .fin-out .wait { margin: 0; color: var(--muted); font-size: 15px; }
   .fin-out .err { margin: 0; color: var(--err); font-size: 15px; }
   .fin-out .share { display: block; margin: 12px 0 0 auto; min-height: 36px; padding: 6px 16px; border: 0; border-radius: 18px; background: var(--btn); color: var(--btn-ink); font: 600 14px var(--sys); cursor: pointer; }
@@ -635,7 +643,7 @@
   .fin-note { margin: auto 0 0; padding-top: 4px; font-size: 12px; color: var(--muted); text-align: center; }
   @media (orientation: landscape) and (max-height: 540px),
          (orientation: landscape) and (pointer: coarse) and (min-height: 541px) {
-    [data-mode="fin"] .finance, [data-mode="land"] .land { grid-column: 1 / -1; grid-row: 2 / -1; }
+    [data-mode="fin"] #finance, [data-mode="land"] .land, [data-mode="apr"] #appraise { grid-column: 1 / -1; grid-row: 2 / -1; }
     .fin-panel { display: grid; grid-template-columns: 1fr 1fr; gap: 12px 20px; align-items: start; }
     /* Boxes on the left, the answer on the right */
     .fin-panel > * { grid-column: 1; }
@@ -892,6 +900,7 @@
               <option value="sci">Scientific</option>
               <option value="fin">Finance</option>
               <option value="land">Agri</option>
+              <option value="apr" lang="en">Appraise</option>
             </select>
           </label>
           <span class="cap-sep" aria-hidden="true"></span>
@@ -1142,6 +1151,126 @@
         </div>
         <p class="fin-note" id="lNote">Local units vary, even within a district. The land record (RoR, khatian) is the official area.</p>
       </section>
+      <section class="finance appraise" id="appraise" aria-label="Appraise: loan against property" lang="en" dir="ltr">
+        <div class="fin-panel apr" id="panel-lap">
+          <h2 class="apr-title">Loan against property: indicative eligibility</h2>
+          <p class="dscr-note">For the credit team to give sales a range before a file is appraised. Not a sanction or an in-principle approval.</p>
+          <h3 class="dscr-h">Crops <small>(a year; leave a crop's area blank to skip it)</small></h3>
+          <div class="apr-crop">
+            <p class="apr-sub">Crop 1</p>
+            <div class="row3">
+              <label class="field"><span>Area (acres)</span><input id="qA1" inputmode="decimal" autocomplete="off"></label>
+              <label class="field"><span>Yield (q/acre)</span><input id="qY1" inputmode="decimal" autocomplete="off"></label>
+              <label class="field"><span>District yield</span><input id="qB1" inputmode="decimal" autocomplete="off" placeholder="q/acre"></label>
+            </div>
+            <div class="row2">
+              <label class="field"><span>Price (₹ a quintal)</span><input id="qP1" inputmode="decimal" autocomplete="off"></label>
+              <label class="field"><span>Cost (₹ an acre)</span><input id="qC1" inputmode="decimal" autocomplete="off" placeholder="0"></label>
+            </div>
+          </div>
+          <div class="apr-crop">
+            <p class="apr-sub">Crop 2</p>
+            <div class="row3">
+              <label class="field"><span>Area (acres)</span><input id="qA2" inputmode="decimal" autocomplete="off"></label>
+              <label class="field"><span>Yield (q/acre)</span><input id="qY2" inputmode="decimal" autocomplete="off"></label>
+              <label class="field"><span>District yield</span><input id="qB2" inputmode="decimal" autocomplete="off" placeholder="q/acre"></label>
+            </div>
+            <div class="row2">
+              <label class="field"><span>Price (₹ a quintal)</span><input id="qP2" inputmode="decimal" autocomplete="off"></label>
+              <label class="field"><span>Cost (₹ an acre)</span><input id="qC2" inputmode="decimal" autocomplete="off" placeholder="0"></label>
+            </div>
+          </div>
+          <div class="apr-crop">
+            <p class="apr-sub">Crop 3</p>
+            <div class="row3">
+              <label class="field"><span>Area (acres)</span><input id="qA3" inputmode="decimal" autocomplete="off"></label>
+              <label class="field"><span>Yield (q/acre)</span><input id="qY3" inputmode="decimal" autocomplete="off"></label>
+              <label class="field"><span>District yield</span><input id="qB3" inputmode="decimal" autocomplete="off" placeholder="q/acre"></label>
+            </div>
+            <div class="row2">
+              <label class="field"><span>Price (₹ a quintal)</span><input id="qP3" inputmode="decimal" autocomplete="off"></label>
+              <label class="field"><span>Cost (₹ an acre)</span><input id="qC3" inputmode="decimal" autocomplete="off" placeholder="0"></label>
+            </div>
+          </div>
+          <small class="hint">Bigha or katha? Convert to acres in the Agri mode. District yield: the scale of finance or the district's normal yield, so a high declared yield is caught.</small>
+          <h3 class="dscr-h">Other income</h3>
+          <div class="row2">
+            <label class="field"><span>Dairy, poultry, fish: net (₹ a year)</span><input id="qAl" inputmode="decimal" autocomplete="off" placeholder="0"></label>
+            <label class="field"><span>Wages, salary, pension (₹ a year)</span><input id="qOt" inputmode="decimal" autocomplete="off" placeholder="0"></label>
+          </div>
+          <div class="field"><span>Income</span>
+            <div class="chips" role="radiogroup" aria-label="Income">
+              <button type="button" role="radio" data-aincome="declared" aria-checked="true">As declared</button>
+              <button type="button" role="radio" data-aincome="verified" aria-checked="false">Verified</button>
+            </div>
+          </div>
+          <h3 class="dscr-h">Spending and debts <small>(a month)</small></h3>
+          <div class="row2">
+            <label class="field"><span>Household spending (₹)</span><input id="qHh" inputmode="decimal" autocomplete="off"></label>
+            <label class="field"><span>EMIs now, not MFI (₹)</span><input id="qEmi" inputmode="decimal" autocomplete="off" placeholder="0"></label>
+          </div>
+          <div class="row2">
+            <label class="field"><span>MFI EMIs (₹)</span><input id="qMfi" inputmode="decimal" autocomplete="off" placeholder="0"></label>
+            <label class="field"><span>EMIs this loan closes (₹)</span><input id="qClose" inputmode="decimal" autocomplete="off" placeholder="0"></label>
+          </div>
+          <div class="row2">
+            <label class="field"><span>KCC limit (₹)</span><input id="qKcc" inputmode="decimal" autocomplete="off" placeholder="0"></label>
+            <label class="field"><span>KCC interest (% a year)</span><input id="qKccR" inputmode="decimal" autocomplete="off" placeholder="0"></label>
+          </div>
+          <small class="hint">KCC is counted as a month's interest on the full limit.</small>
+          <h3 class="dscr-h">Loan</h3>
+          <div class="row2">
+            <label class="field"><span>Amount asked (₹)</span><input id="qAsk" inputmode="decimal" autocomplete="off" placeholder="Optional"></label>
+            <label class="field"><span>Interest (% a year)</span><input id="qR" inputmode="decimal" autocomplete="off"></label>
+          </div>
+          <div class="row2">
+            <label class="field"><span>Tenure (months)</span><input id="qN" inputmode="numeric" autocomplete="off"><small class="hint" id="qNHint"></small></label>
+            <label class="field"><span>Date of birth</span><input id="qDob" type="date" autocomplete="off"></label>
+          </div>
+          <div class="field"><span>Instalment every</span>
+            <div class="chips" role="radiogroup" aria-label="Instalment every">
+              <button type="button" role="radio" data-aevery="1" aria-checked="true">Month</button>
+              <button type="button" role="radio" data-aevery="3" aria-checked="false">Quarter</button>
+              <button type="button" role="radio" data-aevery="6" aria-checked="false">Half-year</button>
+            </div>
+          </div>
+          <h3 class="dscr-h">Property</h3>
+          <div class="field"><span>Property</span>
+            <div class="chips" role="radiogroup" aria-label="Property">
+              <button type="button" role="radio" data-aprop="gp" aria-checked="true">Gram Panchayat</button>
+              <button type="button" role="radio" data-aprop="town" aria-checked="false">Town</button>
+              <button type="button" role="radio" data-aprop="agri" aria-checked="false">Farm land</button>
+            </div>
+          </div>
+          <div class="row2">
+            <label class="field"><span>Market value (₹)</span><input id="qMv" inputmode="decimal" autocomplete="off"></label>
+            <label class="field"><span>Distress value (₹)</span><input id="qDv" inputmode="decimal" autocomplete="off" placeholder="Optional"></label>
+          </div>
+          <div class="row2">
+            <label class="field"><span>Existing charge (₹)</span><input id="qChg" inputmode="decimal" autocomplete="off" placeholder="0"></label>
+            <label class="field"><span>LTV (%)</span><input id="qLtv" inputmode="decimal" autocomplete="off"></label>
+          </div>
+          <div class="field"><span>Value from</span>
+            <div class="chips" role="radiogroup" aria-label="Value from">
+              <button type="button" role="radio" data-avalue="estimate" aria-checked="true">Customer's estimate</button>
+              <button type="button" role="radio" data-avalue="valuer" aria-checked="false">Valuer's report</button>
+            </div>
+          </div>
+          <small class="hint">LTV starts at 40% for Gram Panchayat property; for the others, enter your bank's. It is on the market value, the existing charge included.</small>
+          <h3 class="dscr-h">Your bank's norms</h3>
+          <div class="row2">
+            <label class="field"><span>Highest FOIR (% of income)</span><input id="qFoir" inputmode="decimal" autocomplete="off"></label>
+            <label class="field"><span>Age limit at maturity</span><input id="qAge" inputmode="numeric" autocomplete="off" placeholder="Optional"></label>
+          </div>
+          <h3 class="dscr-h">Stress test</h3>
+          <div class="row2">
+            <label class="field"><span>Income fall to test (%)</span><input id="qSi" inputmode="decimal" autocomplete="off" placeholder="Optional"></label>
+            <label class="field"><span>Rate rise to test (% points)</span><input id="qSr" inputmode="decimal" autocomplete="off" placeholder="Optional"></label>
+          </div>
+          <div class="fin-out" id="out-lap" aria-live="polite"></div>
+        </div>
+        <p class="fin-note">Indicative only. Your bank's appraisal and sanction are final.</p>
+      </section>
     </div>
   </div>
 </div>
@@ -1224,8 +1353,8 @@
 (() => {
   // Shown at the foot of Settings. VERSION follows package.json; BUILD goes up with every
   // deploy and must match CACHE in offline.js (calculator-v + BUILD): npm test checks both.
-  const VERSION = '2.3.1';
-  const BUILD = 40;
+  const VERSION = '2.4.0';
+  const BUILD = 41;
   const MAX_DIGITS = 15;
   const MAX_TOKENS = 120;
   const HIST_KEY = 'calculator-history';
@@ -2051,7 +2180,7 @@
   }
 
   // ---------- Mode: Basic, Scientific, Finance or Land (kept in this browser) ----------
-  const MODES = ['basic', 'sci', 'fin', 'land'];
+  const MODES = ['basic', 'sci', 'fin', 'land', 'apr'];
   try {
     const s = JSON.parse(localStorage.getItem(MODE_KEY));
     if (s) { mode = MODES.includes(s.mode) ? s.mode : 'basic'; angle = s.angle === 'rad' ? 'rad' : 'deg'; }
@@ -2078,6 +2207,7 @@
     $('sciWrap').inert = mode !== 'sci';
     $('finance').inert = mode !== 'fin';
     $('land').inert = mode !== 'land';
+    $('appraise').inert = mode !== 'apr';
     saveMode();
     fit(); setTimeout(fit, 400); // again once the panel has finished opening
   }
@@ -2153,7 +2283,7 @@
     if (e.key === 'h' || e.key === 'H') { e.preventDefault(); openHistory(); return; }
     if (e.key === 't' || e.key === 'T') { e.preventDefault(); cycleTheme(e.shiftKey ? -1 : 1); return; }
     if (e.key === 'm' || e.key === 'M') { e.preventDefault(); setMode(MODES[(MODES.indexOf(mode) + 1) % MODES.length]); return; }
-    if (mode === 'fin' || mode === 'land') return; // the keypad is put away
+    if (mode === 'fin' || mode === 'land' || mode === 'apr') return; // the keypad is put away
     // The comma key is the decimal point only with the decimal comma setting: otherwise
     // 1,500 typed as a thousands separator would become 1.5
     let k = /^[0-9]$/.test(e.key) ? e.key : NATIVE_DIGIT[e.key] || (e.key === '٫' || (e.key === ',' && comma) ? '.' : KEYMAP[e.key]);
@@ -2390,11 +2520,12 @@
     // The mode names in the language
     const names = MODE_NAMES[language.id] || ['Basic', 'Scientific', 'Finance', 'Agri'];
     const lang = MODE_NAMES[language.id] ? language.id : '';
-    document.querySelectorAll('#modeSelect option').forEach(o => { o.textContent = names[MODES.indexOf(o.value)]; o.lang = lang; });
+    // Appraise is in English in every language
+    document.querySelectorAll('#modeSelect option').forEach(o => { const own = names[MODES.indexOf(o.value)]; o.textContent = own || 'Appraise'; o.lang = own ? lang : 'en'; });
     $('modeSelect').lang = lang;
     saveNumerals();
     render();
-    renderFinance(); renderLand(); // their numbers follow the digit set, grouping and decimal sign
+    renderFinance(); renderLand(); renderAppraise(); // their numbers follow the digit set, grouping and decimal sign
     if (openSheet === $('histView')) renderHistory();
   }
 
@@ -2933,6 +3064,7 @@
     fin: "For reference only. Not a loan offer. The bank's sanction letter and Key Fact Statement (KFS) are final.",
     land: 'For reference only. The land record is the official area.',
     dscr: "A cross-check of the project's own projections, not the appraisal figure. The bank's approved appraisal is final.",
+    lap: 'Indicative only, on the figures given. Not a sanction or an in-principle approval. Final eligibility depends on valuation, legal title and credit appraisal.',
   };
   function shareText(r, inputs, kind = 'fin') {
     const lines = inputs.map(([k, v]) => `${k}: ${v}`);
@@ -2949,11 +3081,14 @@
     }
     const note = SHARE_NOTE[kind] || SHARE_NOTE.fin, said = tl(note);
     lines.push('', said);
+    // An indicative figure goes stale: it says when it was worked out
+    if (kind === 'lap') { const t = todayDate(); if (r.note) lines.splice(lines.length - 1, 0, r.note); lines.push(`As on ${t.d} ${MONTHS[t.m - 1]} ${t.y}`); }
     if (glossed() && said !== note) lines.push(note); // English too, where the words aren't checked yet
     return lines.join('\n');
   }
   function share(el, r) {
-    const text = shareText(r, inputsOf(el), el.id === 'out-dscr' ? 'dscr' : landEl.contains(el) ? 'land' : 'fin');
+    const lap = el.id === 'out-lap';
+    const text = shareText(r, lap ? aprInputs() : inputsOf(el), lap ? 'lap' : el.id === 'out-dscr' ? 'dscr' : landEl.contains(el) ? 'land' : 'fin');
     if (navigator.share) { navigator.share({ text }).catch(() => {}); return; }
     if (navigator.clipboard) navigator.clipboard.writeText(text).then(() => hud(tl('Copied')), () => hud("Couldn't copy"));
     else hud("Couldn't copy");
@@ -3022,6 +3157,193 @@
     const next = tabs[(i + step + tabs.length) % tabs.length]; next.click(); next.focus();
   });
   finEl.querySelectorAll('.chips').forEach(arrowRadios);
+
+
+  // ---------- Appraise: indicative eligibility for a loan against property ----------
+  // For the credit team, to give sales a range before a file is appraised. The eligible loan is
+  // the lower of what the income can repay (at the bank's FOIR, and leaving the household's
+  // spending) and the LTV on the property, less any existing charge. The range runs from a
+  // cautious end (each crop at no more than the district's yield, the property at its distress
+  // value) to the figures as declared. No bank norm is built in but the 40% LTV for Gram
+  // Panchayat property, which the user can change.
+  const LAP_GP_LTV = 40;
+  const rs = v => '₹\u00a0' + fmtRaw(String(Math.round(v))); // the amount never splits from its ₹
+  const LAP_BY = { ltv: 'LTV', foir: 'FOIR', surplus: 'what is left after household spending' };
+  function lapCompute(f, opt = {}) {
+    const v = {};
+    for (const k in f) if (k !== 'Dob') { v[k] = parseIn(f[k]); if (Number.isNaN(v[k])) return { error: 'Numbers only, please' }; }
+    const z = x => x ?? 0;
+    const crops = [1, 2, 3].map(i => ({ i, A: v['A' + i], Y: v['Y' + i], B: v['B' + i], P: v['P' + i], C: z(v['C' + i]) })).filter(c => c.A);
+    for (const c of crops) if (c.Y === null || c.P === null) return { wait: true, waitText: `Crop ${c.i}: fill in the yield and the price` };
+    if (crops.some(c => c.A < 0 || c.Y < 0 || c.P < 0 || c.C < 0 || (c.B !== null && c.B <= 0))) return { error: 'Crop figures should be more than 0' };
+    const farm = cautious => crops.reduce((a, c) => a + c.A * ((cautious && c.B ? Math.min(c.Y, c.B) : c.Y) * c.P - c.C), 0);
+    const other = z(v.Al) + z(v.Ot);
+    const incUp = farm(false) + other, incLo = farm(true) + other;
+    if ((!crops.length && !other) || [v.Hh, v.R, v.N, v.Mv, v.Ltv, v.Foir].some(x => x === null))
+      return { wait: true, waitText: "Fill in the income, household spending, the loan, the property and your bank's FOIR" };
+    const p = [1, 3, 6].includes(Number(opt.every)) ? Number(opt.every) : 1;
+    if (v.R <= 0 || v.R > 50) return { error: 'Interest should be between 0 and 50%' };
+    if (!Number.isInteger(v.N) || v.N < 12 || v.N > 360) return { error: 'Tenure: whole months, from 12 to 360' };
+    if (v.N % p) return { error: `Tenure: a multiple of ${p} months for ${EVERY[p].adj} instalments` };
+    if (v.Ltv <= 0 || v.Ltv > 100 || v.Foir <= 0 || v.Foir > 100) return { error: 'LTV and FOIR should be between 0 and 100%' };
+    if (v.Mv <= 0) return { error: 'The market value should be more than 0' };
+    if (v.Dv !== null && (v.Dv <= 0 || v.Dv > v.Mv)) return { error: 'The distress value should be more than 0 and no more than the market value' };
+    if (z(v.Si) < 0 || z(v.Si) >= 100 || z(v.Sr) < 0 || z(v.Sr) > 20) return { error: 'Stress test: income fall under 100%, rate rise up to 20 points' };
+    if ([v.Hh, v.Emi, v.Mfi, v.Close, v.Kcc, v.KccR, v.Chg, v.Ask, v.Al, v.Ot].some(x => x !== null && x < 0)) return { error: 'Amounts should be 0 or more' };
+    if (z(v.Close) > z(v.Emi) + z(v.Mfi)) return { error: 'The EMIs this loan closes should be no more than the EMIs now' };
+    if (incUp <= 0) return { error: 'Income after crop costs should be more than 0' };
+
+    // Tenure: no further than the age limit, if both are given
+    const flags = [], rows = [];
+    let N = v.N, ageEnd = null;
+    const dob = f.Dob ? isoDate(f.Dob) : null, today = opt.today ? isoDate(opt.today) : todayDate();
+    if (f.Dob && (!dob || dateKey(dob) >= dateKey(today))) return { error: 'Date of birth: pick it from the calendar, before today' };
+    if (dob && v.Age) {
+      const a = ageAt(dob, today), room = v.Age * 12 - (a.y * 12 + a.m) - (a.d > 0 ? 1 : 0);
+      if (room < p) return { error: `Already at the age limit of ${v.Age}` };
+      if (room < N) { N = Math.floor(room / p) * p; flags.push(`Tenure cut from ${v.N} to ${N} months by the age limit of ${v.Age}`); }
+    }
+    if (dob) ageEnd = ageAt(dob, addMonths(today, N));
+    const k = N / p;
+
+    // Monthly debt now, and after the loans this one closes
+    const kcc = z(v.Kcc) * z(v.KccR) / 1200, before = z(v.Emi) + z(v.Mfi) + kcc, obl = before - z(v.Close);
+    const elig = (inc, value) => {
+      const m = inc / 12, capF = v.Foir / 100 * m - obl, capS = m - v.Hh - obl, cap = Math.min(capF, capS);
+      const onInc = cap > 0 ? FIN.loan(cap * p, v.R, k, p) : 0, onLtv = Math.max(0, v.Ltv / 100 * value - z(v.Chg));
+      const amt = Math.floor(Math.min(onInc, onLtv) / 1000) * 1000; // indicative: whole thousands, rounded down
+      return { onInc, onLtv, amt, by: onLtv <= onInc ? 'ltv' : capF <= capS ? 'foir' : 'surplus' };
+    };
+    const up = elig(incUp, v.Mv), lo = elig(incLo, v.Dv ?? v.Mv);
+    const inst = A => FIN.emi(A, v.R, k, p);
+    const foirAt = (A, inc) => (obl + inst(A) / p) / (inc / 12);
+
+    let main, sub;
+    if (up.amt <= 0) {
+      main = 'Not eligible';
+      sub = up.onLtv <= 0 ? 'The existing charge uses up the LTV' : v.Hh + obl >= incUp / 12 ? 'Household spending and debts use up the income' : 'Existing debts use up the FOIR';
+    } else {
+      main = lo.amt === up.amt ? rs(up.amt) : `${rs(lo.amt)} – ${rs(up.amt)}`;
+      sub = lo.by === up.by || lo.amt === up.amt ? `Limited by ${LAP_BY[up.by]}` : `Lower end limited by ${LAP_BY[lo.by]}; upper end by ${LAP_BY[up.by]}`;
+    }
+
+    rows.push(['Income a year, as declared', rs(incUp)]);
+    if (incLo < incUp) rows.push(['Income a year, crops at district yield', rs(incLo)]);
+    const farmUp = farm(false);
+    if (crops.length) rows.push(['From crops', pct(Math.max(0, farmUp) / incUp * 100)]);
+    rows.push(['Upper end: on income', rs(up.onInc)], ['Upper end: on LTV', rs(up.onLtv)]);
+    if (lo.amt !== up.amt) rows.push(['Lower end: on income', rs(lo.onInc)], ['Lower end: on LTV', rs(lo.onLtv)]);
+    rows.push(['Tenure', `${N} months (${years(N)})`]);
+    if (ageEnd) rows.push(['Age at maturity', ageText(ageEnd)]);
+
+    // The figures at one amount: the one asked, or else the upper end
+    const A = v.Ask || up.amt;
+    if (A > 0) {
+      const at = rs(A), cautiousVal = v.Dv ?? v.Mv;
+      rows.push(['Checked at', `${at}, ${v.Ask ? 'the amount asked' : 'the upper end'}`]);
+      rows.push([`Instalment, ${EVERY[p].adj}`, rs(inst(A))]);
+      rows.push(['FOIR', pct(foirAt(A, incUp) * 100)]);
+      rows.push(['LTV on market value', pct((A + z(v.Chg)) / v.Mv * 100)]);
+      if (v.Dv) rows.push(['LTV on distress value', pct((A + z(v.Chg)) / cautiousVal * 100)]);
+      rows.push(['Debts a month, now → after', `${rs(before)} → ${rs(obl + inst(A) / p)}`]);
+      // How far the cautious income can fall before the household runs short, and a rate rise
+      const room = 1 - (v.Hh + obl + inst(A) / p) / (incLo / 12);
+      rows.push(['Income can fall by', room > 0 ? `${pct(Math.floor(room * 1000) / 10)} before it runs short` : 'Nothing: already short']);
+      if (room <= 0) flags.push(`At ${at} the household is short each month even before any fall in income`);
+      else if (v.Si && room * 100 < v.Si) flags.push(`At ${at} a ${fmtRaw(String(v.Si))}% fall in income leaves the household short: it can take ${pct(Math.floor(room * 1000) / 10)}`);
+      if (v.Sr) {
+        const instS = FIN.emi(A, v.R + v.Sr, k, p);
+        rows.push([`Instalment, rate +${fmtRaw(String(v.Sr))} points`, rs(instS)]);
+        rows.push([`FOIR, rate +${fmtRaw(String(v.Sr))} points`, pct((obl + instS / p) / (incUp / 12) * 100)]);
+        if ((obl + instS / p) / (incUp / 12) * 100 > v.Foir + 0.005) flags.push(`A rate rise of ${fmtRaw(String(v.Sr))} points takes FOIR above your ${fmtRaw(String(v.Foir))}% at ${at}`);
+      }
+      if (v.Ask) {
+        rows.push(['Amount asked', v.Ask > up.amt ? 'Above the upper end' : v.Ask > lo.amt ? 'Within the range' : 'Within the lower end']);
+        if (v.Ask > up.amt) flags.push('The amount asked is above the upper end');
+      }
+      if (v.Close > 0 && obl + inst(A) / p >= before) flags.push('After closing other loans with this one, the household pays more each month than before');
+    }
+
+    // Warnings
+    for (const c of crops) if (c.B && c.Y > c.B * 1.2) flags.push(`Crop ${c.i}: declared yield ${fmtRaw(String(c.Y))} q/acre is ${pct((c.Y / c.B - 1) * 100)} above the district's ${fmtRaw(String(c.B))}`);
+    if (crops.length && crops.every(c => !c.B)) flags.push('No district yields entered, so declared crop income is not checked');
+    if (opt.prop === 'agri') flags.push('Farm land is outside SARFAESI (section 31(i)): recovery would be through a civil suit');
+    if (opt.prop === 'gp' && v.Ltv > LAP_GP_LTV) flags.push(`LTV ${fmtRaw(String(v.Ltv))}% is above the ${LAP_GP_LTV}% default for Gram Panchayat property`);
+    if (opt.value !== 'valuer') flags.push("Property value is the customer's estimate, not a valuer's report");
+    if (opt.income !== 'verified') flags.push('Income is as declared, not verified');
+    if (z(v.Mfi) > z(v.Close)) flags.push(`MFI EMIs stay running alongside this loan: up to ${rs(z(v.Mfi) - z(v.Close))} a month`);
+    if (p === 1 && crops.length && farmUp / incUp > 0.6) flags.push('Most income is from crops, paid at harvest: a quarterly or half-yearly instalment may fit better');
+
+    return { label: 'Indicative eligibility', main, sub, rows, flags,
+      note: 'Lower end: each crop at no more than the district yield, and the distress value. Upper end: as declared, and the market value. Amounts rounded down to the thousand.' };
+  }
+
+  const APR_KEY = 'calculator-appraise';
+  const APR_INPUTS = { A1: 'qA1', Y1: 'qY1', B1: 'qB1', P1: 'qP1', C1: 'qC1', A2: 'qA2', Y2: 'qY2', B2: 'qB2', P2: 'qP2', C2: 'qC2',
+    A3: 'qA3', Y3: 'qY3', B3: 'qB3', P3: 'qP3', C3: 'qC3', Al: 'qAl', Ot: 'qOt', Hh: 'qHh', Emi: 'qEmi', Mfi: 'qMfi', Close: 'qClose',
+    Kcc: 'qKcc', KccR: 'qKccR', Ask: 'qAsk', R: 'qR', N: 'qN', Dob: 'qDob', Mv: 'qMv', Dv: 'qDv', Chg: 'qChg', Ltv: 'qLtv',
+    Foir: 'qFoir', Age: 'qAge', Si: 'qSi', Sr: 'qSr' };
+  // What a shared answer lists, in order, by the names on screen
+  const APR_NAMES = [['Hh', 'Household spending (₹ a month)'], ['Emi', 'EMIs now, not MFI (₹ a month)'], ['Mfi', 'MFI EMIs (₹ a month)'],
+    ['Close', 'EMIs this loan closes (₹ a month)'], ['Kcc', 'KCC limit (₹)'], ['KccR', 'KCC interest (% a year)'], ['Al', 'Dairy, poultry, fish: net (₹ a year)'],
+    ['Ot', 'Wages, salary, pension (₹ a year)'], ['Ask', 'Amount asked (₹)'], ['R', 'Interest (% a year)'], ['N', 'Tenure (months)'],
+    ['Mv', 'Market value (₹)'], ['Dv', 'Distress value (₹)'], ['Chg', 'Existing charge (₹)'], ['Ltv', 'LTV (%)'], ['Foir', 'Highest FOIR (% of income)'],
+    ['Age', 'Age limit at maturity'], ['Si', 'Income fall tested (%)'], ['Sr', 'Rate rise tested (% points)']];
+  let apr = { every: 1, prop: 'gp', income: 'declared', value: 'estimate', ltv: { gp: String(LAP_GP_LTV), town: '', agri: '' }, values: {} };
+  try {
+    const s = JSON.parse(localStorage.getItem(APR_KEY));
+    if (s && typeof s === 'object') apr = { ...apr, ...s, ltv: { ...apr.ltv, ...(s.ltv || {}) }, values: { ...apr.values, ...(s.values || {}) } };
+  } catch (e) {}
+  if (![1, 3, 6].includes(apr.every)) apr.every = 1;
+  if (!['gp', 'town', 'agri'].includes(apr.prop)) apr.prop = 'gp';
+  const saveApr = () => { try { localStorage.setItem(APR_KEY, JSON.stringify(apr)); } catch (e) {} };
+  const aprEl = $('appraise');
+  Object.values(APR_INPUTS).forEach(id => { const val = id === 'qLtv' ? apr.ltv[apr.prop] : apr.values[id]; if (typeof val === 'string') $(id).value = val; });
+  const PROP_NAME = { gp: 'Gram Panchayat', town: 'Town', agri: 'Farm land' };
+  // The inputs for a shared answer, by the names on screen; a crop on one line
+  function aprInputs() {
+    const val = id => { const n = parseIn($(id).value); return Number.isFinite(n) ? fmtRaw(String(n)) : ''; };
+    const out = [];
+    for (const i of [1, 2, 3]) {
+      if (!val('qA' + i)) continue;
+      const B = val('qB' + i), C = val('qC' + i);
+      out.push([`Crop ${i}`, `${val('qA' + i)} acres, ${val('qY' + i)} q/acre${B ? ` (district ${B})` : ''}, ₹${val('qP' + i)}/q${C ? `, cost ₹${C}/acre` : ''}`]);
+    }
+    out.push(['Income', apr.income === 'verified' ? 'Verified' : 'As declared']);
+    for (const [k, name] of APR_NAMES) { const x = val(APR_INPUTS[k]); if (x) out.push([name, x]); }
+    out.push(['Instalment every', { 1: 'Month', 3: 'Quarter', 6: 'Half-year' }[apr.every]], ['Property', PROP_NAME[apr.prop]],
+      ['Value from', apr.value === 'valuer' ? "Valuer's report" : "Customer's estimate"]);
+    return out;
+  }
+  function renderAppraise() {
+    aprEl.querySelectorAll('[data-aevery]').forEach(b => checkRadio(b, Number(b.dataset.aevery) === apr.every));
+    aprEl.querySelectorAll('[data-aprop]').forEach(b => checkRadio(b, b.dataset.aprop === apr.prop));
+    aprEl.querySelectorAll('[data-aincome]').forEach(b => checkRadio(b, b.dataset.aincome === apr.income));
+    aprEl.querySelectorAll('[data-avalue]').forEach(b => checkRadio(b, b.dataset.avalue === apr.value));
+    const f = {}; for (const [k, id] of Object.entries(APR_INPUTS)) f[k] = $(id).value;
+    agriEnglish = true;
+    try {
+      const n = parseIn($('qN').value);
+      $('qNHint').textContent = Number.isInteger(n) && n >= 12 && n <= 1200 ? years(n) : '';
+      showResult($('out-lap'), lapCompute(f, apr));
+    } finally { agriEnglish = false; }
+  }
+  aprEl.addEventListener('input', e => {
+    const id = e.target.id;
+    if (id === 'qLtv') apr.ltv[apr.prop] = e.target.value; else if (id) apr.values[id] = e.target.value;
+    saveApr(); renderAppraise();
+  });
+  aprEl.addEventListener('click', e => {
+    const b = e.target.closest && e.target.closest('button');
+    if (!b) return;
+    if (b.dataset.aevery) apr.every = Number(b.dataset.aevery);
+    else if (b.dataset.aprop) { apr.prop = b.dataset.aprop; $('qLtv').value = apr.ltv[apr.prop] || ''; }
+    else if (b.dataset.aincome) apr.income = b.dataset.aincome;
+    else if (b.dataset.avalue) apr.value = b.dataset.avalue;
+    else return;
+    saveApr(); renderAppraise();
+  });
+  aprEl.querySelectorAll('.chips').forEach(arrowRadios);
 
 
   // ---------- Land mode: local land units to acres and back ----------
@@ -3466,6 +3788,7 @@
     setWords: on => { words = !!on; saveNumerals(); render(); },
     setAmount: on => { amount = !!on; saveNumerals(); render(); renderFinance(); },
     fin: { FIN, compute: finCompute, parseIn, daysBetween, shareText },
+    apr: { compute: lapCompute, GP_LTV: LAP_GP_LTV },
     wheel: { KINDS: WHEEL_KINDS, FOR: WHEEL_FOR, every: tenureEvery },
     land: { LAND, REGIONS: LAND_REGIONS, compute: landCompute, weight: weightCompute, yield: yieldCompute, yieldUnits },
     state: () => ({ tokens: JSON.parse(JSON.stringify(tokens)), justEvaluated, mode, angle, second, memory }),

@@ -15,6 +15,7 @@ ringcalc is a calculator for everyday sums, loans and land. It speaks English an
 - [Turn a value instead of typing it](#turn-a-value-instead-of-typing-it)
 - [Convert land, weight and yield](#convert-land-weight-and-yield)
 - [DSCR for a project loan](#dscr-for-a-project-loan)
+- [Appraise a loan against property](#appraise-a-loan-against-property)
 - [Share an answer](#share-an-answer)
 - [Use your own language](#use-your-own-language)
 - [Make it yours](#make-it-yours)
@@ -39,7 +40,7 @@ Everything starts from the bar at the top.
 | | |
 |---|---|
 | **History** (clock, left) | Your last 30 sums. Tap one to use its answer again. |
-| **Mode** (middle) | Basic, Scientific, Finance or Agri. |
+| **Mode** (middle) | Basic, Scientific, Finance, Agri or Appraise. |
 | **123 · १२३** (beside Mode) | Western digits or your language's own. |
 | **Settings** (gear, right) | Theme, language and how numbers look. |
 
@@ -168,6 +169,20 @@ Fill in the loan, the moratorium and how often instalments fall due, then the pr
 The answer leads with the average DSCR **without** subvention, the safer figure, and the lowest year. Beneath are the same with subvention, the use needed every year for a DSCR of 1.00 (the break-even), and warnings: a project that meets the average only with subvention, one that's back-ended, and the drop when the subvention ends before the loan does. **Year by year** opens the table. **Share** sends the figures, the warnings and each year's DSCR, with a line saying it is a cross-check and the bank's approved appraisal is final. It carries the project's figures, so share it only within the bank.
 
 DSCR = (profit after tax + depreciation + interest) ÷ (interest + principal), for each repayment year: 12 months at a time from the end of the moratorium, which is shown as a row of its own. The average is total cash over total debt service.
+
+## Appraise a loan against property
+
+**Appraise** in the Mode menu gives the credit team an indicative eligibility for a loan against property to an agri-profile customer, so sales can talk to the customer before the file is appraised. It is a range, not a sanction or an in-principle approval, and it is in English in every language.
+
+Fill in up to three crops (area in acres, the declared yield, the district's yield from the scale of finance, the price and the cost an acre), other income, household spending, the EMIs now (MFI loans on their own line, and the EMIs this loan will close), the KCC limit, the loan, the property and your bank's highest FOIR. Bigha or katha? Convert them to acres in **Agri** first.
+
+- **The range.** The lower end takes each crop at no more than the district yield, and the property at its distress value. The upper end takes the figures as declared, and the market value. Amounts are rounded down to the thousand.
+- **What limits it.** The eligible loan is the lower of what the income can repay and the LTV on the property, less any existing charge. Income is held to your FOIR and to what is left after household spending, whichever is lower; the answer says which one limits it, so sales knows whether more collateral or a co-applicant would help.
+- **LTV.** It starts at 40% for Gram Panchayat property; for town property and farm land, type your bank's. Raise it above 40% for Gram Panchayat property and the answer, and what you share, say so.
+- **Checks.** At the amount asked (or the upper end): the instalment, FOIR, LTV, the debts a month before and after, how far income can fall before the household runs short, and the FOIR if the rate rises by the points you type. With a date of birth and your age limit, the tenure is cut to end by it.
+- **Warnings.** A declared yield more than 20% above the district's; income as declared, not verified; a value that is the customer's estimate, not a valuer's; MFI loans left running; farm land as collateral, which is outside SARFAESI; a household that pays more after a takeover than before; monthly instalments on mainly crop income.
+
+**Share** sends the inputs, the range, the warnings, what the two ends mean, the caution ("Indicative only, on the figures given. Not a sanction or an in-principle approval. Final eligibility depends on valuation, legal title and credit appraisal.") and the date. It carries a customer's income and debts: share it only on the bank's own channels.
 
 ## Share an answer
 

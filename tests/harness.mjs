@@ -52,7 +52,7 @@ export function makeCalc({ saved = {}, languages = ['en-US'] } = {}) {
   const store = new Map(Object.entries(saved));
   const listeners = {};
   // The mode dropdown's choices, so tests can read their labels
-  const modeOptions = ['basic', 'sci', 'fin', 'land'].map(m => Object.assign(new FakeEl(), { value: m }));
+  const modeOptions = ['basic', 'sci', 'fin', 'land', 'apr'].map(m => Object.assign(new FakeEl(), { value: m }));
   const document = {
     documentElement: new FakeEl('html'), body: new FakeEl('body'), activeElement: null,
     getElementById: getEl, createElement: () => new FakeEl(),

@@ -12,6 +12,11 @@ Add each change under **Unreleased** as you make it. When you release, rename th
 
 ## [Unreleased]
 
+## [2.4.0] - 2026-12-05
+
+### Added
+- **Appraise**, a new mode: an indicative eligibility range for a loan against property to an agri-profile customer, for the credit team to give sales before a file is appraised. Income is built crop by crop, each checked against the district's yield, with dairy and other income; household spending, EMIs, MFI loans and a KCC come off it. The eligible loan is the lower of what the income can repay (at your FOIR, and after household spending) and the LTV on the property less any existing charge. The lower end takes crops at the district yield and the distress value; the upper end, the figures as declared and the market value. LTV starts at 40% for Gram Panchayat property, and raising it is flagged. It checks the amount asked against FOIR and LTV, cuts the tenure at the age limit, shows how far income can fall before the household runs short and the FOIR after a rate rise, and warns of a high declared yield, unverified income, an estimated value, MFI loans left running, farm land outside SARFAESI, a takeover that costs more a month, and monthly instalments on crop income. **Share** adds the caution that it is not a sanction or an in-principle approval, and the date.
+
 ## [2.3.1] - 2026-12-05
 
 ### Changed
