@@ -612,8 +612,8 @@ describe('version in Settings', () => {
     assert.equal(read('../public/offline.js').match(/const CACHE = 'calculator-v(\d+)';/)[1], String(build));
   });
   test('VERSION matches package.json', () => assert.equal(version, JSON.parse(read('../package.json')).version));
-  test('a saved Finance or Agri mode is applied before the page paints', () => {
-    assert.match(page, /\['sci', 'fin', 'land'\]\.includes\(m\.mode\)/);
+  test('a saved Finance, Agri or Appraise mode is applied before the page paints', () => {
+    assert.match(page, /\['sci', 'fin', 'land', 'apr'\]\.includes\(m\.mode\)/);
   });
   test('the share card and the install manifest describe the app as it is now', () => {
     const og = page.match(/property="og:description" content="([^"]+)"/)[1];
@@ -1629,6 +1629,53 @@ describe('Appraise: indicative eligibility for a loan against property', () => {
     apr.listeners.click.forEach(fn => fn({ target: Object.assign(c.el('qClear'), { closest: () => c.el('qClear') }) }));
     assert.equal(c.el('qOt').value, '');
     assert.equal(c.el('qFoir').value, '50');
+  });
+  test('documented and assessed income, each at its own FOIR', () => {
+    const at = foirYear => Math.floor(FIN.loan(foirYear / 12 - obl, 11, 120) / 1000) * 1000;
+    // 1,20,000 documented at 60%, the other 2,31,200 assessed at 50%
+    assert.equal(rupees(run({ Doc: '120000', FoirD: '60' }).main).at(-1), at(0.6 * 120000 + 0.5 * 231200));
+    // Up to the highest for both together
+    assert.equal(rupees(run({ Doc: '120000', FoirD: '60', FoirMix: '52' }).main).at(-1), at(0.52 * 351200));
+    // A higher band of documented income has its own FOIR
+    assert.equal(rupees(run({ Doc: '120000', FoirD: '60', FoirHiAt: '100000', FoirHi: '70', Mv: '3000000' }).main).at(-1), at(0.7 * 120000 + 0.5 * 231200));
+    // Without a FOIR for documented income, the highest FOIR applies to all, as before
+    assert.deepEqual(rupees(run({ Doc: '120000' }).main), rupees(run().main));
+    assert.match(run({ Doc: '400000' }).error, /Documented income/);
+  });
+  test('documented income by loan size caps the loan, and says what it takes', () => {
+    const tier = { W1A: '300000', W1P: '50' };
+    const r = run(tier);
+    assert.deepEqual(rupees(r.main), [300000]);
+    assert.equal(r.sub, 'Limited by the share of income documented');
+    // With half the income documented, the step no longer binds
+    assert.notDeepEqual(rupees(run({ ...tier, Doc: '180000' }).main), [300000]);
+    const b = run({ ...tier, Ask: '500000' }).bridge;
+    assert.ok(b.some(x => /^Documented income: at least 50% of the income for this amount, so ₹\s176,000 a year documented \(now ₹\s0\)/.test(x)), b.join('\n'));
+  });
+  test('more property: each at its kind\'s LTV, and a kind held to its share in a mix', () => {
+    const two = { Mv: '500000', T2: 'town', M2: '500000', L2: '60' };
+    assert.deepEqual(rupees(run(two).main), [0.4 * 500000 + 0.6 * 500000]);
+    // Gram Panchayat at most 50% of a mix: 5 lakh GP with 3 lakh town counts only 3 lakh of the GP
+    const r = run({ ...two, M2: '300000', Cgp: '50' });
+    assert.deepEqual(rupees(r.main), [0.4 * 300000 + 0.6 * 300000]);
+    assert.ok(r.flags.some(f => /^Gram Panchayat property: ₹\s300,000 of its ₹\s500,000 counted/.test(f)), r.flags.join('\n'));
+    // The share applies only in a mix
+    assert.deepEqual(rupees(run({ Mv: '500000', Cgp: '50' }).main), [200000]);
+    assert.ok(run({ ...two, L2: '' }).wait);
+    // Farm land as a second property brings the SARFAESI warning
+    assert.ok(run({ ...two, T2: 'agri' }).flags.some(f => /outside SARFAESI/.test(f)));
+    const b = run({ ...two, Ask: '600000' }).bridge;
+    assert.ok(b.some(x => /^Property: property 1 at a market value of ₹\s750,000 \(now ₹\s500,000\), or more property/.test(x)), b.join('\n'));
+  });
+  test('the new norms are kept, the documented income and more property are not; LTV by kind stays in step', () => {
+    const c = makeCalc(), apr = c.el('appraise'), type = (id, val) => { c.el(id).value = val; apr.listeners.input.forEach(fn => fn({ target: c.el(id) })); };
+    type('qFoirD', '60'); type('qW1A', '300000'); type('qCgp', '50'); type('qDoc', '123456'); type('qM2', '765432');
+    type('qLtv', '40'); assert.equal(c.el('qLgp').value, '40');
+    type('qLtown', '60'); assert.equal(c.el('qLtv').value, '40');
+    const kept = c.storage.get('calculator-appraise');
+    assert.ok(!/123456|765432/.test(kept), kept);
+    const again = makeCalc({ saved: { 'calculator-appraise': kept } });
+    assert.deepEqual(['qFoirD', 'qW1A', 'qCgp', 'qLgp', 'qLtown', 'qDoc', 'qM2'].map(id => again.el(id).value), ['60', '300000', '50', '40', '60', '', '']);
   });
   test('Appraise shows 1-2-3 digits with Bengali digits on, and keeps lakh grouping', () => {
     const c = makeCalc(); c.raw.setLanguage('bn', true); c.raw.setLakh(true);

@@ -12,6 +12,13 @@ Add each change under **Unreleased** as you make it. When you release, rename th
 
 ## [Unreleased]
 
+## [2.5.0] - 2026-12-05
+
+### Added
+- Appraise: documented and assessed income. Type how much of the income is documented; with a FOIR for documented income set, each part is taken at its own FOIR, up to an optional highest for both together, and a higher band of documented income can have its own FOIR.
+- Appraise: documented income by loan size. Up to three steps of "loans above an amount need at least this share of income documented". The answer says when this limits the loan, and how much income would need to be documented to reach the amount asked.
+- Appraise: up to two more properties as collateral, each at the LTV for its kind. In a mix of kinds, a kind can be held to a share of the collateral value. LTVs by kind are now typed together under the norms.
+
 ## [2.4.1] - 2026-12-05
 
 ### Fixed
