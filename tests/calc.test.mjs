@@ -1630,4 +1630,12 @@ describe('Appraise: indicative eligibility for a loan against property', () => {
     assert.equal(c.el('qOt').value, '');
     assert.equal(c.el('qFoir').value, '50');
   });
+  test('Appraise shows 1-2-3 digits with Bengali digits on, and keeps lakh grouping', () => {
+    const c = makeCalc(); c.raw.setLanguage('bn', true); c.raw.setLakh(true);
+    const apr = c.el('appraise'), type = (id, val) => { c.el(id).value = val; apr.listeners.input.forEach(fn => fn({ target: c.el(id) })); };
+    for (const [k, v] of Object.entries({ Ot: '600000', Hh: '12000', R: '11', N: '120', Mv: '2000000', Ltv: '40', Foir: '50' })) type('q' + k, v);
+    const out = c.el('out-lap').children, big = out.find(x => x.className === 'big');
+    assert.ok(big && /^₹\s[0-9,]+$/.test(big.textContent) && /\d,\d\d,\d{3}/.test(big.textContent), big && big.textContent);
+    assert.equal(c.raw.fin.compute('emi', { P: '100000', R: '12', N: '12' }, { find: 'emi' }).main.replace(/[‎‏]/g, '').startsWith('₹ ৮,৮৮৪'), true); // Finance still in Bengali digits
+  });
 });

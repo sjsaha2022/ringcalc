@@ -12,6 +12,14 @@ Add each change under **Unreleased** as you make it. When you release, rename th
 
 ## [Unreleased]
 
+## [2.4.1] - 2026-12-05
+
+### Fixed
+- Appraise, which is in English, now shows its figures in 1-2-3 digits whatever the digit setting, so Bengali or Devanagari digits no longer appear inside English sentences. Lakh grouping stays as chosen.
+
+### Changed
+- Appraise's opening line reads "An indicative range before a file is appraised".
+
 ## [2.4.0] - 2026-12-05
 
 ### Added

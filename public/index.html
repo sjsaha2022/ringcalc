@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <!-- Content Security Policy: only this page's own scripts and styles may run. Written by tools/csp.mjs (npm run csp) -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-mbT1loq1dPBm44dk91T3z4DV914EnhjazeF8kKDfvw4=' 'sha256-kQWOdDcMMQSvixn0+EoWXj6eYlwNrVZ8mQ39HiF1J5M='; style-src 'sha256-AYE53r6o+Ag2A2LAtLZF7MElprm3G+dE+MaIEuBc1cc='; img-src 'self' data:; font-src 'self'; connect-src 'self'; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-mbT1loq1dPBm44dk91T3z4DV914EnhjazeF8kKDfvw4=' 'sha256-yWuv/lDLbG7yghnHJxDiPjE5F6iy4Mwebovbfogym54='; style-src 'sha256-AYE53r6o+Ag2A2LAtLZF7MElprm3G+dE+MaIEuBc1cc='; img-src 'self' data:; font-src 'self'; connect-src 'self'; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
 <title>ringcalc</title>
 <meta name="description" content="A calculator for Indian agri lending and land: harvest-matched EMIs, bigha and katha to acres, crop weights and yields, in English and 12 Indian languages. Works offline and installs to your home screen.">
 <meta name="theme-color" content="#0b0d1a">
@@ -1159,7 +1159,7 @@
       <section class="finance appraise" id="appraise" aria-label="Appraise: loan against property" lang="en" dir="ltr">
         <div class="fin-panel apr" id="panel-lap">
           <h2 class="apr-title">Loan against property: indicative eligibility</h2>
-          <p class="dscr-note">For the credit team to give sales a range before a file is appraised. Not a sanction or an in-principle approval.</p>
+          <p class="dscr-note">An indicative range before a file is appraised. Not a sanction or an in-principle approval.</p>
           <p class="dscr-note">A case's figures are not saved: they clear when the app is closed. Only your bank's norms are kept on this phone. <button type="button" class="apr-clear" id="qClear">Clear case</button></p>
           <h3 class="dscr-h">Crops <small>(a year; leave a crop's area blank to skip it)</small></h3>
           <div class="apr-crop">
@@ -1387,8 +1387,8 @@
 (() => {
   // Shown at the foot of Settings. VERSION follows package.json; BUILD goes up with every
   // deploy and must match CACHE in offline.js (calculator-v + BUILD): npm test checks both.
-  const VERSION = '2.4.0';
-  const BUILD = 41;
+  const VERSION = '2.4.1';
+  const BUILD = 42;
   const MAX_DIGITS = 15;
   const MAX_TOKENS = 120;
   const HIST_KEY = 'calculator-history';
@@ -3151,7 +3151,8 @@
   }
   function share(el, r) {
     const lap = el.id === 'out-lap';
-    const text = shareText(r, lap ? aprInputs() : inputsOf(el), lap ? 'lap' : el.id === 'out-dscr' ? 'dscr' : landEl.contains(el) ? 'land' : 'fin');
+    const text = lap ? withLatn(() => shareText(r, aprInputs(), 'lap'))
+      : shareText(r, inputsOf(el), el.id === 'out-dscr' ? 'dscr' : landEl.contains(el) ? 'land' : 'fin');
     if (navigator.share) { navigator.share({ text }).catch(() => {}); return; }
     if (navigator.clipboard) navigator.clipboard.writeText(text).then(() => hud(tl('Copied')), () => hud("Couldn't copy"));
     else hud("Couldn't copy");
@@ -3465,6 +3466,13 @@
       ['Value from', apr.value === 'valuer' ? "Valuer's report" : "Customer's estimate"]);
     return out;
   }
+  // Appraise is in English throughout, so its figures are in 1-2-3 digits whatever the digit
+  // setting; lakh grouping stays as chosen
+  function withLatn(fn) {
+    const keep = numerals;
+    numerals = { ...NUMERALS[0], indian: keep.indian };
+    try { return fn(); } finally { numerals = keep; }
+  }
   function renderAppraise() {
     aprEl.querySelectorAll('[data-aevery]').forEach(b => checkRadio(b, Number(b.dataset.aevery) === apr.every));
     aprEl.querySelectorAll('[data-aprop]').forEach(b => checkRadio(b, b.dataset.aprop === apr.prop));
@@ -3473,11 +3481,13 @@
     const f = {}; for (const [k, id] of Object.entries(APR_INPUTS)) f[k] = $(id).value;
     agriEnglish = true;
     try {
+      withLatn(() => {
       const n = parseIn($('qN').value);
       $('qNHint').textContent = Number.isInteger(n) && n >= 12 && n <= 1200 ? years(n) : '';
       const mx = parseIn($('qMaxN').value);
       $('qMaxNHint').textContent = Number.isInteger(mx) && mx >= 12 && mx <= 1200 ? years(mx) : '';
-      showResult($('out-lap'), lapCompute(f, apr));
+      });
+      withLatn(() => showResult($('out-lap'), lapCompute(f, apr)));
     } finally { agriEnglish = false; }
   }
   aprEl.addEventListener('input', e => {
