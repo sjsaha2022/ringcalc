@@ -1588,6 +1588,7 @@ describe('Appraise: indicative eligibility for a loan against property', () => {
     const b = run({ MaxN: '60', Ask: '500000' }).bridge;
     assert.ok(b.some(x => /^Tenure: .*past the longest tenure of 60 months: a deviation/.test(x)), b.join(' | '));
     assert.deepEqual([...run({ MaxN: '96' }).lapOptions.map(o => o.n)], [60, 84, 96]);
+    assert.deepEqual([...run().lapOptions.map(o => o.n)], [60, 84, 120, 144, 180]); // none given: 5 to 15 years
   });
   test('agri limit years: 6 under the 2026 Directions; crop insurance added in year 1', () => {
     const r = run({ ...soF, Ay: '6', Ins: '5000' }), row = k => (r.rows.find(([n]) => n.startsWith(k)) || [])[1];

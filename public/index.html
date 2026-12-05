@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <!-- Content Security Policy: only this page's own scripts and styles may run. Written by tools/csp.mjs (npm run csp) -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-mbT1loq1dPBm44dk91T3z4DV914EnhjazeF8kKDfvw4=' 'sha256-yr4dZQV3ejaahPl4PvoG2Va2IkntFprrtwWgvn7c4L8='; style-src 'sha256-8Z0j/CmmmjAy/fd75W0l0WBwYk0ToBHCRxSeoN/rgsY='; img-src 'self' data:; font-src 'self'; connect-src 'self'; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-mbT1loq1dPBm44dk91T3z4DV914EnhjazeF8kKDfvw4=' 'sha256-j74/RvUEBsbdBDdJvQ+zZjrrrN7YJCmhSbdtiotlPrY='; style-src 'sha256-8Z0j/CmmmjAy/fd75W0l0WBwYk0ToBHCRxSeoN/rgsY='; img-src 'self' data:; font-src 'self'; connect-src 'self'; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
 <title>ringcalc</title>
 <meta name="description" content="A calculator for Indian agri lending and land: harvest-matched EMIs, bigha and katha to acres, crop weights and yields, in English and 12 Indian languages. Works offline and installs to your home screen.">
 <meta name="theme-color" content="#0b0d1a">
@@ -1223,7 +1223,7 @@
             <label class="field"><span>Crop insurance (₹)</span><input id="qIns" inputmode="decimal" autocomplete="off" placeholder="0"></label>
             <label class="field"><span>Other agri loans (₹)</span><input id="qOag" inputmode="decimal" autocomplete="off" placeholder="0"></label>
           </div>
-          <small class="hint">Year 1: area × SoF for each crop, plus 30% for pre and post harvest expenses, plus crop insurance; then 10% more each year, on the year before. Years: 5 under the 2017 KCC circular; 6 for KCCs sanctioned or renewed under RBI's 2026 Directions, from 1 January 2027. Up to ₹2 lakh per borrower in year 1, all their agri loans counted, no collateral: so no farm land mortgage for it. Other agri loans: their limits here, their EMIs or interest above. Its interest counts in FOIR.</small>
+          <small class="hint">Year 1: area × SoF for each crop, plus 30% for pre and post harvest expenses, plus crop insurance; then 10% more each year, on the year before. Years: 5, the agri loan's tenure, as under the 2017 KCC circular; 6 for KCCs sanctioned or renewed under RBI's 2026 Directions, from 1 January 2027. Up to ₹2 lakh per borrower in year 1, all their agri loans counted, no collateral: so no farm land mortgage for it. Other agri loans: their limits here, their EMIs or interest above. Its interest counts in FOIR.</small>
           <h3 class="dscr-h">Other income</h3>
           <div class="row2">
             <label class="field"><span>Dairy, poultry, fish: net (₹ a year)</span><input id="qAl" inputmode="decimal" autocomplete="off" placeholder="0"></label>
@@ -3394,9 +3394,9 @@
     }
 
     // The options by tenure, for sales to put to the customer
-    // Up to 5 years: each year; longer: the usual steps, to the product's longest
+    // Up to 5 years: each year; longer: the usual steps, to the product's longest (5 to 15 years if not given)
     const steps = prodN <= 60 ? [12, 24, 36, 48, 60] : [60, 84, 120, 144, 180, 240];
-    const options = [...new Set([...steps.filter(n => n <= prodN), prodN])].filter(n => n % p === 0 && n >= p).map(n => {
+    const options = (v.MaxN ? [...new Set([...steps.filter(n => n <= prodN), prodN])] : steps.slice(0, 5)).filter(n => n % p === 0 && n >= p).map(n => {
       const u = upAt({ N: n }), l = loAt({ N: n }), amt = u.amt, ok = n <= ageN;
       return { n, lo: l.amt, up: amt, inst: amt ? inst(amt, n) : 0, interest: amt ? inst(amt, n) * n / p - amt : 0,
         age: dob ? ageAt(dob, addMonths(today, n)).y : null, room: amt ? roomAt(amt, n) : null, ok };
@@ -3431,7 +3431,7 @@
     ['Ot', 'Wages, salary, pension (₹ a year)'], ['Ask', 'Amount asked (₹)'], ['R', 'Interest (% a year)'], ['N', 'Tenure (months)'],
     ['Mv', 'Market value (₹)'], ['Dv', 'Distress value (₹)'], ['Chg', 'Existing charge (₹)'], ['Ltv', 'LTV (%)'], ['Foir', 'Highest FOIR (% of income)'],
     ['Age', 'Age limit at maturity'], ['Si', 'Income fall tested (%)'], ['Sr', 'Rate rise tested (% points)']];
-  let apr = { every: 1, prop: 'gp', income: 'declared', value: 'estimate', ltv: { gp: String(LAP_GP_LTV), town: '', agri: '' }, values: { qPh: '30', qEn: '10', qKR: '7', qAy: '5', qMaxN: '60' } };
+  let apr = { every: 1, prop: 'gp', income: 'declared', value: 'estimate', ltv: { gp: String(LAP_GP_LTV), town: '', agri: '' }, values: { qPh: '30', qEn: '10', qKR: '7', qAy: '5' } };
   try {
     const s = JSON.parse(localStorage.getItem(APR_KEY));
     if (s && typeof s === 'object') apr = { ...apr, ...s, ltv: { ...apr.ltv, ...(s.ltv || {}) }, values: { ...apr.values, ...(s.values || {}) } };
