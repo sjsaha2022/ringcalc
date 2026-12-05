@@ -15,6 +15,7 @@ ringcalc is a calculator for everyday sums, loans and land. It speaks English an
 - [Turn a value instead of typing it](#turn-a-value-instead-of-typing-it)
 - [Convert land, weight and yield](#convert-land-weight-and-yield)
 - [DSCR for a project loan](#dscr-for-a-project-loan)
+- [Appraise a loan against property](#appraise-a-loan-against-property)
 - [Share an answer](#share-an-answer)
 - [Use your own language](#use-your-own-language)
 - [Make it yours](#make-it-yours)
@@ -39,7 +40,7 @@ Everything starts from the bar at the top.
 | | |
 |---|---|
 | **History** (clock, left) | Your last 30 sums. Tap one to use its answer again. |
-| **Mode** (middle) | Basic, Scientific, Finance or Agri. |
+| **Mode** (middle) | Basic, Scientific, Finance, Agri or Appraise. |
 | **123 · १२३** (beside Mode) | Western digits or your language's own. |
 | **Settings** (gear, right) | Theme, language and how numbers look. |
 
@@ -168,6 +169,26 @@ Fill in the loan, the moratorium and how often instalments fall due, then the pr
 The answer leads with the average DSCR **without** subvention, the safer figure, and the lowest year. Beneath are the same with subvention, the use needed every year for a DSCR of 1.00 (the break-even), and warnings: a project that meets the average only with subvention, one that's back-ended, and the drop when the subvention ends before the loan does. **Year by year** opens the table. **Share** sends the figures, the warnings and each year's DSCR, with a line saying it is a cross-check and the bank's approved appraisal is final. It carries the project's figures, so share it only within the bank.
 
 DSCR = (profit after tax + depreciation + interest) ÷ (interest + principal), for each repayment year: 12 months at a time from the end of the moratorium, which is shown as a row of its own. The average is total cash over total debt service.
+
+## Appraise a loan against property
+
+**Appraise** in the Mode menu gives the credit team an indicative eligibility for a loan against property to an agri-profile customer, so sales can talk to the customer before the file is appraised. It is a range, not a sanction or an in-principle approval, and it is in English in every language.
+
+Fill in up to three crops (the season, the area in acres, the district's scale of finance (SoF) an acre, the cost an acre if it differs from the SoF, the price, the declared yield and the district's normal yield), other income, household spending, the EMIs now (MFI loans on their own line, and the EMIs this loan will close), the KCC limit, the loan, the property and your bank's highest FOIR. Bigha or katha? Convert them to acres in **Agri** first.
+
+- **The agri limit.** Year 1 is area × SoF for each crop, plus 30% for pre and post harvest expenses, plus crop insurance; it then goes up 10% a year, on the year before. It runs 5 years, the agri loan's tenure, as under RBI's 2017 KCC circular; set **Years** to 6 for KCCs sanctioned or renewed under RBI's Kisan Credit Card Directions, 2026, which apply from 1 January 2027. The 30%, the 10%, the years and the limit's interest rate (7% to start) can be changed. Year 1's interest counts in FOIR. Agricultural loans up to ₹2 lakh per borrower need no collateral, so no farm land may be mortgaged for them: the test is on year 1, with the customer's other agri loans added in. With farm land as this loan's property, the answer says the mortgage must not cover the agri limit, and it says the year the agri loans pass ₹2 lakh. Type the land cultivated, and a season with more crop area than land is flagged.
+- **The range.** The lower end takes each crop at no more than the district yield, and the property at its distress value. The upper end takes the figures as declared, and the market value. Amounts are rounded down to the thousand.
+- **What limits it.** The eligible loan is the lower of what the income can repay and the LTV on the property, less any existing charge. Income is held to your FOIR and to what is left after household spending, whichever is lower; the answer says which one limits it, so sales knows whether more collateral or a co-applicant would help.
+- **Your bank's norms.** No bank's norms are built in. Type your bank's LTV for each kind of property (Gram Panchayat, town, farm land), its highest FOIR, age limit and longest tenure, and the agri limit's percentages, years and rate. These are kept on your phone, so you type them once.
+- **A case is not kept.** A customer's figures (income, debts, property, date of birth) are not saved: they clear when the app is closed, or with **Clear case**.
+- **Checks.** At the amount asked (or the upper end): the instalment, FOIR, LTV, the debts a month before and after, how far income can fall before the household runs short, and the FOIR if the rate rises by the points you type. With a date of birth and your age limit, the tenure is cut to end by it.
+- **Warnings.** A declared yield more than 20% above the district's; income as declared, not verified; a value that is the customer's estimate, not a valuer's; MFI loans left running; farm land as collateral, which is outside SARFAESI; a household that pays more after a takeover than before; monthly instalments on mainly crop income.
+
+- **Longest tenure.** Type the longest your bank allows for this loan, and the tenure is cut to it and to the age limit, whichever ends first.
+- **Options by tenure.** A table for each year up to 5 years (or 5, 7, 10, 12 and 15 years, for a longer product), up to the longest tenure: the range, the instalment, the total interest, the age at the end and how far income can fall, at each. A tenure past the age limit is greyed out. Sales can put the choices to the customer from it.
+- **To reach the amount asked.** If the amount asked is above the upper end, the answer lists what would close the gap, each on its own: the shortest tenure that does it (with its interest and the age at the end, marked as a deviation past the longest tenure), closing the MFI loans, the extra income needed (from a co-applicant, say), the property value needed, and the rate at which it fits, which is a pricing decision, not credit's.
+
+**Share** sends the inputs, the range, what it takes to reach the amount asked, the warnings, the options, what the two ends mean, the caution ("Indicative only, on the figures given. Not a sanction or an in-principle approval. Final eligibility depends on valuation, legal title and credit appraisal.") and the date. It carries a customer's income and debts: share it only on the bank's own channels.
 
 ## Share an answer
 

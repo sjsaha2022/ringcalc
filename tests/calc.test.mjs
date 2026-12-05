@@ -572,33 +572,33 @@ describe('fixes from the December code review', () => {
 });
 
 describe('Basic / Scientific switch in the chosen script\'s language', () => {
-  test('English with Western digits', () => assert.deepEqual(makeCalc().modeLabels, ['Basic', 'Scientific', 'Finance', 'Agri']));
+  test('English with Western digits', () => assert.deepEqual(makeCalc().modeLabels, ['Basic', 'Scientific', 'Finance', 'Agri', 'Appraise']));
   test('Bengali digits: Bengali words, marked as Bengali', () => {
     const c = makeCalc(); c.raw.applyNumerals('beng');
-    assert.deepEqual(c.modeLabels, ['সাধারণ', 'বৈজ্ঞানিক', 'আর্থিক', 'কৃষি']);
+    assert.deepEqual(c.modeLabels, ['সাধারণ', 'বৈজ্ঞানিক', 'আর্থিক', 'কৃষি', 'Appraise']);
     assert.equal(c.modeLang, 'bn');
   });
   test('Devanagari digits: Hindi words', () => {
     const c = makeCalc(); c.raw.applyNumerals('deva');
-    assert.deepEqual(c.modeLabels, ['सामान्य', 'वैज्ञानिक', 'वित्तीय', 'कृषि']);
+    assert.deepEqual(c.modeLabels, ['सामान्य', 'वैज्ञानिक', 'वित्तीय', 'कृषि', 'Appraise']);
   });
   test('back to English when Western digits are chosen again', () => {
     const c = makeCalc(); c.raw.applyNumerals('taml'); c.raw.applyNumerals('latn');
-    assert.deepEqual(c.modeLabels, ['Basic', 'Scientific', 'Finance', 'Agri']);
+    assert.deepEqual(c.modeLabels, ['Basic', 'Scientific', 'Finance', 'Agri', 'Appraise']);
     assert.equal(c.modeLang, '');
   });
   test('a saved script shows its words from the start', () => {
     const saved = { 'calculator-numerals': JSON.stringify({ id: 'gujr' }) };
-    assert.deepEqual(makeCalc({ saved }).modeLabels, ['સામાન્ય', 'વૈજ્ઞાનિક', 'નાણાકીય', 'કૃષિ']);
+    assert.deepEqual(makeCalc({ saved }).modeLabels, ['સામાન્ય', 'વૈજ્ઞાનિક', 'નાણાકીય', 'કૃષિ', 'Appraise']);
   });
   test('Hindi words with Western digits', () => {
     const c = makeCalc(); c.raw.setLanguage('hi', false);
-    assert.deepEqual(c.modeLabels.join(), 'सामान्य,वैज्ञानिक,वित्तीय,कृषि');
+    assert.deepEqual(c.modeLabels.join(), 'सामान्य,वैज्ञानिक,वित्तीय,कृषि,Appraise');
     assert.equal(c.modeLang, 'hi');
   });
-  test('Urdu mode names', () => {
+  test('Urdu mode names; Appraise stays in English', () => {
     const c = makeCalc(); c.raw.setLanguage('ur');
-    assert.deepEqual(c.modeLabels.join(), 'بنیادی,سائنسی,مالیاتی,زراعت');
+    assert.deepEqual(c.modeLabels.join(), 'بنیادی,سائنسی,مالیاتی,زراعت,Appraise');
   });
 });
 
@@ -798,13 +798,14 @@ describe('finance mode', () => {
     assert.equal(fin(c => c.setLakh(true)).compute('emi', { E: '10000', R: '10', N: '60' }, { find: 'loan' }).words, '≈ 4.707 lakh');
     assert.equal(fin(c => c.setAmount(true)).compute('gst', { A: '1000', G: '18' }, { how: 'add' }).words, 'Rupees One Thousand One Hundred Eighty Only');
   });
-  test('Finance is a mode, kept between visits, and M cycles through all four', () => {
+  test('Finance is a mode, kept between visits, and M cycles through all five', () => {
     const c = makeCalc();
     c.raw.setMode('fin');
     assert.equal(c.state.mode, 'fin');
     assert.equal(JSON.parse(c.storage.get('calculator-mode')).mode, 'fin');
     assert.equal(makeCalc({ saved: { 'calculator-mode': JSON.stringify({ mode: 'fin' }) } }).state.mode, 'fin');
     c.keydown('m'); assert.equal(c.state.mode, 'land');
+    c.keydown('m'); assert.equal(c.state.mode, 'apr');
     c.keydown('m'); assert.equal(c.state.mode, 'basic');
     c.keydown('m'); assert.equal(c.state.mode, 'sci');
   });
@@ -853,11 +854,13 @@ describe('land mode', () => {
     assert.ok(toStd('wb', 'abc').error);
     assert.ok(toLocal('wb', '-1').error);
   });
-  test('Land mode is kept, and M cycles through it back to Basic', () => {
+  test('Land mode is kept, and M cycles on through Appraise back to Basic', () => {
     const c = makeCalc();
     c.raw.setMode('land');
     assert.equal(c.state.mode, 'land');
     assert.equal(JSON.parse(c.storage.get('calculator-mode')).mode, 'land');
+    c.keydown('m');
+    assert.equal(c.state.mode, 'apr');
     c.keydown('m');
     assert.equal(c.state.mode, 'basic');
   });
@@ -1384,5 +1387,247 @@ describe('DSCR for a project loan (AIF)', () => {
     assert.match(run({ U1: '120' }).error, /between 0 and 100/);
     assert.match(run({ S: '12' }).error, /no more than the interest/);
     assert.ok(run({ I: '' }).wait);
+  });
+});
+
+describe('Appraise: indicative eligibility for a loan against property', () => {
+  const { compute } = makeCalc().raw.apr;
+  const { FIN, shareText } = makeCalc().raw.fin;
+  // Two crops (one with a district yield), dairy, wages; a KCC, an EMI and an MFI loan
+  const base = { A1: '3', Y1: '22', B1: '20', P1: '2200', C1: '18000', A2: '2', Y2: '100', P2: '1000', C2: '60000',
+    Al: '60000', Ot: '120000', Hh: '12000', Emi: '3000', Mfi: '2000', Kcc: '100000', KccR: '7',
+    R: '11', N: '120', Mv: '2000000', Ltv: '40', Foir: '50', Ph: '30', En: '10', KR: '7' };
+  const opt = { every: 1, prop: 'gp', income: 'declared', value: 'estimate', today: '2026-12-05' };
+  const run = (over = {}, o = {}) => compute({ ...base, ...over }, { ...opt, ...o });
+  const rupees = s => s.split('–').map(x => Number(x.replace(/[^0-9]/g, '')));
+  // (amounts are whole rupees)
+  const obl = 3000 + 2000 + 100000 * 7 / 1200;
+  const onIncome = inc => Math.floor(FIN.loan(0.5 * inc / 12 - obl, 11, 120) / 1000) * 1000;
+
+  test('the range: crops at the district yield, then as declared; limited by FOIR', () => {
+    const r = run();
+    // Declared: 3 × (22 × 2,200 − 18,000) + 2 × (100 × 1,000 − 60,000) + 60,000 + 1,20,000 = 3,51,200
+    // Cautious: crop 1 at 20 q/acre, so 3 × (20 × 2,200 − 18,000) instead: 3,38,000
+    assert.deepEqual(rupees(r.main), [onIncome(338000), onIncome(351200)]);
+    assert.equal(r.sub, 'Limited by FOIR');
+    assert.ok(r.rows.some(([k, v]) => k === 'Income a year, as declared' && v.replace(/[^0-9]/g, '') === '351200'));
+  });
+  test('LTV limits it when the property is worth less: 40% of 10 lakh', () => {
+    const r = run({ Mv: '1000000' });
+    assert.deepEqual(rupees(r.main), [400000]);
+    assert.equal(r.sub, 'Limited by LTV');
+  });
+  test('the distress value sets the lower end', () => {
+    const r = run({ Mv: '1000000', Dv: '700000' });
+    assert.deepEqual(rupees(r.main), [280000, 400000]);
+  });
+  test('an existing charge comes off the LTV, and can leave nothing', () => {
+    assert.deepEqual(rupees(run({ Mv: '1000000', Chg: '100000' }).main), [300000]);
+    const r = run({ Chg: '800000' });
+    assert.equal(r.main, 'Not eligible');
+    assert.equal(r.sub, 'The existing charge uses up the LTV');
+  });
+  test('household spending can be the limit before FOIR', () => {
+    const r = run({ Hh: '22000' });
+    assert.equal(r.sub, 'Limited by what is left after household spending');
+  });
+  test('farm land as collateral: the SARFAESI warning', () => {
+    assert.ok(run({}, { prop: 'agri' }).flags.some(f => /outside SARFAESI/.test(f)));
+  });
+  test('a declared yield over 20% above the district is flagged', () => {
+    assert.ok(run({ Y1: '26' }).flags.some(f => /Crop 1: declared yield 26 q\/acre is 30% above the district's 20/.test(f)));
+    assert.ok(!run({ Y1: '23' }).flags.some(f => /declared yield/.test(f)));
+  });
+  test('declared income and an estimated value are flagged until verified', () => {
+    const r = run();
+    assert.ok(r.flags.includes('Income is as declared, not verified'));
+    assert.ok(r.flags.some(f => /customer's estimate/.test(f)));
+    const v = run({}, { income: 'verified', value: 'valuer' });
+    assert.ok(!v.flags.some(f => /as declared|estimate/.test(f)));
+  });
+  test('MFI loans left running are flagged; closed by this loan, they are not', () => {
+    assert.ok(run().flags.some(f => /MFI EMIs stay running/.test(f)));
+    assert.ok(!run({ Close: '2000' }).flags.some(f => /MFI EMIs stay running/.test(f)));
+  });
+  test('the age limit cuts the tenure: 51 years 11 months, limit 60, leaves 96 months', () => {
+    const r = run({ Dob: '1975-01-01', Age: '60' });
+    assert.ok(r.flags.some(f => /Tenure cut from 120 to 96 months by the age limit of 60/.test(f)), r.flags.join(' | '));
+    assert.ok(r.rows.some(([k, v]) => k === 'Tenure' && /^96 months/.test(v)));
+  });
+  test('the stress test: how far income can fall, and a rate rise', () => {
+    // At the upper end: (12,000 + 5,583.33 + instalment) out of 3,38,000 ÷ 12 a month
+    const r = run({ Si: '', Sr: '' }), [, up] = rupees(r.main);
+    const room = 1 - (12000 + obl + FIN.emi(up, 11, 120)) / (338000 / 12);
+    const row = r.rows.find(([k]) => k === 'Income can fall by');
+    assert.ok(row && row[1].startsWith(`${Math.floor(room * 1000) / 10}%`), row && row[1]);
+    assert.ok(!r.flags.some(f => /leaves the household short|rate rise/i.test(f)));
+    assert.ok(run({ Si: '10' }).flags.some(f => /a 10% fall in income leaves the household short/.test(f)));
+    assert.ok(run({ Sr: '2' }).flags.some(f => /A rate rise of 2 points takes FOIR above your 50%/.test(f)));
+  });
+  test('an amount asked above the upper end', () => {
+    const r = run({ Ask: '900000' });
+    assert.ok(r.rows.some(([k, v]) => k === 'Amount asked' && v === 'Above the upper end'));
+    assert.ok(r.flags.includes('The amount asked is above the upper end'));
+  });
+  test('seasonal income on monthly instalments: suggests quarterly or half-yearly', () => {
+    const farmOnly = { Al: '', Ot: '', A2: '' };
+    assert.ok(run(farmOnly).flags.some(f => /quarterly or half-yearly/.test(f)));
+    assert.ok(!run({ ...farmOnly, N: '120' }, { every: 6 }).flags.some(f => /quarterly or half-yearly/.test(f)));
+  });
+  test('quarterly: the tenure must be a multiple of 3', () => {
+    assert.match(run({ N: '121' }, { every: 3 }).error, /multiple of 3 months/);
+  });
+  test('waits for what it needs, and catches impossible figures', () => {
+    assert.ok(run({ Foir: '' }).wait);
+    assert.ok(run({ Mv: '' }).wait);
+    assert.match(run({ Y1: '' }).waitText, /Crop 1: fill in the yield and the price/);
+    assert.match(run({ Dv: '3000000' }).error, /distress value/);
+    assert.match(run({ Close: '9000' }).error, /no more than the EMIs now/);
+  });
+  test('shared: the range, the warnings, the caution and the date', () => {
+    const text = shareText(run(), [['Property', 'Gram Panchayat']], 'lap');
+    assert.match(text, /^Property: Gram Panchayat\n\nIndicative eligibility: /);
+    assert.match(text, /\n! Income is as declared, not verified\n/);
+    assert.match(text, /\nLower end: each crop at no more than the district yield/);
+    assert.match(text, /Not a sanction or an in-principle approval\. Final eligibility depends on valuation, legal title and credit appraisal\.\nAs on \d+ \w{3} \d{4}$/);
+  });
+  test('a fuzz of random cases: never a crash, never a lower end above the upper', () => {
+    let seed = 7; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+    for (let i = 0; i < 1500; i++) {
+      const f = { A1: String(Math.round(rnd() * 10)), Y1: String(Math.round(rnd() * 40)), B1: rnd() < .5 ? String(1 + Math.round(rnd() * 30)) : '',
+        P1: String(Math.round(rnd() * 4000)), C1: String(Math.round(rnd() * 30000)), Ot: String(Math.round(rnd() * 3e5)),
+        Hh: String(Math.round(rnd() * 25000)), Emi: String(Math.round(rnd() * 8000)), Mfi: String(Math.round(rnd() * 5000)),
+        R: String(8 + Math.round(rnd() * 10)), N: String(12 * (1 + Math.floor(rnd() * 15))), Mv: String(1e5 + Math.round(rnd() * 5e6)),
+        Dv: rnd() < .5 ? '' : String(1e5), Chg: rnd() < .3 ? String(Math.round(rnd() * 1e6)) : '', Ltv: '40', Foir: String(30 + Math.round(rnd() * 40)), Si: '20', Sr: '2',
+        S1: rnd() < .6 ? String(Math.round(rnd() * 90000)) : '', Ph: '30', En: '10', KR: '7', Land: rnd() < .5 ? String(Math.round(rnd() * 8)) : '',
+        Ask: rnd() < .6 ? String(Math.round(rnd() * 3e6)) : '', Dob: rnd() < .5 ? '1970-06-15' : '', Age: rnd() < .5 ? '65' : '' };
+      const r = compute(f, { ...opt, every: [1, 3, 6][i % 3] });
+      if (r.wait || r.error) continue;
+      assert.ok(!/NaN|Infinity|undefined/.test(JSON.stringify(r)), JSON.stringify(f));
+      if (r.main !== 'Not eligible') { const [a, b = a] = rupees(r.main); assert.ok(a <= b, JSON.stringify(f)); }
+    }
+  });
+
+  // The agri limit, the options by tenure and what it takes to reach the amount asked
+  const soF = { S1: '50000', S2: '80000', A2: '1' };
+  test('the agri limit: area × SoF, +30%, then +10% a year on the year before', () => {
+    const r = run(soF), row = k => (r.rows.find(([n]) => n.startsWith(k)) || [])[1];
+    // 3 acres × 50,000 + 1 acre × 80,000 = 2,30,000; year 1 2,99,000; year 5 2,99,000 × 1.1⁴
+    assert.equal(row('Agri limit: area × SoF').replace(/[^0-9]/g, ''), '230000');
+    assert.equal(row('Agri limit, year 1').replace(/[^0-9]/g, ''), '299000');
+    assert.equal(row('Agri limit, year 2').replace(/[^0-9]/g, ''), '328900');
+    assert.equal(row('Agri limit, year 5').replace(/[^0-9]/g, ''), String(Math.round(299000 * 1.1 ** 4)));
+    assert.equal(row('Collateral for the agri limit'), 'Above ₹2 lakh per borrower: as your policy allows');
+  });
+  test("the agri limit's year 1 interest counts in FOIR", () => {
+    // The SoF stands in for blank costs here, so give the costs as before
+    const r = run({ ...soF, C1: '18000', C2: '60000' });
+    const inc = 3 * (22 * 2200 - 18000) + 1 * (100 * 1000 - 60000) + 180000;
+    const want = Math.floor(FIN.loan(0.5 * inc / 12 - obl - 299000 * 7 / 1200, 11, 120) / 1000) * 1000;
+    assert.equal(rupees(r.main).at(-1), want);
+  });
+  test('a blank cost takes the SoF', () => {
+    const r = run({ S1: '25000', C1: '' });
+    const inc = 3 * (22 * 2200 - 25000) + 2 * (100 * 1000 - 60000) + 180000;
+    assert.ok(r.rows.some(([k, v]) => k === 'Income a year, as declared' && v.replace(/[^0-9]/g, '') === String(inc)));
+  });
+  test('up to ₹2 lakh in year 1: no farm land mortgage for it, and the year it passes ₹2 lakh', () => {
+    const small = { A1: '2', S1: '60000', A2: '' }; // 1,20,000 × 1.3 = 1,56,000; year 4 2,07,636
+    const r = run(small, { prop: 'agri' });
+    assert.ok(r.rows.some(([k, v]) => k === 'Collateral for the agri limit' && v === 'None: up to ₹2 lakh per borrower'));
+    assert.ok(r.flags.some(f => /are up to ₹2 lakh per borrower: no farm land mortgage for them/.test(f)));
+    assert.ok(r.flags.some(f => /pass ₹2 lakh in year 4; the ₹2 lakh test is on year 1/.test(f)));
+    assert.ok(!run(small, { prop: 'gp' }).flags.some(f => /no farm land mortgage/.test(f)));
+  });
+  test('more crop area in a season than the land is flagged', () => {
+    const r = run({ Land: '4', Z1: 'kharif', Z2: 'kharif' }); // 3 + 2 acres in kharif
+    assert.ok(r.flags.some(f => /Kharif: 5 acres of crops on 4 acres of land/.test(f)));
+    assert.ok(!run({ Land: '4', Z1: 'kharif', Z2: 'rabi' }).flags.some(f => /acres of land/.test(f)));
+  });
+  test('options by tenure: longer gives more, and the age limit marks a tenure out', () => {
+    const o = run({ Dob: '1975-01-01', Age: '60', MaxN: '180' }).lapOptions;
+    assert.deepEqual([...o.map(x => x.n)], [60, 84, 120, 144, 180]);
+    for (let i = 1; i < o.length; i++) assert.ok(o[i].up >= o[i - 1].up);
+    assert.deepEqual([...o.map(x => x.ok)], [true, true, false, false, false]); // 96 months is the most
+    assert.equal(o[0].age, 56);
+    assert.equal(run({ MaxN: '180' }, { every: 6 }).lapOptions.length, 5);
+  });
+  test('to reach the amount asked: each way, worked out so that it does fit', () => {
+    const r = run({ Ask: '750000' }), b = r.bridge;
+    assert.match(b[0], /^Short by ₹.*any one of:$/);
+    const ten = b.find(x => x.startsWith('Tenure:')), n = Number(/(\d+) months/.exec(ten)[1]);
+    assert.ok(rupees(run({ Ask: '750000', N: String(n) }).main).at(-1) >= 750000 - 1000, ten);
+    assert.ok(rupees(run({ Ask: '750000', N: String(n - 1) }).main).at(-1) < 750000, 'the shortest tenure');
+    const more = Number(/Income: ₹\D*([\d,]+) more/.exec(b.find(x => x.startsWith('Income:')))[1].replace(/,/g, ''));
+    assert.ok(rupees(run({ Ask: '750000', Ot: String(120000 + more) }).main).at(-1) >= 749000);
+    assert.ok(b.some(x => /^Close the MFI loans/.test(x)));
+    assert.ok(b.some(x => /^Rate: .* A pricing decision, not credit's$/.test(x)));
+  });
+  test('to reach it when the property limits: the value needed, and nothing else helps', () => {
+    const b = run({ Mv: '1000000', Ask: '600000' }).bridge;
+    assert.ok(b.some(x => /^Property: a market value of ₹\D*1,500,000/.test(x)), b.join(' | '));
+    assert.ok(!b.some(x => x.startsWith('Tenure:')));
+  });
+  test('shared: what it takes, and the options', () => {
+    const text = shareText(run({ Ask: '750000' }), [], 'lap');
+    assert.match(text, /\nShort by ₹[^\n]*\. To reach the amount asked, any one of:\n- Tenure: /);
+    assert.match(shareText(run({ Ask: '900000' }), [], 'lap'), /it needs the property, and one of the others too:\n- Property: /);
+    assert.match(text, /\nOptions \(tenure: amount; instalment; total interest; age at end; income can fall\)\n5 years: /);
+  });
+
+  test('the longest tenure for this loan: 60 months cuts the tenure, and the table runs 1 to 5 years', () => {
+    const r = run({ MaxN: '60' });
+    assert.ok(r.flags.some(f => /Tenure cut from 120 to 60 months by the longest tenure for this loan, 60 months/.test(f)));
+    assert.deepEqual([...r.lapOptions.map(o => o.n)], [12, 24, 36, 48, 60]);
+    assert.deepEqual(rupees(r.main), rupees(run({ N: '60' }).main));
+    const b = run({ MaxN: '60', Ask: '500000' }).bridge;
+    assert.ok(b.some(x => /^Tenure: .*past the longest tenure of 60 months: a deviation/.test(x)), b.join(' | '));
+    assert.deepEqual([...run({ MaxN: '96' }).lapOptions.map(o => o.n)], [60, 84, 96]);
+    assert.deepEqual([...run().lapOptions.map(o => o.n)], [60, 84, 120, 144, 180]); // none given: 5 to 15 years
+  });
+  test('agri limit years: 6 under the 2026 Directions; crop insurance added in year 1', () => {
+    const r = run({ ...soF, Ay: '6', Ins: '5000' }), row = k => (r.rows.find(([n]) => n.startsWith(k)) || [])[1];
+    assert.equal(row('Agri limit, year 1').replace(/[^0-9]/g, ''), '304000'); // 2,30,000 × 1.3 + 5,000
+    assert.equal(row('Agri limit, year 6').replace(/[^0-9]/g, ''), String(Math.round(304000 * 1.1 ** 5)));
+    assert.ok(!r.rows.some(([k]) => k === 'Agri limit, year 7'));
+    assert.match(run({ Ay: '0' }).error, /Agri limit years/);
+  });
+  test('the ₹2 lakh is per borrower: other agri loans count', () => {
+    const small = { A1: '2', S1: '60000', A2: '' }; // 1,56,000 here
+    assert.ok(run({ ...small, Oag: '40000' }).rows.some(([k, v]) => k === 'Collateral for the agri limit' && v.startsWith('None')));
+    const r = run({ ...small, Oag: '50000' });
+    assert.ok(r.rows.some(([k, v]) => k === 'All agri loans, year 1: this + other' && v.replace(/[^0-9]/g, '') === '206000'));
+    assert.ok(r.rows.some(([k, v]) => k === 'Collateral for the agri limit' && v.startsWith('Above')));
+  });
+  test("no bank's norms are built in: LTV and FOIR start blank, only RBI's KCC structure is filled in", () => {
+    const c = makeCalc();
+    assert.equal(c.el('qLtv').value, '');
+    assert.equal(c.el('qFoir').value, '');
+    assert.deepEqual([c.el('qPh').value, c.el('qEn').value, c.el('qAy').value, c.el('qKR').value], ['30', '10', '5', '7']);
+  });
+  test("a case's figures are not saved on the phone; the bank's norms are", () => {
+    const c = makeCalc(), apr = c.el('appraise'), type = (id, val) => { c.el(id).value = val; apr.listeners.input.forEach(fn => fn({ target: c.el(id) })); };
+    type('qOt', '120000'); type('qMv', '2000000'); type('qDob', '1975-01-01'); type('qFoir', '50'); type('qLtv', '40');
+    const kept = c.storage.get('calculator-appraise');
+    assert.ok(!/120000|2000000|1975/.test(kept), kept);
+    assert.deepEqual(JSON.parse(kept).norms.qFoir, '50');
+    assert.equal(JSON.parse(kept).ltv.gp, '40');
+    const again = makeCalc({ saved: { 'calculator-appraise': kept } });
+    assert.equal(again.el('qFoir').value, '50');
+    assert.equal(again.el('qOt').value, '');
+  });
+  test('figures an earlier build kept are dropped on opening', () => {
+    const old = JSON.stringify({ values: { qOt: '120000', qMv: '2000000', qFoir: '45' }, ltv: { gp: '40' } });
+    const c = makeCalc({ saved: { 'calculator-appraise': old } }), kept = c.storage.get('calculator-appraise');
+    assert.ok(!/120000|2000000/.test(kept), kept);
+    assert.equal(c.el('qFoir').value, '45');
+    assert.equal(c.el('qOt').value, '');
+  });
+  test('Clear case empties the case and keeps the norms', () => {
+    const c = makeCalc(), apr = c.el('appraise'), type = (id, val) => { c.el(id).value = val; apr.listeners.input.forEach(fn => fn({ target: c.el(id) })); };
+    type('qOt', '120000'); type('qFoir', '50');
+    apr.listeners.click.forEach(fn => fn({ target: Object.assign(c.el('qClear'), { closest: () => c.el('qClear') }) }));
+    assert.equal(c.el('qOt').value, '');
+    assert.equal(c.el('qFoir').value, '50');
   });
 });
