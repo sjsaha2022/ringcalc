@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <!-- Content Security Policy: only this page's own scripts and styles may run. Written by tools/csp.mjs (npm run csp) -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-szZm2+VwH4yqQkk/3R0nyRsbHwUmx6Bqt2W3zv0Xfkg=' 'sha256-3JpAsQLiL+Oyoe09BKVQaWC5U29cqIH/snOJ5feRDxY='; style-src 'sha256-rzE4VWihND3CQyBpls0ueqsEI+nAmSQVTPISKG9SURE='; img-src 'self' data:; font-src 'self'; connect-src 'self'; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-szZm2+VwH4yqQkk/3R0nyRsbHwUmx6Bqt2W3zv0Xfkg=' 'sha256-RQwoEzpSSyYc9Fg32a0HEAyYnpvuQGIrFc3ceobm36Q='; style-src 'sha256-IVtIScp7ax5kQZ3fdwFDJpbSRjTvFhWc5dStHqu6igI='; img-src 'self' data:; font-src 'self'; connect-src 'self'; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
 <title>ringcalc</title>
 <meta name="description" content="A calculator for Indian agri lending and land: harvest-matched EMIs, bigha and katha to acres, crop weights and yields, in English and 12 Indian languages. Works offline and installs to your home screen.">
 <meta name="theme-color" content="#0b0d1a">
@@ -540,8 +540,23 @@
   .row3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
   .row3 > [hidden] { display: none; }
   .row2.end, .row3.end { align-items: end; }
-  .apr-io { display: grid; grid-template-columns: 1fr auto auto; gap: 8px; align-items: end; }
-  .apr-btn { padding: 10px 12px; border-radius: 12px; border: 1px solid var(--hair); background: none; color: inherit; font: inherit; cursor: pointer; min-height: 44px; }
+  .apr-bar { display: grid; grid-template-columns: 1fr 1fr 1.4fr; gap: 8px; }
+  .apr-act { min-height: 48px; padding: 0 8px; border-radius: 14px; border: 1px solid var(--hair); background: var(--k-num); color: var(--ink); font: 600 15px var(--sys); cursor: pointer; }
+  .apr-act.main { background: var(--btn); color: var(--btn-ink); border-color: transparent; }
+  .apr-act:active, .apr-add:active, .apr-peek:active { transform: scale(.98); }
+  .apr-add { align-self: flex-start; min-height: 44px; padding: 0 16px; border-radius: 12px; border: 1px dashed var(--muted); background: none; color: var(--accent); font: 600 14px var(--sys); cursor: pointer; }
+  .apr-add[hidden] { display: none; }
+  .apr-norms { border: 1px solid var(--hair); border-radius: 14px; padding: 0 12px; }
+  .apr-norms > summary { min-height: 52px; display: flex; align-items: center; gap: 8px; cursor: pointer; font: 600 16px var(--sys); list-style: none; }
+  .apr-norms > summary::-webkit-details-marker { display: none; }
+  .apr-norms > summary::after { content: '›'; margin-left: 4px; font-size: 22px; transition: transform .2s; }
+  .apr-norms[open] > summary::after { transform: rotate(90deg); }
+  #qNormsSum { margin-left: auto; font: 400 13px var(--sys); color: var(--muted); text-align: right; }
+  .apr-norms-body { display: flex; flex-direction: column; gap: 12px; padding-bottom: 14px; }
+  .apr-peek { position: sticky; bottom: 10px; z-index: 5; display: flex; flex-direction: column; align-items: flex-start; gap: 2px; width: 100%; min-height: 54px; padding: 8px 16px; border: 0; border-radius: 16px; background: var(--btn); color: var(--btn-ink); font: 700 17px var(--sys); text-align: left; cursor: pointer; box-shadow: 0 6px 20px rgba(0,0,0,.35); }
+  .apr-peek small { font: 400 12px var(--sys); opacity: .9; }
+  .apr-peek[hidden], .apr-peek.away { display: none; }
+  .apr-act:focus-visible, .apr-add:focus-visible, .apr-peek:focus-visible, .apr-norms > summary:focus-visible { outline: 2px solid var(--op); outline-offset: 2px; }
   #qIoMsg:empty { display: none; }
   .field select {
     width: 100%; min-width: 0; font: 500 16px var(--sys); color: var(--ink);
@@ -1163,17 +1178,80 @@
       <section class="finance appraise" id="appraise" aria-label="Appraise: loan against property" lang="en" dir="ltr">
         <div class="fin-panel apr" id="panel-lap">
           <h2 class="apr-title">Loan against property: indicative eligibility</h2>
-          <p class="dscr-note">An indicative range before a file is appraised. Not a sanction or an in-principle approval.</p>
-          <p class="dscr-note">A case's figures are not saved on this phone: they clear when the app is closed, unless you export them. Only your bank's norms are kept. <button type="button" class="apr-clear" id="qClear">Clear case</button></p>
-          <div class="apr-io">
-            <label class="field"><span>Case reference</span><input id="qRef" autocomplete="off" maxlength="24" placeholder="Your own serial, e.g. RAN-07"></label>
-            <button type="button" class="apr-btn" id="qExport">Export to Excel</button>
-            <button type="button" class="apr-btn" id="qImport">Import</button>
-            <input type="file" id="qFile" accept=".xlsx,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" hidden>
+          <p class="dscr-note">An indicative range before a file is appraised. Not a sanction or an in-principle approval. A case is not kept on this phone unless you export it.</p>
+          <label class="field"><span>Case reference <small>(your own serial, never the loan file number)</small></span><input id="qRef" autocomplete="off" maxlength="24" placeholder="e.g. RAN-07"></label>
+          <div class="apr-bar" role="group" aria-label="Case">
+            <button type="button" class="apr-act" id="qClear">New case</button>
+            <button type="button" class="apr-act" id="qImport">Open file</button>
+            <button type="button" class="apr-act main" id="qExport">Export to Excel</button>
           </div>
+          <input type="file" id="qFile" accept=".xlsx,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" hidden>
           <p class="dscr-note" id="qIoMsg" role="status" aria-live="polite"></p>
-          <small class="hint">Export: one Excel file with a Summary to share, the Case to import later, and the norms used. Never the loan file number as the reference: it links back to the customer. Share the file on official channels only.</small>
-          <h3 class="dscr-h">Crops <small>(a year; leave a crop's area blank to skip it)</small></h3>
+          <details class="apr-norms" id="qNormsBox">
+            <summary>Bank norms <span id="qNormsSum"></span></summary>
+            <div class="apr-norms-body">
+            <p class="dscr-note">Set once: kept on this phone, and used for every case.</p>
+          <h3 class="dscr-h">FOIR, age and tenure</h3>
+          <div class="row2">
+            <label class="field"><span>Highest FOIR (% of income)</span><input id="qFoir" inputmode="decimal" autocomplete="off"></label>
+            <label class="field"><span>Age at maturity needing a caveat</span><input id="qAge" inputmode="numeric" autocomplete="off" placeholder="Optional"></label>
+          </div>
+          <div class="row2 end">
+            <label class="field"><span>FOIR on documented income (%)</span><input id="qFoirD" inputmode="decimal" autocomplete="off" placeholder="Optional"></label>
+            <label class="field"><span>Highest FOIR, both together (%)</span><input id="qFoirMix" inputmode="decimal" autocomplete="off" placeholder="Optional"></label>
+          </div>
+          <div class="row2 end">
+            <label class="field"><span>Documented income above (₹ a year)</span><input id="qFoirHiAt" inputmode="decimal" autocomplete="off" placeholder="Optional"></label>
+            <label class="field"><span>Its FOIR (%)</span><input id="qFoirHi" inputmode="decimal" autocomplete="off" placeholder="Optional"></label>
+          </div>
+          <small class="hint">Highest FOIR applies to all the income; once a FOIR on documented income is filled, it applies to assessed income only. Each part is then taken at its own FOIR, up to the highest for both together. A higher band of documented income can have its own FOIR.</small>
+          <label class="field"><span>Longest tenure for this loan (months)</span><input id="qMaxN" inputmode="numeric" autocomplete="off" placeholder="Optional"><small class="hint" id="qMaxNHint"></small></label>
+          <h3 class="dscr-h">Documented income by loan size <small>(optional)</small></h3>
+          <div class="row2 end">
+            <label class="field"><span>Step 1: loans above (₹)</span><input id="qW1A" inputmode="decimal" autocomplete="off"></label>
+            <label class="field"><span>Documented, at least (%)</span><input id="qW1P" inputmode="decimal" autocomplete="off"></label>
+          </div>
+          <div class="row2 end">
+            <label class="field"><span>Step 2: loans above (₹)</span><input id="qW2A" inputmode="decimal" autocomplete="off"></label>
+            <label class="field"><span>Documented, at least (%)</span><input id="qW2P" inputmode="decimal" autocomplete="off"></label>
+          </div>
+          <div class="row2 end">
+            <label class="field"><span>Step 3: loans above (₹)</span><input id="qW3A" inputmode="decimal" autocomplete="off"></label>
+            <label class="field"><span>Documented, at least (%)</span><input id="qW3P" inputmode="decimal" autocomplete="off"></label>
+          </div>
+          <small class="hint">For a loan above a step's amount, at least that share of the income must be documented.</small>
+          <h3 class="dscr-h">Collateral by kind</h3>
+          <p class="apr-sub">LTV (%)</p>
+          <div class="row3">
+            <label class="field"><span>Gram Panchayat</span><input id="qLgp" inputmode="decimal" autocomplete="off"></label>
+            <label class="field"><span>Town</span><input id="qLtown" inputmode="decimal" autocomplete="off"></label>
+            <label class="field"><span>Farm land</span><input id="qLagri" inputmode="decimal" autocomplete="off"></label>
+          </div>
+          <p class="apr-sub">In a mix, at most (% of the collateral)</p>
+          <div class="row3">
+            <label class="field"><span>Gram Panchayat</span><input id="qCgp" inputmode="decimal" autocomplete="off" placeholder="Any"></label>
+            <label class="field"><span>Town</span><input id="qCtown" inputmode="decimal" autocomplete="off" placeholder="Any"></label>
+            <label class="field"><span>Farm land</span><input id="qCagri" inputmode="decimal" autocomplete="off" placeholder="Any"></label>
+          </div>
+          <small class="hint">In a mix: when the collateral has more than one kind of property, the most of its value one kind may make up. Value above that is not counted.</small>
+          <h3 class="dscr-h">Agri limit</h3>
+          <div class="row2 end">
+            <label class="field"><span>Pre and post harvest (%)</span><input id="qPh" inputmode="decimal" autocomplete="off"></label>
+            <label class="field"><span>Raised each year (%)</span><input id="qEn" inputmode="decimal" autocomplete="off"></label>
+          </div>
+          <div class="row2 end">
+            <label class="field"><span>Years</span><input id="qAy" inputmode="numeric" autocomplete="off"></label>
+            <label class="field"><span>Interest (% a year)</span><input id="qKR" inputmode="decimal" autocomplete="off"></label>
+          </div>
+          <small class="hint">Year 1: area × SoF for each crop, plus pre and post harvest, plus crop insurance; then raised each year, on the year before. Years: 5 under the 2017 KCC circular; 6 for KCCs under RBI's 2026 Directions, from 1 January 2027. Its interest counts in FOIR. Up to ₹2 lakh per borrower in year 1 (all agri loans) needs no collateral, so no farm land mortgage for it.</small>
+          <h3 class="dscr-h">Stress test</h3>
+          <div class="row2">
+            <label class="field"><span>Income fall to test (%)</span><input id="qSi" inputmode="decimal" autocomplete="off" placeholder="Optional"></label>
+            <label class="field"><span>Rate rise to test (% points)</span><input id="qSr" inputmode="decimal" autocomplete="off" placeholder="Optional"></label>
+          </div>
+            </div>
+          </details>
+          <h3 class="dscr-h">Crops <small>(a year)</small></h3>
           <div class="apr-crop">
             <p class="apr-sub">Crop 1</p>
             <div class="row2">
@@ -1190,6 +1268,7 @@
               <label class="field"><span>District yield (q/acre)</span><input id="qB1" inputmode="decimal" autocomplete="off"></label>
             </div>
           </div>
+          <div id="qCropMore2" hidden>
           <div class="apr-crop">
             <p class="apr-sub">Crop 2</p>
             <div class="row2">
@@ -1206,6 +1285,8 @@
               <label class="field"><span>District yield (q/acre)</span><input id="qB2" inputmode="decimal" autocomplete="off"></label>
             </div>
           </div>
+          </div>
+          <div id="qCropMore3" hidden>
           <div class="apr-crop">
             <p class="apr-sub">Crop 3</p>
             <div class="row2">
@@ -1222,22 +1303,16 @@
               <label class="field"><span>District yield (q/acre)</span><input id="qB3" inputmode="decimal" autocomplete="off"></label>
             </div>
           </div>
-          <small class="hint">Bigha or katha? Convert to acres in the Agri mode. SoF: the district's scale of finance for the crop; it is also the cost when Cost is blank. District yield: the district's normal yield, so a high declared yield is caught.</small>
-          <h3 class="dscr-h">Agri limit <small>(its percentages, years and rate kept on this phone)</small></h3>
-          <div class="row2">
+          </div>
+          <button type="button" class="apr-add" id="qAddCrop">+ Add a crop</button>
+          <small class="hint">Bigha or katha? Convert to acres in the Agri mode. SoF: the district's scale of finance; it is also the cost when Cost is blank. District yield catches a high declared yield.</small>
+          <h3 class="dscr-h">Agri limit <small>(optional)</small></h3>
+          <div class="row3 end">
             <label class="field"><span>Land cultivated (acres)</span><input id="qLand" inputmode="decimal" autocomplete="off" placeholder="Optional"></label>
-            <label class="field"><span>Agri limit interest (% a year)</span><input id="qKR" inputmode="decimal" autocomplete="off"></label>
-          </div>
-          <div class="row2">
-            <label class="field"><span>Pre and post harvest (%)</span><input id="qPh" inputmode="decimal" autocomplete="off"></label>
-            <label class="field"><span>Raised each year (%)</span><input id="qEn" inputmode="decimal" autocomplete="off"></label>
-          </div>
-          <div class="row3">
-            <label class="field"><span>Years</span><input id="qAy" inputmode="numeric" autocomplete="off"></label>
             <label class="field"><span>Crop insurance (₹)</span><input id="qIns" inputmode="decimal" autocomplete="off" placeholder="0"></label>
             <label class="field"><span>Other agri loans (₹)</span><input id="qOag" inputmode="decimal" autocomplete="off" placeholder="0"></label>
           </div>
-          <small class="hint">Year 1: area × SoF for each crop, plus 30% for pre and post harvest expenses, plus crop insurance; then 10% more each year, on the year before. Years: 5, the agri loan's tenure, as under the 2017 KCC circular; 6 for KCCs sanctioned or renewed under RBI's 2026 Directions, from 1 January 2027. Up to ₹2 lakh per borrower in year 1, all their agri loans counted, no collateral: so no farm land mortgage for it. Other agri loans: their limits here, their EMIs or interest above. Its interest counts in FOIR.</small>
+          <small class="hint">Worked out from the crops' SoF and your norms. Other agri loans: their limits; their EMIs or interest go under debts.</small>
           <h3 class="dscr-h">Other income</h3>
           <div class="row2">
             <label class="field"><span>Dairy, poultry, fish: net (₹ a year)</span><input id="qAl" inputmode="decimal" autocomplete="off" placeholder="0"></label>
@@ -1304,7 +1379,7 @@
             </div>
           </div>
           <small class="hint">LTV: your bank's, for this kind of property. It is on the market value, the existing charge included.</small>
-          <h3 class="dscr-h">More property <small>(optional; leave a market value blank to skip it)</small></h3>
+          <div id="qPropMore2" hidden>
           <div class="apr-crop">
             <p class="apr-sub">Property 2</p>
             <div class="row2">
@@ -1316,6 +1391,8 @@
               <label class="field"><span>Existing charge (₹)</span><input id="qG2" inputmode="decimal" autocomplete="off" placeholder="0"></label>
             </div>
           </div>
+          </div>
+          <div id="qPropMore3" hidden>
           <div class="apr-crop">
             <p class="apr-sub">Property 3</p>
             <div class="row2">
@@ -1327,56 +1404,10 @@
               <label class="field"><span>Existing charge (₹)</span><input id="qG3" inputmode="decimal" autocomplete="off" placeholder="0"></label>
             </div>
           </div>
-          <small class="hint">Each at the LTV for its kind, in your bank's norms below.</small>
-          <h3 class="dscr-h">Your bank's norms <small>(kept on this phone)</small></h3>
-          <div class="row2">
-            <label class="field"><span>Highest FOIR (% of income)</span><input id="qFoir" inputmode="decimal" autocomplete="off"></label>
-            <label class="field"><span>Age at maturity needing a caveat</span><input id="qAge" inputmode="numeric" autocomplete="off" placeholder="Optional"></label>
           </div>
-          <div class="row2 end">
-            <label class="field"><span>FOIR on documented income (%)</span><input id="qFoirD" inputmode="decimal" autocomplete="off" placeholder="Optional"></label>
-            <label class="field"><span>Highest FOIR, both together (%)</span><input id="qFoirMix" inputmode="decimal" autocomplete="off" placeholder="Optional"></label>
-          </div>
-          <div class="row2 end">
-            <label class="field"><span>Documented income above (₹ a year)</span><input id="qFoirHiAt" inputmode="decimal" autocomplete="off" placeholder="Optional"></label>
-            <label class="field"><span>Its FOIR (%)</span><input id="qFoirHi" inputmode="decimal" autocomplete="off" placeholder="Optional"></label>
-          </div>
-          <small class="hint">Highest FOIR applies to all the income; once a FOIR on documented income is filled, it applies to assessed income only. Each part is then taken at its own FOIR, up to the highest for both together. A higher band of documented income can have its own FOIR.</small>
-          <label class="field"><span>Longest tenure for this loan (months)</span><input id="qMaxN" inputmode="numeric" autocomplete="off" placeholder="Optional"><small class="hint" id="qMaxNHint"></small></label>
-          <h3 class="dscr-h">Documented income by loan size <small>(optional)</small></h3>
-          <div class="row2 end">
-            <label class="field"><span>Step 1: loans above (₹)</span><input id="qW1A" inputmode="decimal" autocomplete="off"></label>
-            <label class="field"><span>Documented, at least (%)</span><input id="qW1P" inputmode="decimal" autocomplete="off"></label>
-          </div>
-          <div class="row2 end">
-            <label class="field"><span>Step 2: loans above (₹)</span><input id="qW2A" inputmode="decimal" autocomplete="off"></label>
-            <label class="field"><span>Documented, at least (%)</span><input id="qW2P" inputmode="decimal" autocomplete="off"></label>
-          </div>
-          <div class="row2 end">
-            <label class="field"><span>Step 3: loans above (₹)</span><input id="qW3A" inputmode="decimal" autocomplete="off"></label>
-            <label class="field"><span>Documented, at least (%)</span><input id="qW3P" inputmode="decimal" autocomplete="off"></label>
-          </div>
-          <small class="hint">For a loan above a step's amount, at least that share of the income must be documented.</small>
-          <h3 class="dscr-h">Collateral by kind</h3>
-          <p class="apr-sub">LTV (%)</p>
-          <div class="row3">
-            <label class="field"><span>Gram Panchayat</span><input id="qLgp" inputmode="decimal" autocomplete="off"></label>
-            <label class="field"><span>Town</span><input id="qLtown" inputmode="decimal" autocomplete="off"></label>
-            <label class="field"><span>Farm land</span><input id="qLagri" inputmode="decimal" autocomplete="off"></label>
-          </div>
-          <p class="apr-sub">In a mix, at most (% of the collateral)</p>
-          <div class="row3">
-            <label class="field"><span>Gram Panchayat</span><input id="qCgp" inputmode="decimal" autocomplete="off" placeholder="Any"></label>
-            <label class="field"><span>Town</span><input id="qCtown" inputmode="decimal" autocomplete="off" placeholder="Any"></label>
-            <label class="field"><span>Farm land</span><input id="qCagri" inputmode="decimal" autocomplete="off" placeholder="Any"></label>
-          </div>
-          <small class="hint">In a mix: when the collateral has more than one kind of property, the most of its value one kind may make up. Value above that is not counted.</small>
-          <h3 class="dscr-h">Stress test</h3>
-          <div class="row2">
-            <label class="field"><span>Income fall to test (%)</span><input id="qSi" inputmode="decimal" autocomplete="off" placeholder="Optional"></label>
-            <label class="field"><span>Rate rise to test (% points)</span><input id="qSr" inputmode="decimal" autocomplete="off" placeholder="Optional"></label>
-          </div>
+          <button type="button" class="apr-add" id="qAddProp">+ Add a property</button>
           <div class="fin-out" id="out-lap" aria-live="polite"></div>
+          <button type="button" class="apr-peek" id="qPeek" hidden></button>
         </div>
         <p class="fin-note">Indicative only. Your bank's appraisal and sanction are final.</p>
       </section>
@@ -3616,7 +3647,17 @@
     Object.values(APR_INPUTS).forEach(id => { const val = id === 'qLtv' ? apr.ltv[apr.prop] : APR_NORMS.includes(id) ? apr.norms[id] : apr.values[id]; $(id).value = typeof val === 'string' ? val : (id.startsWith('qZ') ? 'kharif' : /^qT\d$/.test(id) ? 'gp' : ''); });
     for (const [id, t] of Object.entries(LTV_ID)) $(id).value = apr.ltv[t] || '';
     $('qRef').value = apr.values.qRef || '';
+    showMore();
   };
+  // Crops 2 and 3, properties 2 and 3: shown when they hold figures, or when added
+  const hasVal = (keys, i) => keys.some(k => (apr.values['q' + k + i] || '') !== '');
+  function showMore(add) {
+    for (const [pre, keys, btn] of [['qCropMore', ['A', 'Y', 'B', 'P', 'S', 'C'], 'qAddCrop'], ['qPropMore', ['M', 'D', 'G'], 'qAddProp']]) {
+      if (add === btn) { const next = [2, 3].find(i => $(pre + i).hidden); if (next) { $(pre + next).hidden = false; const f = $(pre + next).querySelector('input'); if (f && f.focus) f.focus(); } }
+      else if (!add) for (const i of [2, 3]) $(pre + i).hidden = !hasVal(keys, i);
+      $(btn).hidden = [2, 3].every(i => !$(pre + i).hidden);
+    }
+  }
   fillApr();
   const PROP_NAME = { gp: 'Gram Panchayat', town: 'Town', agri: 'Farm land' };
   // The inputs for a shared answer, by the names on screen; a crop on one line
@@ -3660,7 +3701,14 @@
       const mx = parseIn($('qMaxN').value);
       $('qMaxNHint').textContent = Number.isInteger(mx) && mx >= 12 && mx <= 1200 ? years(mx) : '';
       });
-      withLatn(() => showResult($('out-lap'), lapCompute(f, apr)));
+      const r = withLatn(() => { const x = lapCompute(f, apr); showResult($('out-lap'), x); return x; });
+      // The answer stays in sight at the foot of the screen while the form is filled in
+      const peek = $('qPeek');
+      peek.hidden = !r.main;
+      if (r.main) { peek.textContent = ''; peek.append(mk('span', '', r.main), mk('small', '', `${r.sub} · tap to see`)); }
+      // The norms, in a line, on the closed box
+      const n = apr.norms, l = apr.ltv;
+      $('qNormsSum').textContent = n.qFoir ? `FOIR ${n.qFoir}% · LTV ${l.gp || '–'}/${l.town || '–'}/${l.agri || '–'}` : 'Not set yet';
     } finally { agriEnglish = false; }
   }
   aprEl.addEventListener('input', e => {
@@ -3674,7 +3722,12 @@
   aprEl.addEventListener('click', e => {
     const b = e.target.closest && e.target.closest('button');
     if (!b) return;
-    if (b.id === 'qClear') { Object.assign(apr, APR_CASE()); fillApr(); }
+    if (b.id === 'qAddCrop' || b.id === 'qAddProp') { showMore(b.id); return; }
+    if (b.id === 'qClear') {
+      const any = Object.values(apr.values).some(x => x && !/^(kharif|rabi|zaid|gp|town|agri)$/.test(x));
+      if (any && typeof confirm === 'function' && !confirm("Start a new case? This case's figures will be cleared. Export it first to keep it.")) return;
+      Object.assign(apr, APR_CASE()); fillApr(); $('qIoMsg').textContent = '';
+    }
     else if (b.dataset.aevery) apr.every = Number(b.dataset.aevery);
     else if (b.dataset.aprop) { apr.prop = b.dataset.aprop; $('qLtv').value = apr.ltv[apr.prop] || ''; }
     else if (b.dataset.aincome) apr.income = b.dataset.aincome;
@@ -3683,6 +3736,10 @@
     saveApr(); renderAppraise();
   });
   aprEl.querySelectorAll('.chips').forEach(arrowRadios);
+  $('qPeek').addEventListener('click', () => $('out-lap').scrollIntoView({ behavior: 'smooth', block: 'start' }));
+  if (typeof IntersectionObserver === 'function') new IntersectionObserver(es => es.forEach(e => $('qPeek').classList.toggle('away', e.isIntersecting))).observe($('out-lap'));
+  // Norms not set yet: the box opens, as they come first
+  if (!apr.norms.qFoir) $('qNormsBox').open = true;
 
 
   // ---------- Excel (.xlsx), written and read here: no library, nothing sent anywhere ----------

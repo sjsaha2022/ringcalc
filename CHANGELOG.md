@@ -17,8 +17,10 @@ Add each change under **Unreleased** as you make it. When you release, rename th
 ### Added
 - Appraise: export a case to Excel (.xlsx), with a Summary sheet to share, the Case to import later, and the Norms the answer used; and import it back to reopen the case, worked out again. If the file's norms differ from yours, you choose which to use. Written and read in the app, offline: nothing is sent anywhere.
 - Appraise: a case reference of your own. One that looks like an account, mobile or loan file number is refused.
+- Appraise: the answer stays at the foot of the screen while the form is filled in; tap it to see the whole answer.
 
 ### Changed
+- Appraise: a simpler screen for everyday use. Three plain buttons at the top (New case, Open file, Export to Excel); all the bank's norms in one box that folds away once set; crops 2 and 3 and properties 2 and 3 added only when needed. New case asks before it clears a case.
 - Appraise: the customer's date of birth is gone. An optional age in years takes its place, and a loan that ends past the age your bank sets is flagged for a caveat instead of having its tenure cut.
 
 ## [2.5.0] - 2026-12-05
