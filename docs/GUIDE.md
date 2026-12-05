@@ -162,7 +162,7 @@ Under **Yield**, enter the yield and choose its unit, such as quintals per acre 
 
 Every Finance and Agri answer has a **Share** button. On a phone it opens the share sheet, so the figures go straight to WhatsApp, SMS or email. On a computer it copies them.
 
-What you share lists the figures you typed in, then the answer, in your language.
+What you share lists the figures you typed in, then the answer, in your language. It ends with a short caution: a shared EMI is for reference only and is not a loan offer, as the bank's sanction letter and Key Fact Statement are final; a shared land area is not the official one, which is the land record's.
 
 ---
 

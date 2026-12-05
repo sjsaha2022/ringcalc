@@ -1227,7 +1227,25 @@ describe('sharing a result', () => {
     const text = shareText(r, [['Loan amount (₹)', '2,500,000'], ['Interest (% a year)', '9']], 'https://ringcalc.amplify.app/').replace(/[‎‏]/g, '');
     assert.equal(text.split('\n').slice(0, 4).join('\n'), 'Loan amount (₹): 2,500,000\nInterest (% a year): 9\n\nEMI: ₹ 22,493.15');
     assert.match(text, /\nTotal payable: ₹ 5,398,355\.26\n/);
-    assert.ok(text.endsWith('\n\nWorked out on ringcalc · https://ringcalc.amplify.app/'));
+    assert.ok(text.endsWith("\n\nFor reference only. Not a loan offer. The bank's sanction letter and Key Fact Statement (KFS) are final.\nWorked out on ringcalc · https://ringcalc.amplify.app/"), text);
+  });
+  test('an Agri answer carries the land record caution instead', () => {
+    const { shareText } = makeCalc().raw.fin;
+    const text = shareText({ label: 'Equals', main: '1 acre' }, [], 'https://x/', 'land');
+    assert.match(text, /\nFor reference only\. The land record is the official area\.\n/);
+    assert.doesNotMatch(text, /KFS/);
+  });
+  test('Bengali: the caution in Bengali alone', () => {
+    const c = makeCalc(); c.raw.setLanguage('bn', false);
+    const text = c.raw.fin.shareText({ label: 'x', main: '1' }, [], 'https://x/');
+    assert.match(text, /অনুমোদনপত্র/);
+    assert.doesNotMatch(text, /For reference only/);
+  });
+  test('Tamil, not yet checked: the caution in Tamil, then in English', () => {
+    const c = makeCalc(); c.raw.setLanguage('ta', false);
+    const lines = c.raw.fin.shareText({ label: 'x', main: '1' }, [], 'https://x/').split('\n');
+    const i = lines.findIndex(l => l.startsWith('For reference only'));
+    assert.ok(i > 0 && /குறிப்புக்கு மட்டும்/.test(lines[i - 1]), lines.join(' | '));
   });
   test('in the chosen language', () => {
     const c = makeCalc();

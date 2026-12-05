@@ -12,6 +12,11 @@ Add each change under **Unreleased** as you make it. When you release, rename th
 
 ## [Unreleased]
 
+## [2.2.2] - 2026-12-05
+
+### Changed
+- What **Share** sends now ends with a caution, in the chosen language: for Finance, "For reference only. Not a loan offer. The bank's sanction letter and Key Fact Statement (KFS) are final."; for Agri, "For reference only. The land record is the official area." A shared figure travels without the note on screen, and a forwarded EMI could otherwise read as a quote. In the ten languages a speaker hasn't checked yet, the English follows. 439 automated tests, up from 436.
+
 ## [2.2.1] - 2026-12-04
 
 Fixes from an outside review of 2.2.0: a wrong answer with the decimal comma, a heavy scroll wheel, readability in five themes, and smaller slips in Finance, Agri and the translations. 436 automated tests, up from 417.
@@ -242,7 +247,8 @@ The first release, live at https://ringcalc.amplify.app.
 - **75 automated tests**, run by GitHub Actions on Node 20 and 22.
 - **Project files:** an MIT licence and a README with status badges.
 
-[Unreleased]: https://github.com/sjsaha2022/ringcalc/compare/v2.2.1...HEAD
+[Unreleased]: https://github.com/sjsaha2022/ringcalc/compare/v2.2.2...HEAD
+[2.2.2]: https://github.com/sjsaha2022/ringcalc/compare/v2.2.1...v2.2.2
 [2.2.1]: https://github.com/sjsaha2022/ringcalc/compare/v2.2.0...v2.2.1
 [2.2.0]: https://github.com/sjsaha2022/ringcalc/compare/v2.1.0...v2.2.0
 [2.1.0]: https://github.com/sjsaha2022/ringcalc/compare/v2.0.0...v2.1.0
