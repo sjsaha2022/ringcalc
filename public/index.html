@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <!-- Content Security Policy: only this page's own scripts and styles may run. Written by tools/csp.mjs (npm run csp) -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-mbT1loq1dPBm44dk91T3z4DV914EnhjazeF8kKDfvw4=' 'sha256-nofXdrZHh9TseVMBnfwb3g1yJIErOlcvsW1rkGbwXgg='; style-src 'sha256-LG7Q5Y85PwQdsP/xUKO0XOpdCUiTrXcOBfz/69XorUQ='; img-src 'self' data:; font-src 'self'; connect-src 'self'; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-mbT1loq1dPBm44dk91T3z4DV914EnhjazeF8kKDfvw4=' 'sha256-rO/OkZ3/FgPn1G9AZ2/d1QwVmNF04lX+kZBUgVETe0g='; style-src 'sha256-LG7Q5Y85PwQdsP/xUKO0XOpdCUiTrXcOBfz/69XorUQ='; img-src 'self' data:; font-src 'self'; connect-src 'self'; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
 <title>ringcalc</title>
 <meta name="description" content="A calculator for Indian agri lending and land: harvest-matched EMIs, bigha and katha to acres, crop weights and yields, in English and 12 Indian languages. Works offline and installs to your home screen.">
 <meta name="theme-color" content="#0b0d1a">
@@ -1224,8 +1224,8 @@
 (() => {
   // Shown at the foot of Settings. VERSION follows package.json; BUILD goes up with every
   // deploy and must match CACHE in offline.js (calculator-v + BUILD): npm test checks both.
-  const VERSION = '2.3.0';
-  const BUILD = 39;
+  const VERSION = '2.3.1';
+  const BUILD = 40;
   const MAX_DIGITS = 15;
   const MAX_TOKENS = 120;
   const HIST_KEY = 'calculator-history';
@@ -2603,7 +2603,10 @@
   // ---------- DSCR for a project loan ----------
   // Month by month: the loan (moratorium, then equal instalments at the full rate), the project's
   // cash (income at the year's use, less running and fixed costs and tax), and the subvention as a
-  // cut in interest on up to its cap, for its years. Summed into loan years of 12 months.
+  // cut in interest on up to its cap, for its years. Summed into repayment years: 12 months each
+  // from the end of the moratorium, so every year holds the cash and the instalments of the same
+  // months. (Years counted from the loan's start would leave a last year with a full instalment
+  // but only a month or two of income.) The moratorium is a row of its own, year 0.
   // DSCR = (profit after tax + depreciation + interest) ÷ (interest + principal), for the years
   // in which principal is repaid. The average is total cash over total debt service.
   function dscrModel(x, useOverride) {
@@ -2612,7 +2615,7 @@
     let bal = x.L;
     // In the moratorium: interest paid each month, or added to the loan
     const yrs = [];
-    const year = m => { const y = Math.ceil(m / 12); return (yrs[y - 1] ||= { y, income: 0, ebitda: 0, dep: 0, gross: 0, net: 0, principal: 0, paidInterest: 0 }); };
+    const year = m => { const y = m <= morat ? 0 : Math.ceil((m - morat) / 12); return (yrs[y] ||= { y, income: 0, ebitda: 0, dep: 0, gross: 0, net: 0, principal: 0, sub: 0 }); };
     let E = 0, due = 0; // interest building up between instalments
     for (let m = 1; m <= months; m++) {
       const Y = year(m);
@@ -2620,10 +2623,10 @@
       const sub = m <= x.SY * 12 ? Math.min(bal, x.SC) * x.S / 1200 : 0;
       if (m <= morat) {
         // Interest added to the loan is left out of the subvention here, to stay on the safe side
-        if (x.added) bal += interest; else { Y.gross += interest; Y.net += interest - sub; }
+        if (x.added) bal += interest; else { Y.gross += interest; Y.net += interest - sub; Y.sub += sub; }
       } else {
         if (m === morat + 1) E = k ? FIN.emi(bal, x.R, k, p) : 0;
-        due += interest; Y.net -= sub;
+        due += interest; Y.net -= sub; Y.sub += sub;
         if ((m - morat) % p === 0) {
           const last = m === months, pay = last ? bal + due : E, principal = pay - due;
           Y.gross += due; Y.net += due; Y.principal += principal;
@@ -2640,7 +2643,8 @@
         Y.dep += x.Dep / 12;
       }
     }
-    for (const Y of yrs) {
+    const list = yrs.filter(Boolean);
+    for (const Y of list) {
       for (const [key, int] of [['gross', Y.gross], ['net', Y.net]]) {
         const pbt = Y.ebitda - int - Y.dep, tax = Math.max(0, pbt) * x.T / 100;
         const cash = pbt - tax + Y.dep + int, ds = int + Y.principal;
@@ -2648,7 +2652,7 @@
         Y[key + 'Dscr'] = Y.principal > 0 && ds > 0 ? cash / ds : null;
       }
     }
-    return { years: yrs, E, k };
+    return { years: list, E, k };
   }
   function dscrSummary(yrs, key) {
     const rep = yrs.filter(Y => Y[key + 'Dscr'] !== null);
@@ -2690,7 +2694,7 @@
       const { years: yrs, E, k } = dscrModel(x);
       const without = dscrSummary(yrs, 'gross'), withS = dscrSummary(yrs, 'net');
       if (!without) return { wait: true };
-      const yr = n => `year ${L(String(n))}`;
+      const yr = n => `repayment year ${L(String(n))}`;
       const rows = [
         ['With subvention: average', ratio(withS.avg)],
         ['With subvention: lowest', `${ratio(withS.low)}, ${yr(withS.lowYear)}`],
@@ -2700,8 +2704,8 @@
       if (v.Min) {
         rows.push([`Use needed every year for ${ratio(v.Min)}`, useText(dscrUseFor(x, v.Min))]);
         const below = yrs.filter(Y => Y.grossDscr !== null && Y.grossDscr < v.Min).map(Y => L(String(Y.y)));
-        rows.push([`Years below ${ratio(v.Min)}`, below.length ? below.join(', ') : 'None']);
-        if (below.length) flags.push(`Lowest DSCR is under your bank's ${ratio(v.Min)} in ${below.length === 1 ? 'year' : 'years'} ${below.join(', ')}, without subvention`);
+        rows.push([`Repayment years below ${ratio(v.Min)}`, below.length ? below.join(', ') : 'None']);
+        if (below.length) flags.push(`DSCR is under your bank's ${ratio(v.Min)} in repayment ${below.length === 1 ? 'year' : 'years'} ${below.join(', ')}, without subvention`);
       }
       if (v.Avg) {
         rows.push([`Average ${ratio(v.Avg)} needed`, without.avg >= v.Avg ? 'Met' : 'Not met']);
@@ -2711,14 +2715,15 @@
         if (without.avg >= v.Avg && first.some(Y => Y.grossDscr < v.Avg)) flags.push('Back-ended: the first repayment years fall short of the average needed');
       }
       // The subvention ending while the loan runs on
-      const endY = Math.ceil(x.SY * 12 / 12) + 1, before = yrs[endY - 2], after = yrs[endY - 1];
-      if (x.S > 0 && before && after && before.netDscr !== null && after.netDscr !== null && before.netDscr - after.netDscr >= 0.05)
-        flags.push(`Subvention ends after year ${L(String(x.SY))}: DSCR falls from ${ratio(before.netDscr)} to ${ratio(after.netDscr)} in ${yr(after.y)}`);
-      if (x.U1 >= 90) flags.push('Year 1 is assumed at 90% use or more, with no ramp-up');
+      // The first repayment year with no subvention at all, after one that had it
+      const rep = yrs.filter(Y => Y.netDscr !== null), j = rep.findIndex((Y, i) => i > 0 && Y.sub === 0 && rep[i - 1].sub > 0);
+      if (x.S > 0 && j > 0 && rep[j - 1].netDscr - rep[j].netDscr >= 0.05)
+        flags.push(`Subvention ends after ${L(String(x.SY))} years from the loan's start: DSCR falls from ${ratio(rep[j - 1].netDscr)} to ${ratio(rep[j].netDscr)} in ${yr(rep[j].y)}`);
+      if (x.U1 >= 90) flags.push('The first year earning is assumed at 90% use or more, with no ramp-up');
       rows.push([`Instalment, ${EVERY[p].adj}`, money(E)], ['Instalments', fmtRaw(String(k))]);
       return { label: 'Average DSCR, without subvention', main: ratio(without.avg),
         sub: `Lowest ${ratio(without.low)}, in ${yr(without.lowYear)}`, rows, flags, dscrYears: yrs,
-        note: 'Repayment years only. Average = total cash ÷ total debt service. Tax on profit only.' };
+        note: 'Repayment years are 12 months each from the end of the moratorium. Average = total cash ÷ total debt service over them. Tax on profit only.' };
     }
     if (tab === 'emi') {
       const find = opt.find || 'emi';
@@ -2885,13 +2890,13 @@
     const fill = () => {
       if (d.querySelector('table')) return;
       const wrap = mk('div', 'sched-wrap'), t = mk('table'), head = mk('tr');
-      ['Year', 'Cash (₹)', 'Debt service (₹)', 'DSCR', 'With subv.'].forEach(k => { const th = mk('th', '', k); th.scope = 'col'; head.append(th); });
+      ['Repayment year', 'Cash (₹)', 'Debt service (₹)', 'DSCR', 'With subv.'].forEach(k => { const th = mk('th', '', k); th.scope = 'col'; head.append(th); });
       const thead = mk('thead'), body = mk('tbody');
       thead.append(head);
       const min = Number(parseIn($('xMin').value)) || 1;
       yrs.forEach(Y => {
         const tr = mk('tr'), cell = v => { const td = mk('td', '', v === null ? '–' : ratio(v)); if (v !== null && v < min) td.className = 'low'; return td; };
-        tr.append(mk('td', '', L(String(Y.y))), mk('td', '', amt(Y.grossCash)), mk('td', '', amt(Y.grossDs)), cell(Y.grossDscr), cell(Y.netDscr));
+        tr.append(mk('td', '', Y.y ? L(String(Y.y)) : 'Moratorium'), mk('td', '', amt(Y.grossCash)), mk('td', '', amt(Y.grossDs)), cell(Y.grossDscr), cell(Y.netDscr));
         body.append(tr);
       });
       t.append(thead, body); wrap.append(t); d.append(wrap);
@@ -2939,7 +2944,7 @@
     // DSCR: the warnings, then each repayment year in a line
     if (r.flags && r.flags.length) { lines.push(''); r.flags.forEach(t => lines.push(`! ${t}`)); }
     if (r.dscrYears) {
-      lines.push('', 'Year: DSCR (with subvention)');
+      lines.push('', 'Repayment year: DSCR (with subvention)');
       r.dscrYears.filter(Y => Y.grossDscr !== null).forEach(Y => lines.push(`${L(String(Y.y))}: ${ratio(Y.grossDscr)} (${ratio(Y.netDscr)})`));
     }
     const note = SHARE_NOTE[kind] || SHARE_NOTE.fin, said = tl(note);

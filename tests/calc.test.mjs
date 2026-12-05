@@ -1323,7 +1323,7 @@ describe('DSCR for a project loan (AIF)', () => {
   const base = { L: '15000000', R: '9', M: '12', N: '84', S: '3', SC: '20000000', SY: '7', I: '9000000', V: '35', F: '1200000',
     U1: '60', U2: '75', U3: '85', Dep: '1100000', T: '25' };
   const run = (f = {}, opt = {}) => compute('dscr', { ...base, ...f }, { xevery: 3, xmor: 'paid', ...opt });
-  test('year by year, worked by hand for year 2', () => {
+  test('year by year, worked by hand for repayment year 1', () => {
     const y2 = run().dscrYears[1];
     assert.equal(Math.round(y2.income), 5400000);         // 60% of ₹90 lakh, the first year earning
     assert.equal(Math.round(y2.grossCash), 2310000);      // less 35% running costs and ₹12 lakh fixed; a loss, so no tax
@@ -1340,7 +1340,7 @@ describe('DSCR for a project loan (AIF)', () => {
     const r = run();
     assert.equal(r.label, 'Average DSCR, without subvention');
     assert.equal(r.main, '1.06');
-    assert.equal(r.sub, 'Lowest 0.79, in year 2');
+    assert.equal(r.sub, 'Lowest 0.79, in repayment year 1');
     assert.deepEqual(r.rows[0].join('|'), 'With subvention: average|1.13');
   });
   test('break-even use, rounded up', () => {
@@ -1349,11 +1349,11 @@ describe('DSCR for a project loan (AIF)', () => {
   test('the bank\'s norms, typed in, flag the years that miss them', () => {
     const r = run({ Min: '1.25', Avg: '1.5' });
     assert.equal(r.rows.find(x => x[0] === 'Average 1.50 needed')[1], 'Not met');
-    assert.ok(r.flags.some(f => /under your bank's 1\.25 in years 2, 3/.test(f)), r.flags.join(' | '));
+    assert.ok(r.flags.some(f => /under your bank's 1\.25 in repayment years 1, 2/.test(f)), r.flags.join(' | '));
   });
   test('the subvention cliff after year 7 is called out', () => {
     const r = run({ N: '108' }, { xevery: 6 });
-    assert.ok(r.flags.some(f => /^Subvention ends after year 7: DSCR falls from/.test(f)), (r.flags || []).join(' | '));
+    assert.ok(r.flags.some(f => /^Subvention ends after 7 years from the loan's start: DSCR falls from/.test(f)), (r.flags || []).join(' | '));
   });
   test('no subvention: both views agree', () => {
     const r = run({ S: '0' });
@@ -1367,10 +1367,16 @@ describe('DSCR for a project loan (AIF)', () => {
     const { shareText } = makeCalc().raw.fin;
     const text = shareText(run({ Min: '1.25' }), [['Loan amount (₹)', '15,000,000']], 'https://x/', 'dscr');
     assert.match(text, /\nAverage DSCR, without subvention: 1\.06\n/);
-    assert.match(text, /\n! Lowest DSCR is under your bank's 1\.25/);
-    assert.match(text, /\n2: 0\.79 \(0\.90\)\n/);
+    assert.match(text, /\n! DSCR is under your bank's 1\.25/);
+    assert.match(text, /\n1: 0\.79 \(0\.90\)\n/);
     assert.match(text, /\nA cross-check of the project's own projections, not the appraisal figure\. The bank's approved appraisal is final\.\n/);
     assert.doesNotMatch(text, /KFS/);
+  });
+  test('a moratorium of 13 months leaves no short last year with a full instalment', () => {
+    const r = run({ M: '13' });
+    const rep = r.dscrYears.filter(Y => Y.grossDscr !== null);
+    assert.equal(rep.length, 7);
+    assert.ok(rep.every(Y => Y.grossDscr > 0.7), rep.map(Y => Y.grossDscr.toFixed(2)).join(' '));
   });
   test('checks', () => {
     assert.match(run({ N: '85' }).error, /multiple of 3 months/);

@@ -167,7 +167,7 @@ Fill in the loan, the moratorium and how often instalments fall due, then the pr
 
 The answer leads with the average DSCR **without** subvention, the safer figure, and the lowest year. Beneath are the same with subvention, the use needed every year for a DSCR of 1.00 (the break-even), and warnings: a project that meets the average only with subvention, one that's back-ended, and the drop when the subvention ends before the loan does. **Year by year** opens the table. **Share** sends the figures, the warnings and each year's DSCR, with a line saying it is a cross-check and the bank's approved appraisal is final. It carries the project's figures, so share it only within the bank.
 
-DSCR = (profit after tax + depreciation + interest) ÷ (interest + principal), for the years in which principal is repaid; the average is total cash over total debt service.
+DSCR = (profit after tax + depreciation + interest) ÷ (interest + principal), for each repayment year: 12 months at a time from the end of the moratorium, which is shown as a row of its own. The average is total cash over total debt service.
 
 ## Share an answer
 

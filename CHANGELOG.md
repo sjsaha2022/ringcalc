@@ -12,6 +12,11 @@ Add each change under **Unreleased** as you make it. When you release, rename th
 
 ## [Unreleased]
 
+## [2.3.1] - 2026-12-05
+
+### Fixed
+- DSCR years are now repayment years, 12 months each from the end of the moratorium, with the moratorium as its own row. They were counted from the loan's start, so a moratorium that wasn't a whole number of years (6 or 13 months, say) left a last year holding a full instalment but only a month or two of income, and showed a false lowest DSCR (0.36 where the real figure was 1.08). The subvention-ending warning now names the first repayment year without subvention. 450 automated tests.
+
 ## [2.3.0] - 2026-12-05
 
 ### Added
@@ -250,7 +255,8 @@ The first release, live at https://ringcalc.amplify.app.
 - **75 automated tests**, run by GitHub Actions on Node 20 and 22.
 - **Project files:** an MIT licence and a README with status badges.
 
-[Unreleased]: https://github.com/sjsaha2022/ringcalc/compare/v2.3.0...HEAD
+[Unreleased]: https://github.com/sjsaha2022/ringcalc/compare/v2.3.1...HEAD
+[2.3.1]: https://github.com/sjsaha2022/ringcalc/compare/v2.3.0...v2.3.1
 [2.3.0]: https://github.com/sjsaha2022/ringcalc/compare/v2.2.1...v2.3.0
 [2.2.1]: https://github.com/sjsaha2022/ringcalc/compare/v2.2.0...v2.2.1
 [2.2.0]: https://github.com/sjsaha2022/ringcalc/compare/v2.1.0...v2.2.0
