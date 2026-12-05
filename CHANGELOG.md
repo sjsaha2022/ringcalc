@@ -14,6 +14,9 @@ Add each change under **Unreleased** as you make it. When you release, rename th
 
 ## [2.3.1] - 2026-12-05
 
+### Changed
+- What **Share** sends no longer ends with "Worked out on ringcalc" and a link. It is the inputs, the answer and the caution only, so it can go into a note or a message as your own working.
+
 ### Fixed
 - DSCR years are now repayment years, 12 months each from the end of the moratorium, with the moratorium as its own row. They were counted from the loan's start, so a moratorium that wasn't a whole number of years (6 or 13 months, say) left a last year holding a full instalment but only a month or two of income, and showed a false lowest DSCR (0.36 where the real figure was 1.08). The subvention-ending warning now names the first repayment year without subvention. 450 automated tests.
 

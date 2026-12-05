@@ -1222,29 +1222,30 @@ describe('repayment schedule', () => {
 });
 
 describe('sharing a result', () => {
-  test('what was typed, then the answer, then where it came from', () => {
+  test('what was typed, then the answer, then the caution, and no app name or link', () => {
     const { compute, shareText } = makeCalc().raw.fin;
     const r = compute('emi', { P: '2500000', R: '9', N: '240' }, { find: 'emi' });
-    const text = shareText(r, [['Loan amount (₹)', '2,500,000'], ['Interest (% a year)', '9']], 'https://ringcalc.amplify.app/').replace(/[‎‏]/g, '');
+    const text = shareText(r, [['Loan amount (₹)', '2,500,000'], ['Interest (% a year)', '9']]).replace(/[‎‏]/g, '');
     assert.equal(text.split('\n').slice(0, 4).join('\n'), 'Loan amount (₹): 2,500,000\nInterest (% a year): 9\n\nEMI: ₹ 22,493.15');
     assert.match(text, /\nTotal payable: ₹ 5,398,355\.26\n/);
-    assert.ok(text.endsWith("\n\nFor reference only. Not a loan offer. The bank's sanction letter and Key Fact Statement (KFS) are final.\nWorked out on ringcalc · https://ringcalc.amplify.app/"), text);
+    assert.ok(text.endsWith("\n\nFor reference only. Not a loan offer. The bank's sanction letter and Key Fact Statement (KFS) are final."), text);
+    assert.doesNotMatch(text, /ringcalc|https?:/);
   });
   test('an Agri answer carries the land record caution instead', () => {
     const { shareText } = makeCalc().raw.fin;
-    const text = shareText({ label: 'Equals', main: '1 acre' }, [], 'https://x/', 'land');
-    assert.match(text, /\nFor reference only\. The land record is the official area\.\n/);
+    const text = shareText({ label: 'Equals', main: '1 acre' }, [], 'land');
+    assert.match(text, /\nFor reference only\. The land record is the official area\.$/);
     assert.doesNotMatch(text, /KFS/);
   });
   test('Bengali: the caution in Bengali alone', () => {
     const c = makeCalc(); c.raw.setLanguage('bn', false);
-    const text = c.raw.fin.shareText({ label: 'x', main: '1' }, [], 'https://x/');
+    const text = c.raw.fin.shareText({ label: 'x', main: '1' }, []);
     assert.match(text, /অনুমোদনপত্র/);
     assert.doesNotMatch(text, /For reference only/);
   });
   test('Tamil, not yet checked: the caution in Tamil, then in English', () => {
     const c = makeCalc(); c.raw.setLanguage('ta', false);
-    const lines = c.raw.fin.shareText({ label: 'x', main: '1' }, [], 'https://x/').split('\n');
+    const lines = c.raw.fin.shareText({ label: 'x', main: '1' }, []).split('\n');
     const i = lines.findIndex(l => l.startsWith('For reference only'));
     assert.ok(i > 0 && /குறிப்புக்கு மட்டும்/.test(lines[i - 1]), lines.join(' | '));
   });
@@ -1252,9 +1253,9 @@ describe('sharing a result', () => {
     const c = makeCalc();
     c.raw.setLanguage('hi', false);
     const r = c.raw.fin.compute('emi', { P: '100000', R: '12', N: '12' }, { find: 'emi' });
-    const text = c.raw.fin.shareText(r, [], 'https://ringcalc.amplify.app/');
+    const text = c.raw.fin.shareText(r, []);
     assert.ok(text.startsWith('ईएमआई: '), text.split('\n')[0]);
-    assert.match(text, /ringcalc पर हिसाब किया गया · https/);
+    assert.doesNotMatch(text, /ringcalc|https?:/);
   });
 });
 
@@ -1365,11 +1366,11 @@ describe('DSCR for a project loan (AIF)', () => {
   });
   test('shared: the warnings, each repayment year, and the cross-check caution', () => {
     const { shareText } = makeCalc().raw.fin;
-    const text = shareText(run({ Min: '1.25' }), [['Loan amount (₹)', '15,000,000']], 'https://x/', 'dscr');
+    const text = shareText(run({ Min: '1.25' }), [['Loan amount (₹)', '15,000,000']], 'dscr');
     assert.match(text, /\nAverage DSCR, without subvention: 1\.06\n/);
     assert.match(text, /\n! DSCR is under your bank's 1\.25/);
     assert.match(text, /\n1: 0\.79 \(0\.90\)\n/);
-    assert.match(text, /\nA cross-check of the project's own projections, not the appraisal figure\. The bank's approved appraisal is final\.\n/);
+    assert.match(text, /\nA cross-check of the project's own projections, not the appraisal figure\. The bank's approved appraisal is final\.$/);
     assert.doesNotMatch(text, /KFS/);
   });
   test('a moratorium of 13 months leaves no short last year with a full instalment', () => {
