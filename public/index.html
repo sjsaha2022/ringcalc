@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <!-- Content Security Policy: only this page's own scripts and styles may run. Written by tools/csp.mjs (npm run csp) -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-mbT1loq1dPBm44dk91T3z4DV914EnhjazeF8kKDfvw4=' 'sha256-oBlPO6McqQ6k3Ody/4jddyaE1F0ciMIrkHrdhyhrgt4='; style-src 'sha256-uWXDGAjzGsPiT5H6vsxlaL4seoQB4JD2TlIOHrpz5SI='; img-src 'self' data:; font-src 'self'; connect-src 'self'; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-mbT1loq1dPBm44dk91T3z4DV914EnhjazeF8kKDfvw4=' 'sha256-eSh+891IDg9cXIyOw/uFsdtt88CsqqoKPhjTzRAp2rY='; style-src 'sha256-LG7Q5Y85PwQdsP/xUKO0XOpdCUiTrXcOBfz/69XorUQ='; img-src 'self' data:; font-src 'self'; connect-src 'self'; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
 <title>ringcalc</title>
 <meta name="description" content="A calculator for Indian agri lending and land: harvest-matched EMIs, bigha and katha to acres, crop weights and yields, in English and 12 Indian languages. Works offline and installs to your home screen.">
 <meta name="theme-color" content="#0b0d1a">
@@ -598,6 +598,14 @@
   [dir="rtl"] .row3 .spin input { padding-left: 36px; padding-right: 8px; }
   [dir="rtl"] .row3 .spin-btn { right: auto; left: 1px; }
   .fin-out { background: var(--fill); border-radius: 16px; padding: 14px 16px; }
+  /* DSCR: a longer form, in sections */
+  .dscr-h { margin: 6px 0 -2px; font: 600 12px var(--sys); letter-spacing: .06em; text-transform: uppercase; color: var(--muted); }
+  .dscr-h small { text-transform: none; letter-spacing: 0; font-weight: 400; }
+  .dscr-note { margin: 0; font: 400 12px/1.4 var(--sys); color: var(--muted); }
+  .fin-out .flags { margin: 10px 0 0; padding-left: 18px; font-size: 13px; line-height: 1.4; }
+  .fin-out .flag { color: var(--err, #e5484d); }
+  .fin-out .dscr-note { margin-top: 10px; font-size: 11px; }
+  .sched td.low { color: var(--err, #e5484d); font-weight: 600; }
   /* The open calculator fills the screen, and its answer card takes the room that's left, like
      the display in Basic: the answer at the foot, near the thumb; the prompt in the middle */
   .fin-panel[role="tabpanel"] { flex: 1 0 auto; }
@@ -950,6 +958,7 @@
           <button type="button" role="tab" id="tab-days" data-tab="days" aria-controls="panel-days" aria-selected="false" tabindex="-1" data-t="Interest">Interest</button>
           <button type="button" role="tab" id="tab-gst" data-tab="gst" aria-controls="panel-gst" aria-selected="false" tabindex="-1" data-t="GST">GST</button>
           <button type="button" role="tab" id="tab-age" data-tab="age" aria-controls="panel-age" aria-selected="false" tabindex="-1" data-t="Age">Age</button>
+          <button type="button" role="tab" id="tab-dscr" data-tab="dscr" aria-controls="panel-dscr" aria-selected="false" tabindex="-1" lang="en">DSCR</button>
         </div>
 
         <div class="fin-panel" id="panel-emi" role="tabpanel" aria-labelledby="tab-emi">
@@ -1019,6 +1028,66 @@
           </div>
           <label class="field"><span data-t="Tenure (months)">Tenure (months)</span><input id="aN" inputmode="numeric" autocomplete="off"><small class="hint" id="aNHint"></small></label>
           <div class="fin-out" id="out-age" aria-live="polite"></div>
+        </div>
+
+        <!-- DSCR for a project loan, such as one under the Agriculture Infrastructure Fund. An
+             underwriter's cross-check, so in English in every language. -->
+        <div class="fin-panel dscr" id="panel-dscr" role="tabpanel" aria-labelledby="tab-dscr" lang="en" dir="ltr" hidden>
+          <p class="dscr-note">A cross-check of a project's own projections. Not the appraisal figure: use your bank's approved format for that.</p>
+          <h3 class="dscr-h">Loan</h3>
+          <div class="row2">
+            <label class="field"><span>Loan amount (₹)</span><input id="xL" inputmode="decimal" autocomplete="off"></label>
+            <label class="field"><span>Interest (% a year)</span><input id="xR" inputmode="decimal" autocomplete="off"></label>
+          </div>
+          <div class="row2">
+            <label class="field"><span>Moratorium (months)</span><input id="xM" inputmode="numeric" autocomplete="off" placeholder="0"><small class="hint" id="xMHint"></small></label>
+            <label class="field"><span>Repayment (months)</span><input id="xN" inputmode="numeric" autocomplete="off"><small class="hint" id="xNHint"></small></label>
+          </div>
+          <div class="field"><span>Interest in the moratorium</span>
+            <div class="chips" role="radiogroup" aria-label="Interest in the moratorium">
+              <button type="button" role="radio" data-xmor="paid" aria-checked="true">Paid</button>
+              <button type="button" role="radio" data-xmor="added" aria-checked="false">Added to loan</button>
+            </div>
+          </div>
+          <div class="field"><span>Instalment every</span>
+            <div class="chips" role="radiogroup" aria-label="Instalment every">
+              <button type="button" role="radio" data-xevery="1" aria-checked="true">Month</button>
+              <button type="button" role="radio" data-xevery="3" aria-checked="false">Quarter</button>
+              <button type="button" role="radio" data-xevery="6" aria-checked="false">Half-year</button>
+              <button type="button" role="radio" data-xevery="12" aria-checked="false">Year</button>
+            </div>
+          </div>
+          <h3 class="dscr-h">Interest subvention</h3>
+          <div class="row2">
+            <label class="field"><span>% a year</span><input id="xS" inputmode="decimal" autocomplete="off"></label>
+            <label class="field"><span>For (years)</span><input id="xSY" inputmode="numeric" autocomplete="off"></label>
+          </div>
+          <label class="field"><span>On loan up to (₹)</span><input id="xSC" inputmode="decimal" autocomplete="off"></label>
+          <small class="hint">Filled in with AIF's terms: 3% on up to ₹2 crore, for up to 7 years. Check them against your bank's circular; blank or 0 for none.</small>
+          <h3 class="dscr-h">Project</h3>
+          <div class="row2">
+            <label class="field"><span>Income at full use (₹ a year)</span><input id="xI" inputmode="decimal" autocomplete="off"></label>
+            <label class="field"><span>Earning from (month)</span><input id="xC" inputmode="numeric" autocomplete="off" placeholder="After moratorium"></label>
+          </div>
+          <div class="row2">
+            <label class="field"><span>Running costs (% of income)</span><input id="xV" inputmode="decimal" autocomplete="off"></label>
+            <label class="field"><span>Fixed costs (₹ a year)</span><input id="xF" inputmode="decimal" autocomplete="off" placeholder="0"></label>
+          </div>
+          <div class="row3">
+            <label class="field"><span>Use, year 1 (%)</span><input id="xU1" inputmode="decimal" autocomplete="off"></label>
+            <label class="field"><span>Year 2 (%)</span><input id="xU2" inputmode="decimal" autocomplete="off" placeholder="As year 1"></label>
+            <label class="field"><span>Year 3 on (%)</span><input id="xU3" inputmode="decimal" autocomplete="off" placeholder="As year 2"></label>
+          </div>
+          <div class="row2">
+            <label class="field"><span>Depreciation (₹ a year)</span><input id="xDep" inputmode="decimal" autocomplete="off" placeholder="0"></label>
+            <label class="field"><span>Tax (% of profit)</span><input id="xT" inputmode="decimal" autocomplete="off" placeholder="0"></label>
+          </div>
+          <h3 class="dscr-h">Your bank's norms <small>(optional)</small></h3>
+          <div class="row2">
+            <label class="field"><span>Lowest DSCR allowed</span><input id="xMin" inputmode="decimal" autocomplete="off"></label>
+            <label class="field"><span>Average DSCR needed</span><input id="xAvg" inputmode="decimal" autocomplete="off"></label>
+          </div>
+          <div class="fin-out" id="out-dscr" aria-live="polite"></div>
         </div>
 
         <p class="fin-note" data-t="For personal reference only. Use your bank's systems for official figures.">For personal reference only. Use your bank's systems for official figures.</p>
@@ -1155,8 +1224,8 @@
 (() => {
   // Shown at the foot of Settings. VERSION follows package.json; BUILD goes up with every
   // deploy and must match CACHE in offline.js (calculator-v + BUILD): npm test checks both.
-  const VERSION = '2.2.2';
-  const BUILD = 38;
+  const VERSION = '2.3.0';
+  const BUILD = 39;
   const MAX_DIGITS = 15;
   const MAX_TOKENS = 120;
   const HIST_KEY = 'calculator-history';
@@ -2530,11 +2599,127 @@
     12: { name: 'Yearly instalment', adj: 'yearly', per: 'a year', field: 'Instalment (₹ a year)' },
   };
 
+
+  // ---------- DSCR for a project loan ----------
+  // Month by month: the loan (moratorium, then equal instalments at the full rate), the project's
+  // cash (income at the year's use, less running and fixed costs and tax), and the subvention as a
+  // cut in interest on up to its cap, for its years. Summed into loan years of 12 months.
+  // DSCR = (profit after tax + depreciation + interest) ÷ (interest + principal), for the years
+  // in which principal is repaid. The average is total cash over total debt service.
+  function dscrModel(x, useOverride) {
+    const p = x.p, r = x.R / 1200, morat = x.M, months = morat + x.N, start = x.C;
+    const k = x.N / p;
+    let bal = x.L;
+    // In the moratorium: interest paid each month, or added to the loan
+    const yrs = [];
+    const year = m => { const y = Math.ceil(m / 12); return (yrs[y - 1] ||= { y, income: 0, ebitda: 0, dep: 0, gross: 0, net: 0, principal: 0, paidInterest: 0 }); };
+    let E = 0, due = 0; // interest building up between instalments
+    for (let m = 1; m <= months; m++) {
+      const Y = year(m);
+      const interest = bal * r;
+      const sub = m <= x.SY * 12 ? Math.min(bal, x.SC) * x.S / 1200 : 0;
+      if (m <= morat) {
+        // Interest added to the loan is left out of the subvention here, to stay on the safe side
+        if (x.added) bal += interest; else { Y.gross += interest; Y.net += interest - sub; }
+      } else {
+        if (m === morat + 1) E = k ? FIN.emi(bal, x.R, k, p) : 0;
+        due += interest; Y.net -= sub;
+        if ((m - morat) % p === 0) {
+          const last = m === months, pay = last ? bal + due : E, principal = pay - due;
+          Y.gross += due; Y.net += due; Y.principal += principal;
+          bal = last ? 0 : bal + due - pay; due = 0;
+        }
+      }
+      // The project, from the month it starts earning
+      if (m >= start) {
+        const opYear = Math.floor((m - start) / 12) + 1;
+        const use = (useOverride ?? (opYear === 1 ? x.U1 : opYear === 2 ? x.U2 : x.U3)) / 100;
+        const income = x.I / 12 * use;
+        Y.income += income;
+        Y.ebitda += income * (1 - x.V / 100) - x.F / 12;
+        Y.dep += x.Dep / 12;
+      }
+    }
+    for (const Y of yrs) {
+      for (const [key, int] of [['gross', Y.gross], ['net', Y.net]]) {
+        const pbt = Y.ebitda - int - Y.dep, tax = Math.max(0, pbt) * x.T / 100;
+        const cash = pbt - tax + Y.dep + int, ds = int + Y.principal;
+        Y[key + 'Cash'] = cash; Y[key + 'Ds'] = ds;
+        Y[key + 'Dscr'] = Y.principal > 0 && ds > 0 ? cash / ds : null;
+      }
+    }
+    return { years: yrs, E, k };
+  }
+  function dscrSummary(yrs, key) {
+    const rep = yrs.filter(Y => Y[key + 'Dscr'] !== null);
+    if (!rep.length) return null;
+    const cash = rep.reduce((a, Y) => a + Y[key + 'Cash'], 0), ds = rep.reduce((a, Y) => a + Y[key + 'Ds'], 0);
+    const low = rep.reduce((a, Y) => (Y[key + 'Dscr'] < a[key + 'Dscr'] ? Y : a));
+    return { avg: cash / ds, low: low[key + 'Dscr'], lowYear: low.y };
+  }
+  // The use, the same every year, at which the lowest DSCR (without subvention) reaches a target
+  function dscrUseFor(x, target) {
+    const lowAt = u => (dscrSummary(dscrModel(x, u).years, 'gross') || { low: 0 }).low;
+    if (lowAt(100) < target) return null;
+    let lo = 0, hi = 100;
+    for (let i = 0; i < 40; i++) { const mid = (lo + hi) / 2; if (lowAt(mid) >= target) hi = mid; else lo = mid; }
+    return hi;
+  }
+  const ratio = v => fmtRaw(v.toFixed(2));
+  // Rounded up: the use that is enough, not just short of it
+  const useText = u => (u === null ? 'Not reached even at 100%' : pct(Math.ceil(u - 1e-9)));
+
   function finCompute(tab, f, opt = {}) {
     const v = {}; for (const k in f) v[k] = parseIn(f[k]);
     const need = keys => keys.some(k => v[k] === null) ? { wait: true } : keys.some(k => Number.isNaN(v[k])) ? { error: tl('Numbers only, please') } : null;
     const rateOk = (R, name = 'Interest') => (R < 0 || R > 100 ? { error: tf(`${name} should be between $1 and $2`, L('0'), pct(100)) } : null);
     const monthsOk = n => (!Number.isInteger(n) || n < 1 || n > 1200 ? { error: tf('Tenure: whole months, from $1 to $2', L('1'), fmtRaw('1200')) } : null);
+    if (tab === 'dscr') {
+      const bad = need(['L', 'R', 'N', 'I', 'V', 'U1']);
+      if (bad) return bad.wait ? { wait: true, waitText: 'Fill in the loan and the project above' } : { error: 'Numbers only, please' };
+      for (const k of ['M', 'S', 'SC', 'SY', 'C', 'F', 'U2', 'U3', 'Dep', 'T', 'Min', 'Avg']) if (Number.isNaN(v[k])) return { error: 'Numbers only, please' };
+      const p = EVERY[opt.xevery] ? Number(opt.xevery) : 1, M = v.M ?? 0;
+      const x = { L: v.L, R: v.R, M, N: v.N, p, added: opt.xmor === 'added', S: v.S ?? 0, SC: v.SC ?? 0, SY: v.SY ?? 0,
+        I: v.I, C: v.C ?? M + 1, V: v.V, F: v.F ?? 0, U1: v.U1, U2: v.U2 ?? v.U1, U3: v.U3 ?? v.U2 ?? v.U1, Dep: v.Dep ?? 0, T: v.T ?? 0 };
+      if (x.L <= 0 || x.I <= 0) return { error: 'The loan and the income should be more than 0' };
+      if (x.R > 100 || x.S > x.R || x.V > 100 || x.T > 100 || [x.U1, x.U2, x.U3].some(u => u < 0 || u > 100)) return { error: 'Percentages should be between 0 and 100, and the subvention no more than the interest' };
+      if (!Number.isInteger(M) || M < 0 || M > 60) return { error: 'Moratorium: whole months, from 0 to 60' };
+      if (!Number.isInteger(x.N) || x.N < p || x.N > 360) return { error: 'Repayment: whole months, up to 360' };
+      if (x.N % p) return { error: `Repayment: a multiple of ${p} months for ${EVERY[p].adj} instalments` };
+      if (!Number.isInteger(x.C) || x.C < 1 || x.C > M + x.N) return { error: 'Earning from: a month within the loan, from 1' };
+      const { years: yrs, E, k } = dscrModel(x);
+      const without = dscrSummary(yrs, 'gross'), withS = dscrSummary(yrs, 'net');
+      if (!without) return { wait: true };
+      const yr = n => `year ${L(String(n))}`;
+      const rows = [
+        ['With subvention: average', ratio(withS.avg)],
+        ['With subvention: lowest', `${ratio(withS.low)}, ${yr(withS.lowYear)}`],
+        ['Use needed every year for DSCR 1.00', useText(dscrUseFor(x, 1))],
+      ];
+      const flags = [];
+      if (v.Min) {
+        rows.push([`Use needed every year for ${ratio(v.Min)}`, useText(dscrUseFor(x, v.Min))]);
+        const below = yrs.filter(Y => Y.grossDscr !== null && Y.grossDscr < v.Min).map(Y => L(String(Y.y)));
+        rows.push([`Years below ${ratio(v.Min)}`, below.length ? below.join(', ') : 'None']);
+        if (below.length) flags.push(`Lowest DSCR is under your bank's ${ratio(v.Min)} in ${below.length === 1 ? 'year' : 'years'} ${below.join(', ')}, without subvention`);
+      }
+      if (v.Avg) {
+        rows.push([`Average ${ratio(v.Avg)} needed`, without.avg >= v.Avg ? 'Met' : 'Not met']);
+        if (without.avg < v.Avg && withS.avg >= v.Avg) flags.push(`The average ${ratio(v.Avg)} is met only with subvention`);
+        // Back-ended: the average is met, but the first two repayment years fall short of it
+        const first = yrs.filter(Y => Y.grossDscr !== null).slice(0, 2);
+        if (without.avg >= v.Avg && first.some(Y => Y.grossDscr < v.Avg)) flags.push('Back-ended: the first repayment years fall short of the average needed');
+      }
+      // The subvention ending while the loan runs on
+      const endY = Math.ceil(x.SY * 12 / 12) + 1, before = yrs[endY - 2], after = yrs[endY - 1];
+      if (x.S > 0 && before && after && before.netDscr !== null && after.netDscr !== null && before.netDscr - after.netDscr >= 0.05)
+        flags.push(`Subvention ends after year ${L(String(x.SY))}: DSCR falls from ${ratio(before.netDscr)} to ${ratio(after.netDscr)} in ${yr(after.y)}`);
+      if (x.U1 >= 90) flags.push('Year 1 is assumed at 90% use or more, with no ramp-up');
+      rows.push([`Instalment, ${EVERY[p].adj}`, money(E)], ['Instalments', fmtRaw(String(k))]);
+      return { label: 'Average DSCR, without subvention', main: ratio(without.avg),
+        sub: `Lowest ${ratio(without.low)}, in ${yr(without.lowYear)}`, rows, flags, dscrYears: yrs, noShare: true,
+        note: 'Repayment years only. Average = total cash ÷ total debt service. Tax on profit only.' };
+    }
     if (tab === 'emi') {
       const find = opt.find || 'emi';
       const p = EVERY[opt.every] ? Number(opt.every) : 1, one = EVERY[p];
@@ -2630,11 +2815,17 @@
 
   const FIN_KEY = 'calculator-finance';
   const FIN_INPUTS = { emi: { P: 'fP', E: 'fE', R: 'fR', N: 'fN' }, flat: { R: 'flR', N: 'flN' },
-    days: { P: 'dP', R: 'dR', D: 'dD', From: 'dFrom', To: 'dTo' }, gst: { A: 'gA', G: 'gG' }, age: { Dob: 'aDob', Start: 'aStart', N: 'aN' } };
-  let fin = { tab: 'emi', find: 'emi', every: 1, dir: 'toReducing', how: 'add', values: {} };
+    days: { P: 'dP', R: 'dR', D: 'dD', From: 'dFrom', To: 'dTo' }, gst: { A: 'gA', G: 'gG' }, age: { Dob: 'aDob', Start: 'aStart', N: 'aN' },
+    dscr: { L: 'xL', R: 'xR', M: 'xM', N: 'xN', S: 'xS', SC: 'xSC', SY: 'xSY', I: 'xI', C: 'xC', V: 'xV', F: 'xF',
+      U1: 'xU1', U2: 'xU2', U3: 'xU3', Dep: 'xDep', T: 'xT', Min: 'xMin', Avg: 'xAvg' } };
+  let fin = { tab: 'emi', find: 'emi', every: 1, dir: 'toReducing', how: 'add', xevery: 1, xmor: 'paid', values: {} };
   try { const s = JSON.parse(localStorage.getItem(FIN_KEY)); if (s && typeof s === 'object') fin = { ...fin, ...s, values: { ...(s.values || {}) } }; } catch (e) {}
   if (!FIN_INPUTS[fin.tab]) fin.tab = 'emi';
   if (!EVERY[fin.every]) fin.every = 1;
+  if (!EVERY[fin.xevery]) fin.xevery = 1;
+  if (fin.xmor !== 'added') fin.xmor = 'paid';
+  // AIF's subvention terms, filled in once and editable: 3% on up to ₹2 crore, for up to 7 years
+  if (fin.values.xS === undefined) Object.assign(fin.values, { xS: '3', xSC: '20000000', xSY: '7' });
   const saveFin = () => { try { localStorage.setItem(FIN_KEY, JSON.stringify(fin)); } catch (e) {} };
   const finEl = $('finance');
   Object.values(FIN_INPUTS).forEach(ids => Object.values(ids).forEach(id => { const v = fin.values[id]; if (typeof v === 'string') $(id).value = v; }));
@@ -2650,7 +2841,11 @@
     if (r.sub) el.append(mk('div', 'sub', r.sub));
     if (r.words) { const w = mk('div', 'words', r.words); w.lang = amount ? (amountLang() === 'en' ? 'en-IN' : amountLang()) : wordsLang(); el.append(w); }
     if (r.rows && r.rows.length) { const dl = mk('dl'); r.rows.forEach(([k, val], i) => dl.append(gl(mk('dt', '', k), G && G.rows[i]), mk('dd', '', val))); el.append(dl); }
+    if (r.flags && r.flags.length) { const ul = mk('ul', 'flags'); r.flags.forEach(t => ul.append(mk('li', 'flag', t))); el.append(ul); }
     if (r.schedule) el.append(scheduleEl(r.schedule));
+    if (r.dscrYears) el.append(dscrTableEl(r.dscrYears));
+    if (r.note) el.append(mk('p', 'dscr-note', r.note));
+    if (r.noShare) return;
     const b = mk('button', 'share'); b.type = 'button';
     setWords(b, 'Share');
     b.addEventListener('click', () => share(el, r));
@@ -2679,6 +2874,32 @@
     d.open = schedOpen;
     if (schedOpen) fill();
     d.addEventListener('toggle', () => { schedOpen = d.open; if (d.open) fill(); });
+    return d;
+  }
+
+  // The DSCR year by year, folded away like the repayment schedule
+  let dscrOpen = false;
+  function dscrTableEl(yrs) {
+    const amt = x => fmtRaw(Math.round(x).toString());
+    const d = mk('details', 'sched'), sum = mk('summary', '', 'Year by year');
+    d.append(sum);
+    const fill = () => {
+      if (d.querySelector('table')) return;
+      const wrap = mk('div', 'sched-wrap'), t = mk('table'), head = mk('tr');
+      ['Year', 'Cash (₹)', 'Debt service (₹)', 'DSCR', 'With subv.'].forEach(k => { const th = mk('th', '', k); th.scope = 'col'; head.append(th); });
+      const thead = mk('thead'), body = mk('tbody');
+      thead.append(head);
+      const min = Number(parseIn($('xMin').value)) || 1;
+      yrs.forEach(Y => {
+        const tr = mk('tr'), cell = v => { const td = mk('td', '', v === null ? '–' : ratio(v)); if (v !== null && v < min) td.className = 'low'; return td; };
+        tr.append(mk('td', '', L(String(Y.y))), mk('td', '', amt(Y.grossCash)), mk('td', '', amt(Y.grossDs)), cell(Y.grossDscr), cell(Y.netDscr));
+        body.append(tr);
+      });
+      t.append(thead, body); wrap.append(t); d.append(wrap);
+    };
+    d.open = dscrOpen;
+    if (dscrOpen) fill();
+    d.addEventListener('toggle', () => { dscrOpen = d.open; if (d.open) fill(); });
     return d;
   }
 
@@ -2742,6 +2963,10 @@
     setWords($('fELabel'), EVERY[fin.every].field);
     finEl.querySelectorAll('[data-dir]').forEach(b => checkRadio(b, b.dataset.dir === fin.dir));
     finEl.querySelectorAll('[data-how]').forEach(b => checkRadio(b, b.dataset.how === fin.how));
+    finEl.querySelectorAll('[data-xevery]').forEach(b => checkRadio(b, Number(b.dataset.xevery) === fin.xevery));
+    finEl.querySelectorAll('[data-xmor]').forEach(b => checkRadio(b, b.dataset.xmor === fin.xmor));
+    // The DSCR form is in English, its hints too
+    for (const id of ['xM', 'xN']) { const m = parseIn($(id).value); agriEnglish = true; try { $(id + 'Hint').textContent = Number.isInteger(m) && m >= 12 && m <= 1200 ? years(m) : ''; } finally { agriEnglish = false; } }
     finEl.querySelectorAll('[data-need]').forEach(l => { l.hidden = !l.dataset.need.split(' ').includes(fin.find); });
     setWords($('flRLabel'), fin.dir === 'toReducing' ? 'Flat rate (% a year)' : 'Reducing rate (% a year)');
     setWords($('gALabel'), fin.how === 'add' ? 'Amount before GST (₹)' : 'Amount with GST (₹)');
@@ -2774,6 +2999,8 @@
     else if (b.dataset.every) fin.every = Number(b.dataset.every);
     else if (b.dataset.dir) fin.dir = b.dataset.dir;
     else if (b.dataset.how) fin.how = b.dataset.how;
+    else if (b.dataset.xevery) fin.xevery = Number(b.dataset.xevery);
+    else if (b.dataset.xmor) fin.xmor = b.dataset.xmor;
     else return;
     saveFin(); renderFinance();
   });
@@ -3071,6 +3298,8 @@
   const WHEEL_FOR = {
     fP: 'money', fE: 'money', dP: 'money', gA: 'money', fR: 'pct', flR: 'pct', dR: 'pct',
     fN: 'months', flN: 'months', aN: 'months', dD: 'days', gG: 'gst',
+    xL: 'money', xSC: 'money', xI: 'money', xF: 'money', xDep: 'money', xR: 'pct', xS: 'pct', xV: 'pct', xU1: 'pct', xU2: 'pct', xU3: 'pct', xT: 'pct',
+    xM: 'months', xN: 'months', xC: 'months',
     lcB: 'big', wV: 'big', yV: 'big', lcK: 'dec', lcC: 'dec', lM: 'dec', lU0: 'dec', lU1: 'dec', lU2: 'dec', lA: 'dec', lD: 'dec',
   };
   // A value as a box holds it: plain digits in the chosen set, no grouping

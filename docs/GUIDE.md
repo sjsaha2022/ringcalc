@@ -14,6 +14,7 @@ ringcalc is a calculator for everyday sums, loans and land. It speaks English an
 - [Work out a loan](#work-out-a-loan)
 - [Turn a value instead of typing it](#turn-a-value-instead-of-typing-it)
 - [Convert land, weight and yield](#convert-land-weight-and-yield)
+- [DSCR for a project loan](#dscr-for-a-project-loan)
 - [Share an answer](#share-an-answer)
 - [Use your own language](#use-your-own-language)
 - [Make it yours](#make-it-yours)
@@ -157,6 +158,16 @@ Under **Weight**, enter a quantity and choose kg, quintal, tonne or maund. A mau
 Under **Yield**, enter the yield and choose its unit, such as quintals per acre or per bigha. You'll see it in all the others.
 
 ---
+
+## DSCR for a project loan
+
+The **DSCR** tab in Finance checks a project loan's debt service coverage, such as one under the Agriculture Infrastructure Fund (a warehouse, cold storage, pack house or custom hiring centre). It is a cross-check of the project's own projections, not the appraisal figure: use your bank's approved format for that.
+
+Fill in the loan, the moratorium and how often instalments fall due, then the project: its income at full use, running costs as a share of income, fixed costs, and how much of it is used in years 1, 2 and 3 on. The subvention boxes start with AIF's terms (3% on up to ₹2 crore, for up to 7 years); check them against your bank's circular. If you type your bank's lowest and average DSCR, the answer flags the years that miss them.
+
+The answer leads with the average DSCR **without** subvention, the safer figure, and the lowest year. Beneath are the same with subvention, the use needed every year for a DSCR of 1.00 (the break-even), and warnings: a project that meets the average only with subvention, one that's back-ended, and the drop when the subvention ends before the loan does. **Year by year** opens the table.
+
+DSCR = (profit after tax + depreciation + interest) ÷ (interest + principal), for the years in which principal is repaid; the average is total cash over total debt service.
 
 ## Share an answer
 

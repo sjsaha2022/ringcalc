@@ -12,10 +12,13 @@ Add each change under **Unreleased** as you make it. When you release, rename th
 
 ## [Unreleased]
 
-## [2.2.2] - 2026-12-05
+## [2.3.0] - 2026-12-05
+
+### Added
+- A **DSCR** tab in Finance, for a project loan such as one under the Agriculture Infrastructure Fund: a cross-check of a project's own projections, not the appraisal figure. It takes the loan (rate, moratorium with interest paid or added, repayment months, instalments monthly to yearly), the interest subvention (filled in with AIF's 3% on up to ₹2 crore for up to 7 years, editable) and the project (income at full use, running costs as a % of income, fixed costs, use in years 1, 2 and 3 on, the month it starts earning, depreciation, tax). It shows the average and lowest DSCR without subvention, and with it; the use needed every year for a DSCR of 1.00, and for your bank's lowest DSCR if typed in; the years below it; whether the average needed is met; and the instalment. It flags years under your bank's norm, an average met only with subvention, a back-ended project, the drop in DSCR when the subvention ends while the loan runs on, and year 1 assumed at 90% use or more. A year-by-year table folds out beneath. No bank norms are built in: you type yours. In English in every language, as an underwriter's tool, and without a Share button, as it holds a customer's project. 448 automated tests.
 
 ### Changed
-- What **Share** sends now ends with a caution, in the chosen language: for Finance, "For reference only. Not a loan offer. The bank's sanction letter and Key Fact Statement (KFS) are final."; for Agri, "For reference only. The land record is the official area." A shared figure travels without the note on screen, and a forwarded EMI could otherwise read as a quote. In the ten languages a speaker hasn't checked yet, the English follows. 439 automated tests, up from 436.
+- What **Share** sends now ends with a caution, in the chosen language: for Finance, "For reference only. Not a loan offer. The bank's sanction letter and Key Fact Statement (KFS) are final."; for Agri, "For reference only. The land record is the official area." A shared figure travels without the note on screen, and a forwarded EMI could otherwise read as a quote. In the ten languages a speaker hasn't checked yet, the English follows.
 
 ## [2.2.1] - 2026-12-04
 
@@ -247,8 +250,8 @@ The first release, live at https://ringcalc.amplify.app.
 - **75 automated tests**, run by GitHub Actions on Node 20 and 22.
 - **Project files:** an MIT licence and a README with status badges.
 
-[Unreleased]: https://github.com/sjsaha2022/ringcalc/compare/v2.2.2...HEAD
-[2.2.2]: https://github.com/sjsaha2022/ringcalc/compare/v2.2.1...v2.2.2
+[Unreleased]: https://github.com/sjsaha2022/ringcalc/compare/v2.3.0...HEAD
+[2.3.0]: https://github.com/sjsaha2022/ringcalc/compare/v2.2.1...v2.3.0
 [2.2.1]: https://github.com/sjsaha2022/ringcalc/compare/v2.2.0...v2.2.1
 [2.2.0]: https://github.com/sjsaha2022/ringcalc/compare/v2.1.0...v2.2.0
 [2.1.0]: https://github.com/sjsaha2022/ringcalc/compare/v2.0.0...v2.1.0

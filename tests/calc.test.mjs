@@ -1134,7 +1134,8 @@ describe('finance and calculator messages in the language', () => {
       for (const [k, v] of Object.entries(d)) assert.equal((v.match(/\$\d/g) || []).sort().join(), (k.match(/\$\d/g) || []).sort().join(), `${l}: ${k}`);
     }
     // and every label marked in the Finance screen has an entry
-    const fin = html.slice(html.indexOf('id="finance"'), html.indexOf('</section>', html.indexOf('id="finance"')));
+    // (the DSCR tab, an underwriter's cross-check, stays in English)
+    const fin = html.slice(html.indexOf('id="finance"'), html.indexOf('id="panel-dscr"'));
     for (const [, k] of fin.matchAll(/data-t[a]?="([^"]+)"/g)) assert.ok(k in langs.hi || ['Convert'].includes(k), k);
   });
 });
@@ -1313,5 +1314,60 @@ describe('the scroll wheels for Finance and Agri boxes', () => {
     assert.equal(round('dec', 3.25), 3.25);
     assert.equal(round('big', 14400), 14400);
     assert.equal(round('big', 2500.5), 2500.5);
+  });
+});
+
+describe('DSCR for a project loan (AIF)', () => {
+  const { compute } = makeCalc().raw.fin;
+  // A cold storage: ₹1.5 crore at 9%, a 12-month moratorium with interest paid, 84 months quarterly
+  const base = { L: '15000000', R: '9', M: '12', N: '84', S: '3', SC: '20000000', SY: '7', I: '9000000', V: '35', F: '1200000',
+    U1: '60', U2: '75', U3: '85', Dep: '1100000', T: '25' };
+  const run = (f = {}, opt = {}) => compute('dscr', { ...base, ...f }, { xevery: 3, xmor: 'paid', ...opt });
+  test('year by year, worked by hand for year 2', () => {
+    const y2 = run().dscrYears[1];
+    assert.equal(Math.round(y2.income), 5400000);         // 60% of ₹90 lakh, the first year earning
+    assert.equal(Math.round(y2.grossCash), 2310000);      // less 35% running costs and ₹12 lakh fixed; a loss, so no tax
+    assert.equal(Math.round(y2.grossDs), 2911515);        // 4 × ₹7,27,878.76
+    assert.equal(y2.grossDscr.toFixed(2), '0.79');
+  });
+  test('the principal repaid adds back to the loan, and the moratorium year has no DSCR', () => {
+    const yrs = run().dscrYears;
+    assert.equal(Math.round(yrs.reduce((a, Y) => a + Y.principal, 0)), 15000000);
+    assert.equal(yrs[0].grossDscr, null);
+    assert.equal(Math.round(yrs[0].grossDs), 1350000); // a year's interest at 9%
+  });
+  test('the answer: average and lowest without subvention, then with it', () => {
+    const r = run();
+    assert.equal(r.label, 'Average DSCR, without subvention');
+    assert.equal(r.main, '1.06');
+    assert.equal(r.sub, 'Lowest 0.79, in year 2');
+    assert.deepEqual(r.rows[0].join('|'), 'With subvention: average|1.13');
+    assert.ok(r.noShare, 'a customer\'s project is not for sharing');
+  });
+  test('break-even use, rounded up', () => {
+    assert.equal(run().rows.find(x => x[0] === 'Use needed every year for DSCR 1.00')[1], '80%');
+  });
+  test('the bank\'s norms, typed in, flag the years that miss them', () => {
+    const r = run({ Min: '1.25', Avg: '1.5' });
+    assert.equal(r.rows.find(x => x[0] === 'Average 1.50 needed')[1], 'Not met');
+    assert.ok(r.flags.some(f => /under your bank's 1\.25 in years 2, 3/.test(f)), r.flags.join(' | '));
+  });
+  test('the subvention cliff after year 7 is called out', () => {
+    const r = run({ N: '108' }, { xevery: 6 });
+    assert.ok(r.flags.some(f => /^Subvention ends after year 7: DSCR falls from/.test(f)), (r.flags || []).join(' | '));
+  });
+  test('no subvention: both views agree', () => {
+    const r = run({ S: '0' });
+    assert.equal(r.rows[0][1], r.main);
+  });
+  test('interest added in the moratorium makes the loan larger', () => {
+    const paid = run().dscrYears.at(-1), added = run({}, { xmor: 'added' }).dscrYears.at(-1);
+    assert.ok(added.grossDs > paid.grossDs);
+  });
+  test('checks', () => {
+    assert.match(run({ N: '85' }).error, /multiple of 3 months/);
+    assert.match(run({ U1: '120' }).error, /between 0 and 100/);
+    assert.match(run({ S: '12' }).error, /no more than the interest/);
+    assert.ok(run({ I: '' }).wait);
   });
 });
