@@ -1342,7 +1342,6 @@ describe('DSCR for a project loan (AIF)', () => {
     assert.equal(r.main, '1.06');
     assert.equal(r.sub, 'Lowest 0.79, in year 2');
     assert.deepEqual(r.rows[0].join('|'), 'With subvention: average|1.13');
-    assert.ok(r.noShare, 'a customer\'s project is not for sharing');
   });
   test('break-even use, rounded up', () => {
     assert.equal(run().rows.find(x => x[0] === 'Use needed every year for DSCR 1.00')[1], '80%');
@@ -1363,6 +1362,15 @@ describe('DSCR for a project loan (AIF)', () => {
   test('interest added in the moratorium makes the loan larger', () => {
     const paid = run().dscrYears.at(-1), added = run({}, { xmor: 'added' }).dscrYears.at(-1);
     assert.ok(added.grossDs > paid.grossDs);
+  });
+  test('shared: the warnings, each repayment year, and the cross-check caution', () => {
+    const { shareText } = makeCalc().raw.fin;
+    const text = shareText(run({ Min: '1.25' }), [['Loan amount (₹)', '15,000,000']], 'https://x/', 'dscr');
+    assert.match(text, /\nAverage DSCR, without subvention: 1\.06\n/);
+    assert.match(text, /\n! Lowest DSCR is under your bank's 1\.25/);
+    assert.match(text, /\n2: 0\.79 \(0\.90\)\n/);
+    assert.match(text, /\nA cross-check of the project's own projections, not the appraisal figure\. The bank's approved appraisal is final\.\n/);
+    assert.doesNotMatch(text, /KFS/);
   });
   test('checks', () => {
     assert.match(run({ N: '85' }).error, /multiple of 3 months/);

@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <!-- Content Security Policy: only this page's own scripts and styles may run. Written by tools/csp.mjs (npm run csp) -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-mbT1loq1dPBm44dk91T3z4DV914EnhjazeF8kKDfvw4=' 'sha256-eSh+891IDg9cXIyOw/uFsdtt88CsqqoKPhjTzRAp2rY='; style-src 'sha256-LG7Q5Y85PwQdsP/xUKO0XOpdCUiTrXcOBfz/69XorUQ='; img-src 'self' data:; font-src 'self'; connect-src 'self'; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-mbT1loq1dPBm44dk91T3z4DV914EnhjazeF8kKDfvw4=' 'sha256-nofXdrZHh9TseVMBnfwb3g1yJIErOlcvsW1rkGbwXgg='; style-src 'sha256-LG7Q5Y85PwQdsP/xUKO0XOpdCUiTrXcOBfz/69XorUQ='; img-src 'self' data:; font-src 'self'; connect-src 'self'; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
 <title>ringcalc</title>
 <meta name="description" content="A calculator for Indian agri lending and land: harvest-matched EMIs, bigha and katha to acres, crop weights and yields, in English and 12 Indian languages. Works offline and installs to your home screen.">
 <meta name="theme-color" content="#0b0d1a">
@@ -2717,7 +2717,7 @@
       if (x.U1 >= 90) flags.push('Year 1 is assumed at 90% use or more, with no ramp-up');
       rows.push([`Instalment, ${EVERY[p].adj}`, money(E)], ['Instalments', fmtRaw(String(k))]);
       return { label: 'Average DSCR, without subvention', main: ratio(without.avg),
-        sub: `Lowest ${ratio(without.low)}, in ${yr(without.lowYear)}`, rows, flags, dscrYears: yrs, noShare: true,
+        sub: `Lowest ${ratio(without.low)}, in ${yr(without.lowYear)}`, rows, flags, dscrYears: yrs,
         note: 'Repayment years only. Average = total cash ÷ total debt service. Tax on profit only.' };
     }
     if (tab === 'emi') {
@@ -2845,7 +2845,6 @@
     if (r.schedule) el.append(scheduleEl(r.schedule));
     if (r.dscrYears) el.append(dscrTableEl(r.dscrYears));
     if (r.note) el.append(mk('p', 'dscr-note', r.note));
-    if (r.noShare) return;
     const b = mk('button', 'share'); b.type = 'button';
     setWords(b, 'Share');
     b.addEventListener('click', () => share(el, r));
@@ -2928,6 +2927,7 @@
   const SHARE_NOTE = {
     fin: "For reference only. Not a loan offer. The bank's sanction letter and Key Fact Statement (KFS) are final.",
     land: 'For reference only. The land record is the official area.',
+    dscr: "A cross-check of the project's own projections, not the appraisal figure. The bank's approved appraisal is final.",
   };
   function shareText(r, inputs, url, kind = 'fin') {
     const lines = inputs.map(([k, v]) => `${k}: ${v}`);
@@ -2936,6 +2936,12 @@
     if (r.sub) lines.push(r.sub);
     if (r.words) lines.push(r.words);
     (r.rows || []).forEach(([k, v]) => lines.push(`${k}: ${v}`));
+    // DSCR: the warnings, then each repayment year in a line
+    if (r.flags && r.flags.length) { lines.push(''); r.flags.forEach(t => lines.push(`! ${t}`)); }
+    if (r.dscrYears) {
+      lines.push('', 'Year: DSCR (with subvention)');
+      r.dscrYears.filter(Y => Y.grossDscr !== null).forEach(Y => lines.push(`${L(String(Y.y))}: ${ratio(Y.grossDscr)} (${ratio(Y.netDscr)})`));
+    }
     const note = SHARE_NOTE[kind] || SHARE_NOTE.fin, said = tl(note);
     lines.push('', said);
     if (glossed() && said !== note) lines.push(note); // English too, where the words aren't checked yet
@@ -2944,7 +2950,7 @@
   }
   function share(el, r) {
     const canonical = document.querySelector('link[rel="canonical"]');
-    const text = shareText(r, inputsOf(el), canonical ? canonical.href : location.href, landEl.contains(el) ? 'land' : 'fin');
+    const text = shareText(r, inputsOf(el), canonical ? canonical.href : location.href, el.id === 'out-dscr' ? 'dscr' : landEl.contains(el) ? 'land' : 'fin');
     if (navigator.share) { navigator.share({ text }).catch(() => {}); return; }
     if (navigator.clipboard) navigator.clipboard.writeText(text).then(() => hud(tl('Copied')), () => hud("Couldn't copy"));
     else hud("Couldn't copy");
