@@ -15,7 +15,7 @@ Add each change under **Unreleased** as you make it. When you release, rename th
 ## [2.2.2] - 2026-12-05
 
 ### Changed
-- What **Share** sends now ends with a caution, in the chosen language: for Finance, "For reference only. Not a loan offer. The bank's sanction letter and Key Fact Statement (KFS) are final."; for Agri, "For reference only. The land record is the official area." A shared figure travels without the note on screen, and a forwarded EMI could otherwise read as a quote. In the ten languages a speaker hasn't checked yet, the English follows. 439 automated tests, up from 436.
+- What **Share** sends now ends with a caution, in the chosen language: for Finance, "Reference only. Not a loan offer; the KFS is final."; for Agri, "Reference only. The land record is final." A shared figure travels without the note on screen, and a forwarded EMI could otherwise read as a quote. In the ten languages a speaker hasn't checked yet, the English follows. 439 automated tests, up from 436.
 
 ## [2.2.1] - 2026-12-04
 
