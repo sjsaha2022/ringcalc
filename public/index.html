@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <!-- Content Security Policy: only this page's own scripts and styles may run. Written by tools/csp.mjs (npm run csp) -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-mbT1loq1dPBm44dk91T3z4DV914EnhjazeF8kKDfvw4=' 'sha256-+4RBjZWtAogbcUH5P3f69eQXrI9WeK/DX9mBirArwOY='; style-src 'sha256-8Z0j/CmmmjAy/fd75W0l0WBwYk0ToBHCRxSeoN/rgsY='; img-src 'self' data:; font-src 'self'; connect-src 'self'; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-mbT1loq1dPBm44dk91T3z4DV914EnhjazeF8kKDfvw4=' 'sha256-yr4dZQV3ejaahPl4PvoG2Va2IkntFprrtwWgvn7c4L8='; style-src 'sha256-8Z0j/CmmmjAy/fd75W0l0WBwYk0ToBHCRxSeoN/rgsY='; img-src 'self' data:; font-src 'self'; connect-src 'self'; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
 <title>ringcalc</title>
 <meta name="description" content="A calculator for Indian agri lending and land: harvest-matched EMIs, bigha and katha to acres, crop weights and yields, in English and 12 Indian languages. Works offline and installs to your home screen.">
 <meta name="theme-color" content="#0b0d1a">
@@ -1218,7 +1218,12 @@
             <label class="field"><span>Pre and post harvest (%)</span><input id="qPh" inputmode="decimal" autocomplete="off"></label>
             <label class="field"><span>Raised each year (%)</span><input id="qEn" inputmode="decimal" autocomplete="off"></label>
           </div>
-          <small class="hint">Year 1: area × SoF for each crop, plus 30% for pre and post harvest expenses; then 10% more each year, on the year before, to year 5. Up to ₹2 lakh in year 1, no farm land mortgage for it. Its interest counts in FOIR.</small>
+          <div class="row3">
+            <label class="field"><span>Years</span><input id="qAy" inputmode="numeric" autocomplete="off"></label>
+            <label class="field"><span>Crop insurance (₹)</span><input id="qIns" inputmode="decimal" autocomplete="off" placeholder="0"></label>
+            <label class="field"><span>Other agri loans (₹)</span><input id="qOag" inputmode="decimal" autocomplete="off" placeholder="0"></label>
+          </div>
+          <small class="hint">Year 1: area × SoF for each crop, plus 30% for pre and post harvest expenses, plus crop insurance; then 10% more each year, on the year before. Years: 5 under the 2017 KCC circular; 6 for KCCs sanctioned or renewed under RBI's 2026 Directions, from 1 January 2027. Up to ₹2 lakh per borrower in year 1, all their agri loans counted, no collateral: so no farm land mortgage for it. Other agri loans: their limits here, their EMIs or interest above. Its interest counts in FOIR.</small>
           <h3 class="dscr-h">Other income</h3>
           <div class="row2">
             <label class="field"><span>Dairy, poultry, fish: net (₹ a year)</span><input id="qAl" inputmode="decimal" autocomplete="off" placeholder="0"></label>
@@ -1288,6 +1293,7 @@
             <label class="field"><span>Highest FOIR (% of income)</span><input id="qFoir" inputmode="decimal" autocomplete="off"></label>
             <label class="field"><span>Age limit at maturity</span><input id="qAge" inputmode="numeric" autocomplete="off" placeholder="Optional"></label>
           </div>
+          <label class="field"><span>Longest tenure for this loan (months)</span><input id="qMaxN" inputmode="numeric" autocomplete="off" placeholder="Optional"><small class="hint" id="qMaxNHint"></small></label>
           <h3 class="dscr-h">Stress test</h3>
           <div class="row2">
             <label class="field"><span>Income fall to test (%)</span><input id="qSi" inputmode="decimal" autocomplete="off" placeholder="Optional"></label>
@@ -3084,7 +3090,7 @@
       body.append(tr);
     });
     t.append(thead, body); wrap.append(t); d.append(wrap);
-    d.append(mk('p', 'dscr-note', 'Amount: lower to upper end. EMI, interest and how far income can fall: at the upper end. ✗: past the age limit.'));
+    d.append(mk('p', 'dscr-note', 'Up to the longest tenure for this loan. Amount: lower to upper end. EMI, interest and how far income can fall: at the upper end. ✗: past the age limit.'));
     return d;
   }
 
@@ -3245,34 +3251,39 @@
     if (v.Mv <= 0) return { error: 'The market value should be more than 0' };
     if (v.Dv !== null && (v.Dv <= 0 || v.Dv > v.Mv)) return { error: 'The distress value should be more than 0 and no more than the market value' };
     if (z(v.Si) < 0 || z(v.Si) >= 100 || z(v.Sr) < 0 || z(v.Sr) > 20) return { error: 'Stress test: income fall under 100%, rate rise up to 20 points' };
-    if ([v.Hh, v.Emi, v.Mfi, v.Close, v.Kcc, v.KccR, v.Chg, v.Ask, v.Al, v.Ot, v.Land, v.Ph, v.En, v.KR].some(x => x !== null && x < 0)) return { error: 'Amounts should be 0 or more' };
+    if ([v.Hh, v.Emi, v.Mfi, v.Close, v.Kcc, v.KccR, v.Chg, v.Ask, v.Al, v.Ot, v.Land, v.Ph, v.En, v.KR, v.Ins, v.Oag].some(x => x !== null && x < 0)) return { error: 'Amounts should be 0 or more' };
+    if (v.Ay != null && (!Number.isInteger(v.Ay) || v.Ay < 1 || v.Ay > 10)) return { error: 'Agri limit years: a whole number, from 1 to 10' };
+    if (v.MaxN != null && (!Number.isInteger(v.MaxN) || v.MaxN < 12 || v.MaxN > 360)) return { error: 'Longest tenure: whole months, from 12 to 360' };
     if (z(v.Ph) > 100 || z(v.En) > 100 || z(v.KR) > 50) return { error: 'Agri limit: percentages should be between 0 and 100' };
     if (z(v.Close) > z(v.Emi) + z(v.Mfi)) return { error: 'The EMIs this loan closes should be no more than the EMIs now' };
     if (incUp <= 0) return { error: 'Income after crop costs should be more than 0' };
 
     const flags = [], rows = [], bridge = [];
-    // The agri limit: area × scale of finance for each crop, plus pre- and post-harvest expenses, for
-    // year 1; then raised each year, on the year before, to year 5. Its interest counts in FOIR.
-    const sofCrops = crops.filter(c => c.S);
+    // The agri limit: area × scale of finance for each crop, plus pre- and post-harvest expenses and
+    // crop insurance, for year 1; then raised each year, on the year before, to its last year (5 under
+    // the 2017 KCC circular, 6 for KCCs under RBI's 2026 Directions). Its interest counts in FOIR.
+    const sofCrops = crops.filter(c => c.S), ay = v.Ay ?? 5;
     let agri = null;
     if (sofCrops.length) {
-      const base = sofCrops.reduce((a, c) => a + c.A * c.S, 0), y = [base * (1 + z(v.Ph) / 100)];
-      for (let i = 1; i < 5; i++) y.push(y[i - 1] * (1 + z(v.En) / 100));
-      agri = { base, y };
+      const base = sofCrops.reduce((a, c) => a + c.A * c.S, 0), y = [base * (1 + z(v.Ph) / 100) + z(v.Ins)];
+      for (let i = 1; i < ay; i++) y.push(y[i - 1] * (1 + z(v.En) / 100));
+      agri = { base, y, last: y[ay - 1] };
     }
-    const agriInt = i => (agri ? agri.y[i] * z(v.KR) / 1200 : 0);
+    const agriInt = i => (agri ? agri.y[Math.min(i, ay - 1)] * z(v.KR) / 1200 : 0);
 
     // Tenure: no further than the age limit, if both are given
     const dob = f.Dob ? isoDate(f.Dob) : null, today = opt.today ? isoDate(opt.today) : todayDate();
     if (f.Dob && (!dob || dateKey(dob) >= dateKey(today))) return { error: 'Date of birth: pick it from the calendar, before today' };
-    let maxN = 360;
+    // The longest the product allows, and the age limit, whichever ends first
+    const prodN = v.MaxN ? Math.floor(v.MaxN / p) * p : 360;
+    let ageN = 360;
     if (dob && v.Age) {
       const a = ageAt(dob, today), room = v.Age * 12 - (a.y * 12 + a.m) - (a.d > 0 ? 1 : 0);
       if (room < p) return { error: `Already at the age limit of ${v.Age}` };
-      maxN = Math.floor(room / p) * p;
+      ageN = Math.floor(room / p) * p;
     }
-    const N = Math.min(v.N, maxN);
-    if (N < v.N) flags.push(`Tenure cut from ${v.N} to ${N} months by the age limit of ${v.Age}`);
+    const maxN = Math.min(prodN, ageN), N = Math.min(v.N, maxN);
+    if (N < v.N) flags.push(`Tenure cut from ${v.N} to ${N} months by ${ageN < prodN ? `the age limit of ${v.Age}` : `the longest tenure for this loan, ${prodN} months`}`);
     const ageEndAt = n => (dob ? ageAt(dob, addMonths(today, n)) : null);
 
     // Monthly debt now, and after: the loans this one closes go, the new agri limit's interest comes in
@@ -3290,7 +3301,7 @@
     const up = upAt(), lo = loAt();
     const inst = (A, n = N, R = v.R) => FIN.emi(A, R, n / p, p);
     // How far the cautious income can fall, at an amount, with the agri limit at year 5
-    const roomAt = (A, n = N) => 1 - (v.Hh + oblBase - agriInt(0) + agriInt(4) + inst(A, n) / p) / (incLo / 12);
+    const roomAt = (A, n = N) => 1 - (v.Hh + oblBase - agriInt(0) + agriInt(ay - 1) + inst(A, n) / p) / (incLo / 12);
 
     let main, sub;
     if (up.amt <= 0) {
@@ -3303,14 +3314,17 @@
 
     if (agri) {
       rows.push(['Agri limit: area × SoF', rs(agri.base)]);
-      agri.y.forEach((x, i) => rows.push([i ? `Agri limit, year ${i + 1}` : `Agri limit, year 1 (+${fmtRaw(String(z(v.Ph)))}%)`, rs(x)]));
-      // Up to ₹2 lakh, tested on the year 1 limit, no farm land may be mortgaged for it
-      if (agri.y[0] <= 2e5) {
-        rows.push(['Collateral for the agri limit', 'None: up to ₹2 lakh']);
-        if (opt.prop === 'agri') flags.push(`Agri limit ${rs(agri.y[0])} is up to ₹2 lakh: no farm land mortgage for it. This loan's farm land mortgage must not cover it`);
-        const yr = agri.y.findIndex(x => x > 2e5);
-        if (yr > 0) flags.push(`The agri limit passes ₹2 lakh in year ${yr + 1}; the ₹2 lakh test is on year 1`);
-      } else rows.push(['Collateral for the agri limit', 'Above ₹2 lakh: as your policy allows']);
+      agri.y.forEach((x, i) => rows.push([i ? `Agri limit, year ${i + 1}` : `Agri limit, year 1 (+${fmtRaw(String(z(v.Ph)))}%${v.Ins ? ', insurance' : ''})`, rs(x)]));
+      // Up to ₹2 lakh per borrower (all their agri loans), tested on year 1, no collateral: so no
+      // farm land may be mortgaged for it
+      const agriAll = agri.y[0] + z(v.Oag);
+      if (v.Oag) rows.push(['All agri loans, year 1: this + other', rs(agriAll)]);
+      if (agriAll <= 2e5) {
+        rows.push(['Collateral for the agri limit', 'None: up to ₹2 lakh per borrower']);
+        if (opt.prop === 'agri') flags.push(`Agri loans of ${rs(agriAll)} are up to ₹2 lakh per borrower: no farm land mortgage for them. This loan's farm land mortgage must not cover the agri limit`);
+        const yr = agri.y.findIndex(x => x + z(v.Oag) > 2e5);
+        if (yr > 0) flags.push(`Agri loans pass ₹2 lakh in year ${yr + 1}; the ₹2 lakh test is on year 1`);
+      } else rows.push(['Collateral for the agri limit', 'Above ₹2 lakh per borrower: as your policy allows']);
     }
     rows.push(['Income a year, as declared', rs(incUp)]);
     if (incLo < incUp) rows.push(['Income a year, crops at district yield', rs(incLo)]);
@@ -3331,7 +3345,7 @@
       rows.push(['LTV on market value', pct((A + z(v.Chg)) / v.Mv * 100)]);
       if (v.Dv) rows.push(['LTV on distress value', pct((A + z(v.Chg)) / cautiousVal * 100)]);
       rows.push(['Debts a month, now → after', `${rs(before)} → ${rs(oblBase + inst(A) / p)}`]);
-      if (agri) rows.push(['Total exposure: this loan + agri limit, year 5', rs(A + agri.y[4])]);
+      if (agri) rows.push([`Total exposure: this loan + agri limit, year ${ay}`, rs(A + agri.last + z(v.Oag))]);
       const room = roomAt(A);
       rows.push(['Income can fall by', room > 0 ? `${pct(Math.floor(room * 1000) / 10)} before it runs short` : 'Nothing: already short']);
       if (room <= 0) flags.push(`At ${at} the household is short each month even before any fall in income`);
@@ -3362,7 +3376,7 @@
         let n = null;
         for (let t = N + p; t <= 360; t += p) if (fits({ N: t }) || upAt({ N: t }).onInc >= v.Ask) { n = t; break; }
         if (n === null) bridge.push('Tenure: no tenure up to 30 years is enough');
-        else bridge.push(`Tenure: ${n} months (${years(n)})${n > maxN ? `, past the age limit of ${v.Age}` : ''}${dob ? `, ends at age ${ageAt(dob, addMonths(today, n)).y}` : ''}; total interest ${rs(inst(v.Ask, n) * n / p - v.Ask)} against ${rs(inst(v.Ask) * N / p - v.Ask)} at ${N} months`);
+        else bridge.push(`Tenure: ${n} months (${years(n)})${n > prodN ? `, past the longest tenure of ${prodN} months: a deviation` : ''}${n > ageN ? `, past the age limit of ${v.Age}` : ''}${dob ? `, ends at age ${ageAt(dob, addMonths(today, n)).y}` : ''}; total interest ${rs(inst(v.Ask, n) * n / p - v.Ask)} against ${rs(inst(v.Ask) * N / p - v.Ask)} at ${N} months`);
         if (z(v.Mfi) > z(v.Close)) {
           const u = upAt({ obl: oblBase - (z(v.Mfi) - z(v.Close)) });
           bridge.push(`Close the MFI loans (${rs(z(v.Mfi) - z(v.Close))} a month): ${u.amt >= v.Ask ? 'fits' : `up to ${rs(u.amt)}, still short`}`);
@@ -3380,8 +3394,10 @@
     }
 
     // The options by tenure, for sales to put to the customer
-    const options = [60, 84, 120, 144, 180].filter(n => n % p === 0).map(n => {
-      const u = upAt({ N: n }), l = loAt({ N: n }), amt = u.amt, ok = n <= maxN;
+    // Up to 5 years: each year; longer: the usual steps, to the product's longest
+    const steps = prodN <= 60 ? [12, 24, 36, 48, 60] : [60, 84, 120, 144, 180, 240];
+    const options = [...new Set([...steps.filter(n => n <= prodN), prodN])].filter(n => n % p === 0 && n >= p).map(n => {
+      const u = upAt({ N: n }), l = loAt({ N: n }), amt = u.amt, ok = n <= ageN;
       return { n, lo: l.amt, up: amt, inst: amt ? inst(amt, n) : 0, interest: amt ? inst(amt, n) * n / p - amt : 0,
         age: dob ? ageAt(dob, addMonths(today, n)).y : null, room: amt ? roomAt(amt, n) : null, ok };
     });
@@ -3401,21 +3417,21 @@
     if (p === 1 && crops.length && farmUp / incUp > 0.6) flags.push('Most income is from crops, paid at harvest: a quarterly or half-yearly instalment may fit better');
 
     return { label: 'Indicative eligibility', main, sub, rows, flags, bridge, lapOptions: options, lapPer: p,
-      note: `Lower end: each crop at no more than the district yield, and the distress value. Upper end: as declared, and the market value. Amounts rounded down to the thousand.${agri ? ' The agri limit\'s interest counts in FOIR: year 1 for eligibility, year 5 for how far income can fall.' : ''}` };
+      note: `Lower end: each crop at no more than the district yield, and the distress value. Upper end: as declared, and the market value. Amounts rounded down to the thousand.${agri ? ` The agri limit's interest counts in FOIR: year 1 for eligibility, year ${ay} for how far income can fall.` : ''}` };
   }
 
   const APR_KEY = 'calculator-appraise';
-  const APR_INPUTS = { S1: 'qS1', S2: 'qS2', S3: 'qS3', Z1: 'qZ1', Z2: 'qZ2', Z3: 'qZ3', Land: 'qLand', Ph: 'qPh', En: 'qEn', KR: 'qKR', A1: 'qA1', Y1: 'qY1', B1: 'qB1', P1: 'qP1', C1: 'qC1', A2: 'qA2', Y2: 'qY2', B2: 'qB2', P2: 'qP2', C2: 'qC2',
+  const APR_INPUTS = { Ay: 'qAy', Ins: 'qIns', Oag: 'qOag', MaxN: 'qMaxN', S1: 'qS1', S2: 'qS2', S3: 'qS3', Z1: 'qZ1', Z2: 'qZ2', Z3: 'qZ3', Land: 'qLand', Ph: 'qPh', En: 'qEn', KR: 'qKR', A1: 'qA1', Y1: 'qY1', B1: 'qB1', P1: 'qP1', C1: 'qC1', A2: 'qA2', Y2: 'qY2', B2: 'qB2', P2: 'qP2', C2: 'qC2',
     A3: 'qA3', Y3: 'qY3', B3: 'qB3', P3: 'qP3', C3: 'qC3', Al: 'qAl', Ot: 'qOt', Hh: 'qHh', Emi: 'qEmi', Mfi: 'qMfi', Close: 'qClose',
     Kcc: 'qKcc', KccR: 'qKccR', Ask: 'qAsk', R: 'qR', N: 'qN', Dob: 'qDob', Mv: 'qMv', Dv: 'qDv', Chg: 'qChg', Ltv: 'qLtv',
     Foir: 'qFoir', Age: 'qAge', Si: 'qSi', Sr: 'qSr' };
   // What a shared answer lists, in order, by the names on screen
   const APR_NAMES = [['Hh', 'Household spending (₹ a month)'], ['Emi', 'EMIs now, not MFI (₹ a month)'], ['Mfi', 'MFI EMIs (₹ a month)'],
-    ['Close', 'EMIs this loan closes (₹ a month)'], ['Kcc', 'Other KCC limit (₹)'], ['KccR', 'Other KCC interest (% a year)'], ['Land', 'Land cultivated (acres)'], ['KR', 'Agri limit interest (% a year)'], ['Ph', 'Pre and post harvest (%)'], ['En', 'Agri limit raised each year (%)'], ['Al', 'Dairy, poultry, fish: net (₹ a year)'],
+    ['Close', 'EMIs this loan closes (₹ a month)'], ['Kcc', 'Other KCC limit (₹)'], ['KccR', 'Other KCC interest (% a year)'], ['Land', 'Land cultivated (acres)'], ['KR', 'Agri limit interest (% a year)'], ['Ph', 'Pre and post harvest (%)'], ['En', 'Agri limit raised each year (%)'], ['Ay', 'Agri limit years'], ['Ins', 'Crop insurance (₹)'], ['Oag', 'Other agri loans (₹)'], ['MaxN', 'Longest tenure (months)'], ['Al', 'Dairy, poultry, fish: net (₹ a year)'],
     ['Ot', 'Wages, salary, pension (₹ a year)'], ['Ask', 'Amount asked (₹)'], ['R', 'Interest (% a year)'], ['N', 'Tenure (months)'],
     ['Mv', 'Market value (₹)'], ['Dv', 'Distress value (₹)'], ['Chg', 'Existing charge (₹)'], ['Ltv', 'LTV (%)'], ['Foir', 'Highest FOIR (% of income)'],
     ['Age', 'Age limit at maturity'], ['Si', 'Income fall tested (%)'], ['Sr', 'Rate rise tested (% points)']];
-  let apr = { every: 1, prop: 'gp', income: 'declared', value: 'estimate', ltv: { gp: String(LAP_GP_LTV), town: '', agri: '' }, values: { qPh: '30', qEn: '10', qKR: '7' } };
+  let apr = { every: 1, prop: 'gp', income: 'declared', value: 'estimate', ltv: { gp: String(LAP_GP_LTV), town: '', agri: '' }, values: { qPh: '30', qEn: '10', qKR: '7', qAy: '5', qMaxN: '60' } };
   try {
     const s = JSON.parse(localStorage.getItem(APR_KEY));
     if (s && typeof s === 'object') apr = { ...apr, ...s, ltv: { ...apr.ltv, ...(s.ltv || {}) }, values: { ...apr.values, ...(s.values || {}) } };
@@ -3451,6 +3467,8 @@
     try {
       const n = parseIn($('qN').value);
       $('qNHint').textContent = Number.isInteger(n) && n >= 12 && n <= 1200 ? years(n) : '';
+      const mx = parseIn($('qMaxN').value);
+      $('qMaxNHint').textContent = Number.isInteger(mx) && mx >= 12 && mx <= 1200 ? years(mx) : '';
       showResult($('out-lap'), lapCompute(f, apr));
     } finally { agriEnglish = false; }
   }

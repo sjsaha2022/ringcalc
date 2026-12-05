@@ -1522,7 +1522,7 @@ describe('Appraise: indicative eligibility for a loan against property', () => {
     assert.equal(row('Agri limit, year 1').replace(/[^0-9]/g, ''), '299000');
     assert.equal(row('Agri limit, year 2').replace(/[^0-9]/g, ''), '328900');
     assert.equal(row('Agri limit, year 5').replace(/[^0-9]/g, ''), String(Math.round(299000 * 1.1 ** 4)));
-    assert.equal(row('Collateral for the agri limit'), 'Above ₹2 lakh: as your policy allows');
+    assert.equal(row('Collateral for the agri limit'), 'Above ₹2 lakh per borrower: as your policy allows');
   });
   test("the agri limit's year 1 interest counts in FOIR", () => {
     // The SoF stands in for blank costs here, so give the costs as before
@@ -1539,9 +1539,9 @@ describe('Appraise: indicative eligibility for a loan against property', () => {
   test('up to ₹2 lakh in year 1: no farm land mortgage for it, and the year it passes ₹2 lakh', () => {
     const small = { A1: '2', S1: '60000', A2: '' }; // 1,20,000 × 1.3 = 1,56,000; year 4 2,07,636
     const r = run(small, { prop: 'agri' });
-    assert.ok(r.rows.some(([k, v]) => k === 'Collateral for the agri limit' && v === 'None: up to ₹2 lakh'));
-    assert.ok(r.flags.some(f => /is up to ₹2 lakh: no farm land mortgage for it/.test(f)));
-    assert.ok(r.flags.some(f => /passes ₹2 lakh in year 4; the ₹2 lakh test is on year 1/.test(f)));
+    assert.ok(r.rows.some(([k, v]) => k === 'Collateral for the agri limit' && v === 'None: up to ₹2 lakh per borrower'));
+    assert.ok(r.flags.some(f => /are up to ₹2 lakh per borrower: no farm land mortgage for them/.test(f)));
+    assert.ok(r.flags.some(f => /pass ₹2 lakh in year 4; the ₹2 lakh test is on year 1/.test(f)));
     assert.ok(!run(small, { prop: 'gp' }).flags.some(f => /no farm land mortgage/.test(f)));
   });
   test('more crop area in a season than the land is flagged', () => {
@@ -1550,12 +1550,12 @@ describe('Appraise: indicative eligibility for a loan against property', () => {
     assert.ok(!run({ Land: '4', Z1: 'kharif', Z2: 'rabi' }).flags.some(f => /acres of land/.test(f)));
   });
   test('options by tenure: longer gives more, and the age limit marks a tenure out', () => {
-    const o = run({ Dob: '1975-01-01', Age: '60' }).lapOptions;
+    const o = run({ Dob: '1975-01-01', Age: '60', MaxN: '180' }).lapOptions;
     assert.deepEqual([...o.map(x => x.n)], [60, 84, 120, 144, 180]);
     for (let i = 1; i < o.length; i++) assert.ok(o[i].up >= o[i - 1].up);
     assert.deepEqual([...o.map(x => x.ok)], [true, true, false, false, false]); // 96 months is the most
     assert.equal(o[0].age, 56);
-    assert.equal(run({}, { every: 6 }).lapOptions.length, 5);
+    assert.equal(run({ MaxN: '180' }, { every: 6 }).lapOptions.length, 5);
   });
   test('to reach the amount asked: each way, worked out so that it does fit', () => {
     const r = run({ Ask: '750000' }), b = r.bridge;
@@ -1578,5 +1578,29 @@ describe('Appraise: indicative eligibility for a loan against property', () => {
     assert.match(text, /\nShort by ₹[^\n]*\. To reach the amount asked, any one of:\n- Tenure: /);
     assert.match(shareText(run({ Ask: '900000' }), [], 'lap'), /it needs the property, and one of the others too:\n- Property: /);
     assert.match(text, /\nOptions \(tenure: amount; instalment; total interest; age at end; income can fall\)\n5 years: /);
+  });
+
+  test('the longest tenure for this loan: 60 months cuts the tenure, and the table runs 1 to 5 years', () => {
+    const r = run({ MaxN: '60' });
+    assert.ok(r.flags.some(f => /Tenure cut from 120 to 60 months by the longest tenure for this loan, 60 months/.test(f)));
+    assert.deepEqual([...r.lapOptions.map(o => o.n)], [12, 24, 36, 48, 60]);
+    assert.deepEqual(rupees(r.main), rupees(run({ N: '60' }).main));
+    const b = run({ MaxN: '60', Ask: '500000' }).bridge;
+    assert.ok(b.some(x => /^Tenure: .*past the longest tenure of 60 months: a deviation/.test(x)), b.join(' | '));
+    assert.deepEqual([...run({ MaxN: '96' }).lapOptions.map(o => o.n)], [60, 84, 96]);
+  });
+  test('agri limit years: 6 under the 2026 Directions; crop insurance added in year 1', () => {
+    const r = run({ ...soF, Ay: '6', Ins: '5000' }), row = k => (r.rows.find(([n]) => n.startsWith(k)) || [])[1];
+    assert.equal(row('Agri limit, year 1').replace(/[^0-9]/g, ''), '304000'); // 2,30,000 × 1.3 + 5,000
+    assert.equal(row('Agri limit, year 6').replace(/[^0-9]/g, ''), String(Math.round(304000 * 1.1 ** 5)));
+    assert.ok(!r.rows.some(([k]) => k === 'Agri limit, year 7'));
+    assert.match(run({ Ay: '0' }).error, /Agri limit years/);
+  });
+  test('the ₹2 lakh is per borrower: other agri loans count', () => {
+    const small = { A1: '2', S1: '60000', A2: '' }; // 1,56,000 here
+    assert.ok(run({ ...small, Oag: '40000' }).rows.some(([k, v]) => k === 'Collateral for the agri limit' && v.startsWith('None')));
+    const r = run({ ...small, Oag: '50000' });
+    assert.ok(r.rows.some(([k, v]) => k === 'All agri loans, year 1: this + other' && v.replace(/[^0-9]/g, '') === '206000'));
+    assert.ok(r.rows.some(([k, v]) => k === 'Collateral for the agri limit' && v.startsWith('Above')));
   });
 });
