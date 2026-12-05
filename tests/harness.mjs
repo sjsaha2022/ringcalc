@@ -77,6 +77,7 @@ export function makeCalc({ saved = {}, languages = ['en-US'] } = {}) {
     setTimeout: () => 0, clearTimeout() {},
     CSS: { escape: s => s },
     Math, JSON, Number, String, Object, Array, Set, Map, Intl, Date, Error, RegExp, console,
+    TextEncoder, TextDecoder, Blob, Response, DecompressionStream,
   });
   vm.runInContext(appScript, vm.createContext(window), { filename: 'public/index.html (app script)' });
 

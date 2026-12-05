@@ -12,6 +12,15 @@ Add each change under **Unreleased** as you make it. When you release, rename th
 
 ## [Unreleased]
 
+## [2.6.0] - 2026-12-05
+
+### Added
+- Appraise: export a case to Excel (.xlsx), with a Summary sheet to share, the Case to import later, and the Norms the answer used; and import it back to reopen the case, worked out again. If the file's norms differ from yours, you choose which to use. Written and read in the app, offline: nothing is sent anywhere.
+- Appraise: a case reference of your own. One that looks like an account, mobile or loan file number is refused.
+
+### Changed
+- Appraise: the customer's date of birth is gone. An optional age in years takes its place, and a loan that ends past the age your bank sets is flagged for a caveat instead of having its tenure cut.
+
 ## [2.5.0] - 2026-12-05
 
 ### Added

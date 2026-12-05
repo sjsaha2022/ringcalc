@@ -1449,10 +1449,16 @@ describe('Appraise: indicative eligibility for a loan against property', () => {
     assert.ok(run().flags.some(f => /MFI EMIs stay running/.test(f)));
     assert.ok(!run({ Close: '2000' }).flags.some(f => /MFI EMIs stay running/.test(f)));
   });
-  test('the age limit cuts the tenure: 51 years 11 months, limit 60, leaves 96 months', () => {
-    const r = run({ Dob: '1975-01-01', Age: '60' });
-    assert.ok(r.flags.some(f => /Tenure cut from 120 to 96 months by the age limit of 60/.test(f)), r.flags.join(' | '));
-    assert.ok(r.rows.some(([k, v]) => k === 'Tenure' && /^96 months/.test(v)));
+  test('age warns past the caveat age, and never cuts the tenure: 52 now, 10 years, caveat past 60', () => {
+    const r = run({ Yrs: '52', Age: '60' });
+    assert.ok(r.flags.some(f => /^Ends at about age 62: past 60, so the caveat applies/.test(f)), r.flags.join(' | '));
+    assert.ok(r.rows.some(([k, v]) => k === 'Tenure' && /^120 months/.test(v)));
+    assert.ok(r.rows.some(([k, v]) => k === 'Age at maturity' && v === 'about 62'));
+    assert.deepEqual(rupees(r.main), rupees(run().main));
+    // No age, or no caveat age: no warning
+    assert.ok(!run({ Age: '60' }).flags.some(f => /caveat/.test(f)));
+    assert.ok(!run({ Yrs: '52' }).flags.some(f => /caveat/.test(f)));
+    assert.match(run({ Yrs: '52.5' }).error, /Age: whole years/);
   });
   test('the stress test: how far income can fall, and a rate rise', () => {
     // At the upper end: (12,000 + 5,583.33 + instalment) out of 3,38,000 ÷ 12 a month
@@ -1500,7 +1506,7 @@ describe('Appraise: indicative eligibility for a loan against property', () => {
         R: String(8 + Math.round(rnd() * 10)), N: String(12 * (1 + Math.floor(rnd() * 15))), Mv: String(1e5 + Math.round(rnd() * 5e6)),
         Dv: rnd() < .5 ? '' : String(1e5), Chg: rnd() < .3 ? String(Math.round(rnd() * 1e6)) : '', Ltv: '40', Foir: String(30 + Math.round(rnd() * 40)), Si: '20', Sr: '2',
         S1: rnd() < .6 ? String(Math.round(rnd() * 90000)) : '', Ph: '30', En: '10', KR: '7', Land: rnd() < .5 ? String(Math.round(rnd() * 8)) : '',
-        Ask: rnd() < .6 ? String(Math.round(rnd() * 3e6)) : '', Dob: rnd() < .5 ? '1970-06-15' : '', Age: rnd() < .5 ? '65' : '' };
+        Ask: rnd() < .6 ? String(Math.round(rnd() * 3e6)) : '', Yrs: rnd() < .5 ? '55' : '', Age: rnd() < .5 ? '65' : '' };
       const r = compute(f, { ...opt, every: [1, 3, 6][i % 3] });
       if (r.wait || r.error) continue;
       assert.ok(!/NaN|Infinity|undefined/.test(JSON.stringify(r)), JSON.stringify(f));
@@ -1545,11 +1551,12 @@ describe('Appraise: indicative eligibility for a loan against property', () => {
     assert.ok(!run({ Land: '4', Z1: 'kharif', Z2: 'rabi' }).flags.some(f => /acres of land/.test(f)));
   });
   test('options by tenure: longer gives more, and the age limit marks a tenure out', () => {
-    const o = run({ Dob: '1975-01-01', Age: '60', MaxN: '180' }).lapOptions;
+    const o = run({ Yrs: '52', Age: '60', MaxN: '180' }).lapOptions;
     assert.deepEqual([...o.map(x => x.n)], [60, 84, 120, 144, 180]);
     for (let i = 1; i < o.length; i++) assert.ok(o[i].up >= o[i - 1].up);
-    assert.deepEqual([...o.map(x => x.ok)], [true, true, false, false, false]); // 96 months is the most
-    assert.equal(o[0].age, 56);
+    assert.deepEqual([...o.map(x => x.ok)], [true, true, false, false, false]); // past 60 from 10 years
+    assert.equal(o[0].age, 57);
+    assert.ok(o[4].up > 0); // flagged, not refused
     assert.equal(run({ MaxN: '180' }, { every: 6 }).lapOptions.length, 5);
   });
   test('to reach the amount asked: each way, worked out so that it does fit', () => {
@@ -1607,9 +1614,9 @@ describe('Appraise: indicative eligibility for a loan against property', () => {
   });
   test("a case's figures are not saved on the phone; the bank's norms are", () => {
     const c = makeCalc(), apr = c.el('appraise'), type = (id, val) => { c.el(id).value = val; apr.listeners.input.forEach(fn => fn({ target: c.el(id) })); };
-    type('qOt', '120000'); type('qMv', '2000000'); type('qDob', '1975-01-01'); type('qFoir', '50'); type('qLtv', '40');
+    type('qOt', '120000'); type('qMv', '2000000'); type('qYrs', '51'); type('qFoir', '50'); type('qLtv', '40');
     const kept = c.storage.get('calculator-appraise');
-    assert.ok(!/120000|2000000|1975/.test(kept), kept);
+    assert.ok(!/120000|2000000|"51"/.test(kept), kept);
     assert.deepEqual(JSON.parse(kept).norms.qFoir, '50');
     assert.equal(JSON.parse(kept).ltv.gp, '40');
     const again = makeCalc({ saved: { 'calculator-appraise': kept } });
@@ -1676,6 +1683,59 @@ describe('Appraise: indicative eligibility for a loan against property', () => {
     assert.ok(!/123456|765432/.test(kept), kept);
     const again = makeCalc({ saved: { 'calculator-appraise': kept } });
     assert.deepEqual(['qFoirD', 'qW1A', 'qCgp', 'qLgp', 'qLtown', 'qDoc', 'qM2'].map(id => again.el(id).value), ['60', '300000', '50', '40', '60', '', '']);
+  });
+  test('Excel: what is written reads back, and a file Excel saved (compressed, shared strings) reads too', async () => {
+    const { write, read, zip } = makeCalc().raw.apr.xlsx;
+    const book = await read(write([{ name: 'One', rows: [['a & <b>', 12.5, null, { v: 'bold', b: true }], [], ['₹ 2,44,000', -3]] }, { name: 'Two', rows: [['x']] }]));
+    assert.deepEqual(Object.keys(book), ['One', 'Two']);
+    assert.deepEqual(book.One.map(r => [...r]), [['a & <b>', '12.5', '', 'bold'], [], ['₹ 2,44,000', '-3']]);
+    const { deflateRawSync } = await import('node:zlib');
+    const te = s => new TextEncoder().encode(s);
+    const files = [
+      ['xl/workbook.xml', '<workbook xmlns:r="x"><sheets><sheet name="Case" sheetId="1" r:id="rId3"/></sheets></workbook>'],
+      ['xl/_rels/workbook.xml.rels', '<Relationships><Relationship Id="rId3" Type="ws" Target="/xl/worksheets/sheet7.xml"/></Relationships>'],
+      ['xl/sharedStrings.xml', '<sst><si><t>Key</t></si><si><r><t>q</t></r><r><t xml:space="preserve">A1</t></r></si></sst>'],
+      ['xl/worksheets/sheet7.xml', '<worksheet><sheetData><row r="2"><c r="A2" t="s"><v>0</v></c></row><row r="3"><c r="A3" t="s"><v>1</v></c><c r="C3"><v>3.0000000000000004</v></c></row></sheetData></worksheet>']];
+    const xl = await read(zip(files.map(([name, x]) => ({ name, data: te(x) })), b => new Uint8Array(deflateRawSync(b))));
+    assert.deepEqual(xl.Case.map(r => [...r]), [[], ['Key'], ['qA1', '', '3']]);
+    await assert.rejects(read(te('not a zip at all')));
+  });
+  test('Excel: a case exports and imports back the same, norms asked about, and nothing kept on the phone', async () => {
+    const c = makeCalc(), apr = c.el('appraise'), type = (id, val) => { c.el(id).value = val; apr.listeners.input.forEach(fn => fn({ target: c.el(id) })); };
+    const { book, load, xlsx } = c.raw.apr;
+    for (const [k, v] of Object.entries({ A1: '3', S1: '50000', Y1: '22', B1: '20', P1: '2200', C1: '18000', Ot: '120000', Doc: '120000', Hh: '12000', R: '11', N: '120',
+      Mv: '500000', Foir: '50', FoirD: '60', Ltv: '40', Ltown: '60', M2: '300000', Yrs: '52', Age: '60', Ref: 'RAN-07' })) type('q' + k, v);
+    c.el('qT2').value = 'town'; apr.listeners.change.forEach(fn => fn({ target: Object.assign(c.el('qT2'), { tagName: 'SELECT' }) }));
+    const before = c.el('out-lap').children.find(x => x.className === 'big').textContent;
+    const b = book({ y: 2026, m: 12, d: 5 });
+    assert.equal(b.name, 'Appraise RAN-07 2026-12-05.xlsx');
+    const back = await xlsx.read(xlsx.write(b.sheets));
+    assert.deepEqual(Object.keys(back), ['Summary', 'Case', 'Norms']);
+    const sum = back.Summary.map(r => r.join(' | ')).join('\n');
+    assert.match(sum, /For bank use only/);
+    assert.match(sum, /Indicative eligibility \| ₹/);
+    assert.match(sum, /Ends at about age 62/);
+    assert.ok(!/1974|date of birth:/i.test(back.Case.map(r => r.join()).join()));
+    // Kept on the phone: norms only, never the case or its reference
+    assert.ok(!/RAN-07|500000|120000/.test(c.storage.get('calculator-appraise')));
+    // Clear, change a norm, then import: the case comes back; asked about the norms
+    apr.listeners.click.forEach(fn => fn({ target: Object.assign(c.el('qClear'), { closest: () => c.el('qClear') }) }));
+    type('qFoir', '45');
+    let asked = null;
+    const r = load(back, ch => { asked = Array.from(ch, x => [...x]); return false; });
+    assert.equal(r.ok, 'Case RAN-07 reopened and worked out again, with your norms');
+    assert.deepEqual(asked, [['Highest FOIR (% of income)', '45', '50']]);
+    assert.deepEqual(['qA1', 'qM2', 'qT2', 'qYrs', 'qRef', 'qFoir'].map(id => c.el(id).value), ['3', '300000', 'town', '52', 'RAN-07', '45']);
+    load(back, () => true);
+    assert.equal(c.el('qFoir').value, '50');
+    assert.equal(c.el('out-lap').children.find(x => x.className === 'big').textContent, before);
+  });
+  test('Excel: a file from elsewhere, or with a word for a number, is refused; a reference like an account number too', () => {
+    const { load, refProblem } = makeCalc().raw.apr;
+    assert.match(load({ Sheet1: [['hello']] }, () => false).error, /Not an Appraise file/);
+    assert.match(load({ Case: [['ringcalc Appraise'], ['Key', 'Field', 'Value'], ['qA1', 'Crop 1: Area', 'three']] }, () => false).error, /Crop 1: Area \(acres\): "three"/);
+    assert.match(refProblem('5010 0123 4567'), /not a loan file/);
+    assert.equal(refProblem('RAN-07'), '');
   });
   test('Appraise shows 1-2-3 digits with Bengali digits on, and keeps lakh grouping', () => {
     const c = makeCalc(); c.raw.setLanguage('bn', true); c.raw.setLakh(true);
