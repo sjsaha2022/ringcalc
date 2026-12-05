@@ -1412,6 +1412,21 @@ describe('Appraise: indicative eligibility for a loan against property', () => {
     assert.equal(r.sub, 'Limited by FOIR');
     assert.ok(r.rows.some(([k, v]) => k === 'Income a year, as declared' && v.replace(/[^0-9]/g, '') === '351200'));
   });
+  test('the income to reach the amount asked counts each part at its own FOIR, and is enough', () => {
+    // The worked case: 60% FOIR on 1,20,000 documented, 50% on the rest; asked 9 lakh
+    const w = { S1: '50000', S2: '45000', Doc: '120000', FoirD: '60', Mv: '1500000', Ask: '900000' };
+    const line = run(w).bridge.find(t => t.startsWith('Income:'));
+    const x = Number(line.replace(/ a year.*/, '').replace(/[^0-9]/g, ''));
+    assert.equal(x, 101000); // (12,397.50 − 8,230) × 12 ÷ 50% = 1,00,020, up to whole thousands
+    const onInc = add => run({ ...w, Mv: '9000000', Ot: String(120000 + add) });
+    assert.ok(rupees(onInc(x).main)[1] >= 900000);
+    assert.ok(rupees(onInc(x - 1000).main)[1] < 900000);
+  });
+  test('shares in a mix that add to under 100% are flagged, not left unexplained', () => {
+    const r = run({ M2: '1000000', T2: 'town', L2: '40', Cgp: '40', Ctown: '40' });
+    assert.ok(r.flags.some(t => /add to 80% .* under 100%/.test(t)));
+    assert.ok(!run({ M2: '1000000', T2: 'town', L2: '40', Cgp: '60', Ctown: '40' }).flags.some(t => /under 100%/.test(t)));
+  });
   test('LTV limits it when the property is worth less: 40% of 10 lakh', () => {
     const r = run({ Mv: '1000000' });
     assert.deepEqual(rupees(r.main), [400000]);

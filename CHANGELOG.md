@@ -10,6 +10,12 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 Add each change under **Unreleased** as you make it. When you release, rename that heading to the new version and date, and start a fresh **Unreleased** section above it.
 
+## Unreleased
+
+### Fixed
+- Appraise: the extra income needed to reach the amount asked now counts each part of the income at its own FOIR (documented, assessed, the higher band and the cap). It was worked out at the assessed FOIR alone, so it asked for too much when a documented FOIR was set: ₹1,25,000 instead of ₹1,01,000 in the worked case.
+- Appraise: when the shares allowed in a mix add to under 100% for the kinds of property in the case, no mix can meet them, and the collateral counts as nil. This is now flagged, with a prompt to check the norms.
+
 ## [Unreleased]
 
 ## [2.6.0] - 2026-12-05
