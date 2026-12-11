@@ -16,6 +16,7 @@ Add each change under **Unreleased** as you make it. When you release, rename th
 - Finance: calculate a person's age in completed years, months and days between a date of birth and an as-of date, with a **Use today** button; the existing loan-maturity age calculation remains available in the same tab.
 - Date boxes in the age calculator now use the same metallic scroll wheels as the other calculator inputs.
 - Date boxes hide the browser calendar icon so only the app's metallic scroll control is shown.
+- Amount in words is now localized in all 12 Indian languages.
 
 ## [2.6.0] - 2026-12-05
 
