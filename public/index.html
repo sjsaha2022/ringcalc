@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <!-- Content Security Policy: only this page's own scripts and styles may run. Written by tools/csp.mjs (npm run csp) -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-szZm2+VwH4yqQkk/3R0nyRsbHwUmx6Bqt2W3zv0Xfkg=' 'sha256-XvHzTEiJKKRI7ueGurE/vuHDMN4bTXF1FEI5YDMU2Xk='; style-src 'sha256-jWm/x8o1RWZNrP21wiM1iI9lB5bfpmXIiM/VEquUNyM='; img-src 'self' data:; font-src 'self'; connect-src 'self'; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-szZm2+VwH4yqQkk/3R0nyRsbHwUmx6Bqt2W3zv0Xfkg=' 'sha256-PSZzsoDpzySI6S762JcHHKuYlLFBq6p9WQ5++v8sgoc='; style-src 'sha256-jWm/x8o1RWZNrP21wiM1iI9lB5bfpmXIiM/VEquUNyM='; img-src 'self' data:; font-src 'self'; connect-src 'self'; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
 <title>ringcalc</title>
 <!--
 THESIS: A tactile, native-feeling calculator that makes precise work feel effortless.
@@ -1530,8 +1530,8 @@ FORM: Restore the established rounded calculator surface while keeping the recen
 (() => {
   // Shown at the foot of Settings. VERSION follows package.json; BUILD goes up with every
   // deploy and must match CACHE in offline.js (calculator-v + BUILD): npm test checks both.
-  const VERSION = '2.6.0';
-  const BUILD = 51;
+  const VERSION = '2.7.0';
+  const BUILD = 52;
   const MAX_DIGITS = 15;
   const MAX_TOKENS = 120;
   const HIST_KEY = 'calculator-history';
