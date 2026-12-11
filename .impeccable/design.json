@@ -1,0 +1,121 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-11T23:16:00+05:30",
+  "title": "Design System: ringcalc",
+  "extensions": {
+    "shadows": [
+      {
+        "name": "device-bezel",
+        "value": "0 40px 90px -30px color-mix(in srgb, var(--f1) 45%, transparent), 0 30px 60px -20px rgba(0,0,0,.55)",
+        "purpose": "Give the desktop calculator a soft, theme-colored lift."
+      },
+      {
+        "name": "raised-sheet",
+        "value": "0 -10px 30px rgba(0,0,0,.2)",
+        "purpose": "Lift modal sheets above the calculator surface."
+      }
+    ],
+    "motion": [
+      {
+        "name": "sheet-ease",
+        "value": "cubic-bezier(.32,.72,0,1)",
+        "purpose": "Move calculator sheets into and out of view."
+      }
+    ],
+    "breakpoints": [
+      {
+        "name": "phone-full-width",
+        "value": "520px"
+      },
+      {
+        "name": "single-column-form",
+        "value": "350px"
+      },
+      {
+        "name": "desktop-frame-max",
+        "value": "440px"
+      }
+    ],
+    "components": [
+      {
+        "name": "Primary Action",
+        "kind": "button",
+        "refersTo": "primary-button",
+        "description": "Theme-colored action with a generous touch target.",
+        "html": "<button class=\"ds-primary\">Calculate</button>",
+        "css": ".ds-primary { min-height: 48px; padding: 8px 16px; border: 0; border-radius: 14px; background: var(--btn); color: var(--btn-ink); font: 600 14px/1.2 var(--sys); cursor: pointer; } .ds-primary:hover { filter: brightness(1.08); } .ds-primary:focus-visible { outline: 2px solid var(--op); outline-offset: 2px; } .ds-primary:active { transform: scale(.98); }"
+      },
+      {
+        "name": "Number Input",
+        "kind": "input",
+        "refersTo": "number-input",
+        "description": "Editable amount or measurement.",
+        "html": "<label class=\"ds-field\"><span>Amount asked (₹)</span><input inputmode=\"decimal\" placeholder=\"Optional\"></label>",
+        "css": ".ds-field { display: flex; min-width: 0; flex-direction: column; gap: 6px; color: var(--muted); font: 400 13px/1.3 var(--sys); } .ds-field input { width: 100%; min-width: 0; min-height: 48px; padding: 9px 12px; border: 1px solid var(--hair); border-radius: 12px; background: var(--fill); color: var(--ink); font: 500 19px/1.3 var(--sys); font-variant-numeric: tabular-nums; } .ds-field input:focus { outline: 2px solid var(--op); }"
+      },
+      {
+        "name": "Mode Toolbar",
+        "kind": "nav",
+        "refersTo": "primary-button",
+        "description": "Mode and digit options share a capsule between history and settings.",
+        "html": "<nav class=\"ds-toolbar\"><button aria-label=\"History\">◷</button><select aria-label=\"Mode\"><option>Basic</option></select><button aria-label=\"Settings\">⚙</button></nav>",
+        "css": ".ds-toolbar { display: flex; min-height: 44px; align-items: center; justify-content: space-between; gap: 8px; color: var(--op); font: 500 15px var(--sys); } .ds-toolbar button { width: 44px; height: 44px; border: 0; border-radius: 50%; background: transparent; color: inherit; cursor: pointer; } .ds-toolbar select { min-height: 40px; border: 0; border-radius: 10px; background: var(--fill); color: var(--ink); font: inherit; }"
+      },
+      {
+        "name": "Calculator Key",
+        "kind": "button",
+        "refersTo": "calculator-key",
+        "description": "Capsule key in the regular keypad grid.",
+        "html": "<button class=\"ds-key\">7</button>",
+        "css": ".ds-key { aspect-ratio: 1; border: 0; border-radius: 999px; background: var(--k-num); color: var(--ink); font: 400 32px var(--sys); cursor: pointer; box-shadow: var(--k-shadow), inset 0 1px 0 color-mix(in srgb, #fff 9%, transparent); } .ds-key::before { content: ''; position: absolute; inset: 0; border-radius: inherit; pointer-events: none; background: linear-gradient(180deg, rgba(255,255,255,.07), transparent 55%); } .ds-key:focus-visible { outline: 3px solid var(--eq); outline-offset: 3px; }"
+      },
+      {
+        "name": "Paired Measurement Row",
+        "kind": "custom",
+        "refersTo": "number-input",
+        "description": "Equal fields with consistent labels and room for multilingual wrapping.",
+        "html": "<div class=\"ds-pair\"><label>Area (acres)<input></label><label>SoF (₹/acre)<input></label></div>",
+        "css": ".ds-pair { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; } .ds-pair > label { display: flex; min-width: 0; flex-direction: column; gap: 6px; color: var(--muted); font: 400 13px/1.3 var(--sys); } .ds-pair input { min-height: 48px; border: 1px solid var(--hair); border-radius: 12px; background: var(--fill); color: var(--ink); font: 500 19px/1.3 var(--sys); } @media (max-width: 350px) { .ds-pair { grid-template-columns: 1fr; } }"
+      }
+    ],
+    "narrative": {
+      "northStar": "Native Precision",
+      "overview": "A familiar, tactile calculator with a sculpted device surface, soft ambient light, rounded controls, and a clear reading order. Its depth comes from theme-colored illumination and layered materials rather than decorative cards. Keep arithmetic and measurements in front; ornament stays quiet.",
+      "keyCharacteristics": [
+        "Soft radial light, layered surfaces, and a theme-matched desktop bezel.",
+        "Native-first shared font stack with offline fallbacks for Indian scripts.",
+        "Capsule keypad, rounded form controls, and balanced paired fields.",
+        "Seven selectable themes with Midnight as the first-run default."
+      ],
+      "rules": [
+        {
+          "name": "The Theme Family Rule",
+          "body": "Keep all seven themes available and preserve clear foreground contrast within each palette.",
+          "section": "colors"
+        },
+        {
+          "name": "The One Stack Rule",
+          "body": "Use the same native-first, script-aware sans stack throughout the app.",
+          "section": "typography"
+        },
+        {
+          "name": "The Soft Depth Rule",
+          "body": "Use light and shadow to distinguish the calculator, controls, and overlays; avoid harsh, flat separations.",
+          "section": "elevation"
+        }
+      ],
+      "dos": [
+        "Do keep the shared font stack across themes and support the documented languages.",
+        "Do preserve the seven themes, RTL layout, offline use, and metallic number wheels.",
+        "Do align paired fields and keep form controls large enough for touch.",
+        "Do use the display and keypad as the visual focus of Basic mode."
+      ],
+      "donts": [
+        "Don't load fonts over the network or use a different font family for each theme.",
+        "Don't let gradients, glow, or shadows reduce text or control contrast.",
+        "Don't reintroduce a device frame around the phone interface.",
+        "Don't turn each field or section into a separate card."
+      ]
+    }
+  }
+}
