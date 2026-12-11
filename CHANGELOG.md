@@ -19,6 +19,9 @@ Add each change under **Unreleased** as you make it. When you release, rename th
 - Amount in words is now localized in all 12 Indian languages.
 - Appraise mode names and major form/result labels now follow the selected vernacular language.
 
+### Changed
+- Restored the established rounded, softly dimensional calculator style, with native-first shared typography and evenly balanced form fields.
+
 ## [2.6.0] - 2026-12-05
 
 ### Added
