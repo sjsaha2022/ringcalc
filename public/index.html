@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <!-- Content Security Policy: only this page's own scripts and styles may run. Written by tools/csp.mjs (npm run csp) -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-szZm2+VwH4yqQkk/3R0nyRsbHwUmx6Bqt2W3zv0Xfkg=' 'sha256-RQwoEzpSSyYc9Fg32a0HEAyYnpvuQGIrFc3ceobm36Q='; style-src 'sha256-IVtIScp7ax5kQZ3fdwFDJpbSRjTvFhWc5dStHqu6igI='; img-src 'self' data:; font-src 'self'; connect-src 'self'; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-szZm2+VwH4yqQkk/3R0nyRsbHwUmx6Bqt2W3zv0Xfkg=' 'sha256-SjaDEzAKFReSuEgF4pjKuxUotCOKJvKfaVR2Z/hwFVg='; style-src 'sha256-z5Bwgi1mD0SVjA3BluQC/mF2TGpxewDo8qvKuUSz2UU='; img-src 'self' data:; font-src 'self'; connect-src 'self'; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
 <title>ringcalc</title>
 <meta name="description" content="A calculator for Indian agri lending and land: harvest-matched EMIs, bigha and katha to acres, crop weights and yields, in English and 12 Indian languages. Works offline and installs to your home screen.">
 <meta name="theme-color" content="#0b0d1a">
@@ -579,6 +579,8 @@
   .land-def { margin: 0 2px; font-size: 13px; line-height: 1.45; color: var(--muted); }
   .fin-tabs, .chips { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 3px; padding: 3px; border-radius: 12px; background: var(--fill); }
   .chips { border-radius: 10px; }
+  .today-btn { align-self: flex-start; min-height: 40px; padding: 0 14px; border-radius: 10px; border: 1px solid var(--hair); background: var(--k-fn); color: var(--ink); font: 600 13px var(--sys); cursor: pointer; }
+  .today-btn:focus-visible { outline: 2px solid var(--op); outline-offset: 2px; }
   .fin-tabs button, .chips button {
     font: 500 14px var(--sys); color: var(--muted); background: none; border: 0; cursor: pointer;
     border-radius: 9px; min-height: 40px; padding: 0 4px;
@@ -1055,11 +1057,21 @@
         </div>
 
         <div class="fin-panel" id="panel-age" role="tabpanel" aria-labelledby="tab-age" hidden>
-          <div class="row2">
-            <label class="field"><span data-t="Date of birth">Date of birth</span><input id="aDob" type="date"></label>
-            <label class="field"><span data-t="Loan start">Loan start</span><input id="aStart" type="date"><small class="hint" data-t="Blank: today">Blank: today</small></label>
+          <div class="chips" role="radiogroup" aria-label="Calculate age">
+            <button type="button" role="radio" data-agefind="asof" aria-checked="true">As of date</button>
+            <button type="button" role="radio" data-agefind="maturity" aria-checked="false">At loan maturity</button>
           </div>
-          <label class="field"><span data-t="Tenure (months)">Tenure (months)</span><input id="aN" inputmode="numeric" autocomplete="off"><small class="hint" id="aNHint"></small></label>
+          <div class="row2" data-age="asof">
+            <label class="field"><span data-t="Date of birth">Date of birth</span><input id="aDob" type="date"></label>
+            <label class="field"><span>As of date</span><input id="aAt" type="date"></label>
+          </div>
+          <button type="button" class="today-btn" id="aToday">Use today</button>
+          <div data-age="maturity">
+            <div class="row2">
+              <label class="field"><span data-t="Loan start">Loan start</span><input id="aStart" type="date"><small class="hint" data-t="Blank: today">Blank: today</small></label>
+            </div>
+            <label class="field"><span data-t="Tenure (months)">Tenure (months)</span><input id="aN" inputmode="numeric" autocomplete="off"><small class="hint" id="aNHint"></small></label>
+          </div>
           <div class="fin-out" id="out-age" aria-live="polite"></div>
         </div>
 
@@ -1494,7 +1506,7 @@
   // Shown at the foot of Settings. VERSION follows package.json; BUILD goes up with every
   // deploy and must match CACHE in offline.js (calculator-v + BUILD): npm test checks both.
   const VERSION = '2.6.0';
-  const BUILD = 44;
+  const BUILD = 45;
   const MAX_DIGITS = 15;
   const MAX_TOKENS = 120;
   const HIST_KEY = 'calculator-history';
@@ -2845,14 +2857,28 @@
     const t = o.y * 12 + o.m - 1 + k, y = Math.floor(t / 12), m = t % 12 + 1;
     return { y, m, d: Math.min(o.d, daysInMonth(y, m)) };
   }
+  const dateDay = o => Math.floor(Date.UTC(o.y, o.m - 1, o.d) / 86400000);
   // Completed years, months and days from one date to another
   function ageAt(born, at) {
-    let y = at.y - born.y, m = at.m - born.m, d = at.d - born.d;
-    if (d < 0) { m--; d += daysInMonth(at.m === 1 ? at.y - 1 : at.y, at.m === 1 ? 12 : at.m - 1); }
-    if (m < 0) { y--; m += 12; }
+    if (dateKey(at) < dateKey(born)) return { y: 0, m: 0, d: 0 };
+    let y = at.y - born.y;
+    let anniversary = { y: born.y + y, m: born.m, d: Math.min(born.d, daysInMonth(born.y + y, born.m)) };
+    if (dateKey(at) < dateKey(anniversary)) {
+      y--;
+      anniversary = { y: born.y + y, m: born.m, d: Math.min(born.d, daysInMonth(born.y + y, born.m)) };
+    }
+    let m = 0;
+    while (m < 12) {
+      const next = addMonths(anniversary, m + 1);
+      if (dateKey(next) > dateKey(at)) break;
+      m++;
+    }
+    const cursor = addMonths(anniversary, m);
+    const d = dateDay(at) - dateDay(cursor);
     return { y, m, d };
   }
   const ageText = a => plural(a.y, 'year') + (a.m ? ' ' + plural(a.m, 'month') : '');
+  const ageTextFull = a => [a.y ? plural(a.y, 'year') : '', a.m ? plural(a.m, 'month') : '', a.d ? plural(a.d, 'day') : ''].filter(Boolean).join(' ') || '0 days';
   const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
   // Month names from the browser's own list for the language (Common Locale Data), English otherwise
   const monthName = m => {
@@ -3055,6 +3081,17 @@
         rows: [[tl('Principal + interest'), money(v.P + I)], [tl('Basis'), tf('Simple, $1-day year', L('365'))]] };
     }
     if (tab === 'age') {
+      if (opt.ageFind === 'asof') {
+        const dob = isoDate(f.Dob), at = f.At ? isoDate(f.At) : todayDate();
+        if (!f.Dob || !f.At) return { wait: true, waitText: tl('Enter the date of birth and as-of date') };
+        if (!dob || !at || dob.y < 1900) return { error: tl('Dates: pick them from the calendar') };
+        if (dateKey(dob) > dateKey(at)) return { error: tl('The date of birth should be before the as-of date') };
+        if (dateKey(dob) === dateKey(at)) return { label: tl('Age'), main: '0 days', rows: [[tl('Date of birth'), dateText(dob)], [tl('As of date'), dateText(at)]] };
+        const a = ageAt(dob, at);
+        return { label: tl('Age'), main: ageTextFull(a),
+          rows: [[tl('Date of birth'), dateText(dob)], [tl('As of date'), dateText(at)], [tl('Basis'), tf('$1 years, $2 months, $3 days', L(String(a.y)), L(String(a.m)), L(String(a.d)))]],
+          sub: dateText(at) };
+      }
       // Calendar arithmetic only: no age limit is built in, as limits differ by bank and product
       const dob = isoDate(f.Dob), start = f.Start ? isoDate(f.Start) : (opt.today ? isoDate(opt.today) : todayDate());
       if (!f.Dob || v.N === null) return { wait: true };
@@ -3091,12 +3128,13 @@
 
   const FIN_KEY = 'calculator-finance';
   const FIN_INPUTS = { emi: { P: 'fP', E: 'fE', R: 'fR', N: 'fN' }, flat: { R: 'flR', N: 'flN' },
-    days: { P: 'dP', R: 'dR', D: 'dD', From: 'dFrom', To: 'dTo' }, gst: { A: 'gA', G: 'gG' }, age: { Dob: 'aDob', Start: 'aStart', N: 'aN' },
+    days: { P: 'dP', R: 'dR', D: 'dD', From: 'dFrom', To: 'dTo' }, gst: { A: 'gA', G: 'gG' }, age: { Dob: 'aDob', At: 'aAt', Start: 'aStart', N: 'aN' },
     dscr: { L: 'xL', R: 'xR', M: 'xM', N: 'xN', S: 'xS', SC: 'xSC', SY: 'xSY', I: 'xI', C: 'xC', V: 'xV', F: 'xF',
       U1: 'xU1', U2: 'xU2', U3: 'xU3', Dep: 'xDep', T: 'xT', Min: 'xMin', Avg: 'xAvg' } };
-  let fin = { tab: 'emi', find: 'emi', every: 1, dir: 'toReducing', how: 'add', xevery: 1, xmor: 'paid', values: {} };
+  let fin = { tab: 'emi', find: 'emi', ageFind: 'asof', every: 1, dir: 'toReducing', how: 'add', xevery: 1, xmor: 'paid', values: {} };
   try { const s = JSON.parse(localStorage.getItem(FIN_KEY)); if (s && typeof s === 'object') fin = { ...fin, ...s, values: { ...(s.values || {}) } }; } catch (e) {}
   if (!FIN_INPUTS[fin.tab]) fin.tab = 'emi';
+  if (!['asof', 'maturity'].includes(fin.ageFind)) fin.ageFind = 'asof';
   if (!EVERY[fin.every]) fin.every = 1;
   if (!EVERY[fin.xevery]) fin.xevery = 1;
   if (fin.xmor !== 'added') fin.xmor = 'paid';
@@ -3279,6 +3317,9 @@
     finEl.querySelectorAll('[data-how]').forEach(b => checkRadio(b, b.dataset.how === fin.how));
     finEl.querySelectorAll('[data-xevery]').forEach(b => checkRadio(b, Number(b.dataset.xevery) === fin.xevery));
     finEl.querySelectorAll('[data-xmor]').forEach(b => checkRadio(b, b.dataset.xmor === fin.xmor));
+    finEl.querySelectorAll('[data-agefind]').forEach(b => checkRadio(b, b.dataset.agefind === fin.ageFind));
+    finEl.querySelectorAll('[data-age]').forEach(el => { el.hidden = el.dataset.age !== fin.ageFind; });
+    $('aToday').hidden = fin.ageFind !== 'asof';
     // The DSCR form is in English, its hints too
     for (const id of ['xM', 'xN']) { const m = parseIn($(id).value); agriEnglish = true; try { $(id + 'Hint').textContent = Number.isInteger(m) && m >= 12 && m <= 1200 ? years(m) : ''; } finally { agriEnglish = false; } }
     finEl.querySelectorAll('[data-need]').forEach(l => { l.hidden = !l.dataset.need.split(' ').includes(fin.find); });
@@ -3308,6 +3349,12 @@
   finEl.addEventListener('click', e => {
     const b = e.target.closest && e.target.closest('button');
     if (!b) return;
+    if (b.id === 'aToday') {
+      const t = todayDate();
+      $('aAt').value = `${t.y}-${String(t.m).padStart(2, '0')}-${String(t.d).padStart(2, '0')}`;
+      fin.values.aAt = $('aAt').value;
+      saveFin(); renderFinance(); return;
+    }
     if (b.dataset.tab) fin.tab = b.dataset.tab;
     else if (b.dataset.find) fin.find = b.dataset.find;
     else if (b.dataset.every) fin.every = Number(b.dataset.every);
@@ -3315,6 +3362,7 @@
     else if (b.dataset.how) fin.how = b.dataset.how;
     else if (b.dataset.xevery) fin.xevery = Number(b.dataset.xevery);
     else if (b.dataset.xmor) fin.xmor = b.dataset.xmor;
+    else if (b.dataset.agefind) fin.ageFind = b.dataset.agefind;
     else return;
     saveFin(); renderFinance();
   });
@@ -4419,7 +4467,7 @@
     setLakh: on => { lakh = !!on; applyLanguage(); },
     setWords: on => { words = !!on; saveNumerals(); render(); },
     setAmount: on => { amount = !!on; saveNumerals(); render(); renderFinance(); },
-    fin: { FIN, compute: finCompute, parseIn, daysBetween, shareText },
+    fin: { FIN, compute: finCompute, parseIn, daysBetween, ageAt, shareText },
     apr: { compute: lapCompute, NORMS: APR_NORMS, xlsx: { write: xlsxWrite, read: xlsxRead, zip: zipFiles }, book: aprBook, load: aprLoad, refProblem },
     wheel: { KINDS: WHEEL_KINDS, FOR: WHEEL_FOR, every: tenureEvery },
     land: { LAND, REGIONS: LAND_REGIONS, compute: landCompute, weight: weightCompute, yield: yieldCompute, yieldUnits },
