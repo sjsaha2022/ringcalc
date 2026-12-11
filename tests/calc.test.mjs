@@ -910,6 +910,34 @@ describe('instalments every quarter, half-year or year', () => {
   });
 });
 
+describe('age as of a date', () => {
+  const asOf = (Dob, At) => makeCalc().raw.fin.compute('age', { Dob, At }, { ageFind: 'asof' });
+  test('Use today fills the as-of date', () => {
+    const c = makeCalc();
+    c.raw.setMode('fin');
+    const finance = c.el('finance');
+    const tab = c.el('tab-age'), today = c.el('aToday');
+    tab.closest = () => tab;
+    today.closest = () => today;
+    finance.listeners.click.forEach(fn => fn({ target: tab }));
+    finance.listeners.click.forEach(fn => fn({ target: today }));
+    assert.match(c.el('aAt').value, /^\d{4}-\d{2}-\d{2}$/);
+  });
+  test('shows completed years, months and days', () => {
+    const r = asOf('2000-03-15', '2026-12-11');
+    assert.equal(r.main, '26 years 8 months 26 days');
+  });
+  test('handles month ends and leap days', () => {
+    assert.equal(asOf('2000-02-29', '2026-03-01').main, '26 years 1 day');
+    assert.equal(asOf('2000-01-31', '2026-02-28').main, '26 years 1 month');
+  });
+  test('the same date is zero days', () => assert.equal(asOf('2000-03-15', '2000-03-15').main, '0 days'));
+  test('waits for both dates and rejects a later birth date', () => {
+    assert.ok(asOf('', '2026-12-11').wait);
+    assert.match(asOf('2030-01-01', '2026-12-11').error, /before the as-of date/);
+  });
+});
+
 describe('age at the last instalment', () => {
   const age = (f, today = '2026-12-04') => makeCalc().raw.fin.compute('age', { Start: '', ...f }, { today });
   test('born 15 Mar 1966, 60 months from 4 Dec 2026', () => {
