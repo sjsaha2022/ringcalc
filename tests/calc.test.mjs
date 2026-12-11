@@ -912,6 +912,12 @@ describe('instalments every quarter, half-year or year', () => {
 
 describe('age as of a date', () => {
   const asOf = (Dob, At) => makeCalc().raw.fin.compute('age', { Dob, At }, { ageFind: 'asof' });
+  test('the date wheel uses ISO dates and clamps February', () => {
+    const date = makeCalc().raw.wheel.KINDS.date;
+    const pos = date.split('2024-02-29');
+    assert.equal(pos.join(','), '124,1,28');
+    assert.equal(date.join([124, 1, 30]), '2024-02-29');
+  });
   test('Use today fills the as-of date', () => {
     const c = makeCalc();
     c.raw.setMode('fin');
