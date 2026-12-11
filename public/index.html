@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <!-- Content Security Policy: only this page's own scripts and styles may run. Written by tools/csp.mjs (npm run csp) -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-szZm2+VwH4yqQkk/3R0nyRsbHwUmx6Bqt2W3zv0Xfkg=' 'sha256-JpnszldnIsTZ49wV5NgiH4SftEOCdR80f+SeKJ59uZ8='; style-src 'sha256-I6qCP18giHfxUArXubnochoRAf1EI+Z0tthCQ6BjwVM='; img-src 'self' data:; font-src 'self'; connect-src 'self'; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-szZm2+VwH4yqQkk/3R0nyRsbHwUmx6Bqt2W3zv0Xfkg=' 'sha256-wmC++aSiRmylotHSzV2LPzHVzMv024nsHkpOqTzE0dU='; style-src 'sha256-I6qCP18giHfxUArXubnochoRAf1EI+Z0tthCQ6BjwVM='; img-src 'self' data:; font-src 'self'; connect-src 'self'; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
 <title>ringcalc</title>
 <meta name="description" content="A calculator for Indian agri lending and land: harvest-matched EMIs, bigha and katha to acres, crop weights and yields, in English and 12 Indian languages. Works offline and installs to your home screen.">
 <meta name="theme-color" content="#0b0d1a">
@@ -1508,7 +1508,7 @@
   // Shown at the foot of Settings. VERSION follows package.json; BUILD goes up with every
   // deploy and must match CACHE in offline.js (calculator-v + BUILD): npm test checks both.
   const VERSION = '2.6.0';
-  const BUILD = 47;
+  const BUILD = 48;
   const MAX_DIGITS = 15;
   const MAX_TOKENS = 120;
   const HIST_KEY = 'calculator-history';
@@ -1895,6 +1895,31 @@
     'চল্লিশ একচল্লিশ বিয়াল্লিশ তেতাল্লিশ চুয়াল্লিশ পঁয়তাল্লিশ ছেচল্লিশ সাতচল্লিশ আটচল্লিশ ঊনপঞ্চাশ পঞ্চাশ একান্ন বাহান্ন তিপ্পান্ন চুয়ান্ন পঞ্চান্ন ছাপ্পান্ন সাতান্ন আটান্ন ঊনষাট ' +
     'ষাট একষট্টি বাষট্টি তেষট্টি চৌষট্টি পঁয়ষট্টি ছেষট্টি সাতষট্টি আটষট্টি ঊনসত্তর সত্তর একাত্তর বাহাত্তর তিয়াত্তর চুয়াত্তর পঁচাত্তর ছিয়াত্তর সাতাত্তর আটাত্তর ঊনআশি ' +
     'আশি একাশি বিরাশি তিরাশি চুরাশি পঁচাশি ছিয়াশি সাতাশি অষ্টাশি ঊননব্বই নব্বই একানব্বই বিরানব্বই তিরানব্বই চুরানব্বই পঁচানব্বই ছিয়ানব্বই সাতানব্বই আটানব্বই নিরানব্বই').split(' ');
+  const AMOUNT_ONES = {
+    mr: ['शून्य','एक','दोन','तीन','चार','पाच','सहा','सात','आठ','नऊ','दहा','अकरा','बारा','तेरा','चौदा','पंधरा','सोळा','सतरा','अठरा','एकोणीस'],
+    te: ['సున్నా','ఒకటి','రెండు','మూడు','నాలుగు','ఐదు','ఆరు','ఏడు','ఎనిమిది','తొమ్మిది','పది','పదకొండు','పన్నెండు','పదమూడు','పద్నాలుగు','పదిహేను','పదహారు','పదిహేడు','పద్దెనిమిది','పందొమ్మిది'],
+    ta: ['பூஜ்ஜியம்','ஒன்று','இரண்டு','மூன்று','நான்கு','ஐந்து','ஆறு','ஏழு','எட்டு','ஒன்பது','பத்து','பதினொன்று','பன்னிரண்டு','பதின்மூன்று','பதினான்கு','பதினைந்து','பதினாறு','பதினேழு','பதினெட்டு','பத்தொன்பது'],
+    gu: ['શૂન્ય','એક','બે','ત્રણ','ચાર','પાંચ','છ','સાત','આઠ','નવ','દસ','અગિયાર','બાર','તેર','ચૌદ','પંદર','સોળ','સત્તર','અઢાર','ઓગણીસ'],
+    ur: ['صفر','ایک','دو','تین','چار','پانچ','چھ','سات','آٹھ','نو','دس','گیارہ','بارہ','تیرہ','چودہ','پندرہ','سولہ','سترہ','اٹھارہ','انیس'],
+    kn: ['ಶೂನ್ಯ','ಒಂದು','ಎರಡು','ಮೂರು','ನಾಲ್ಕು','ಐದು','ಆರು','ಏಳು','ಎಂಟು','ಒಂಬತ್ತು','ಹತ್ತು','ಹನ್ನೊಂದು','ಹನ್ನೆರಡು','ಹದಿಮೂರು','ಹದಿನಾಲ್ಕು','ಹದಿನೈದು','ಹದಿನಾರು','ಹದಿನೇಳು','ಹದಿನೆಂಟು','ಹತ್ತೊಂಬತ್ತು'],
+    or: ['ଶୂନ୍ୟ','ଏକ','ଦୁଇ','ତିନି','ଚାରି','ପାଞ୍ଚ','ଛଅ','ସାତ','ଆଠ','ନଅ','ଦଶ','ଏଗାର','ବାର','ତେର','ଚୌଦ','ପନ୍ଦର','ଷୋଳ','ସତର','ଅଠର','ଊଣେଇଶ'],
+    ml: ['പൂജ്യം','ഒന്ന്','രണ്ട്','മൂന്ന്','നാലു','അഞ്ച്','ആറ്','ഏഴ്','എട്ട്','ഒമ്പത്','പത്ത്','പതിനൊന്ന്','പന്ത്രണ്ട്','പതിൻമൂന്ന്','പതിനാല്','പതിനഞ്ച്','പതിനാറ്','പതിനേഴ്','പതിനെട്ട്','പത്തൊമ്പത്'],
+    pa: ['ਜ਼ੀਰੋ','ਇੱਕ','ਦੋ','ਤਿੰਨ','ਚਾਰ','ਪੰਜ','ਛੇ','ਸੱਤ','ਅੱਠ','ਨੌ','ਦਸ','ਗਿਆਰਾਂ','ਬਾਰਾਂ','ਤੇਰਾਂ','ਚੌਦਾਂ','ਪੰਦਰਾਂ','ਸੋਲ਼ਾਂ','ਸਤਾਰਾਂ','ਅਠਾਰਾਂ','ਉਣੀ'],
+    as: ['শূন্য','এক','দুই','তিনি','চাৰি','পাঁচ','ছয়','সাত','আঠ','ন','দহ','এঘাৰ','বাৰ','তেৰ','চৈধ্য','পন্ধৰ','ষোল্ল','সতৰ','ওঠৰ','উনী'],
+  };
+  const AMOUNT_TENS = {
+    mr: ['','', 'वीस','तीस','चाळीस','पन्नास','साठ','सत्तर','ऐंशी','नव्वद'],
+    te: ['','', 'ఇరవై','ముప్పై','నలభై','యాభై','అరవై','డెబ్బై','ఎనభై','తొంభై'],
+    ta: ['','', 'இருபது','முப்பது','நாற்பது','ஐம்பது','அறுபது','எழுபது','எண்பது','தொண்ணூறு'],
+    gu: ['','', 'વીસ','ત્રીસ','ચાલીસ','પચાસ','સાઠ','સિત્તેર','એંસી','નેવું'],
+    ur: ['','', 'بیس','تیس','چالیس','پچاس','ساٹھ','ستر','اسی','نوے'],
+    kn: ['','', 'ಇಪ್ಪತ್ತು','ಮೂವತ್ತು','ನಲವತ್ತು','ಐವತ್ತು','ಅರವತ್ತು','ಎಪ್ಪತ್ತು','ಎಂಬತ್ತು','ತೊಂಬತ್ತು'],
+    or: ['','','କୋଡ଼ିଏ','ତିରିଶ','ଚାଳିଶ','ପଚାଶ','ସାଠିଏ','ସତୂରି','ଆଠେଇ','ନବେ'],
+    ml: ['','', 'ഇരുപത്','മുപ്പത്','നാല്പത്','അൻപത്','അറുപത്','എഴുപത്','എൻപത്','തൊണ്ണൂറ്'],
+    pa: ['','', 'ਵੀਹ','ਤੀਹ','ਚਾਲੀ','ਪੰਜਾਹ','ਸੱਠ','ਸਤੱਰ','ਅੱਸੀ','ਨੱਬੇ'],
+    as: ['','', 'বিছ','ত্ৰিছ','চল্লিছ','পঞ্চাছ','ষাঠি','সত্তৰ','আছি','নব্বৈ'],
+  };
+  const twoLocal = (lang, n) => n < 20 ? AMOUNT_ONES[lang][n] : AMOUNT_TENS[lang][Math.floor(n / 10)] + (n % 10 ? ' ' + AMOUNT_ONES[lang][n % 10] : '');
   const EN_ONES = 'Zero One Two Three Four Five Six Seven Eight Nine Ten Eleven Twelve Thirteen Fourteen Fifteen Sixteen Seventeen Eighteen Nineteen'.split(' ');
   const EN_TENS = ['', '', 'Twenty', 'Thirty', 'Forty', 'Fifty', 'Sixty', 'Seventy', 'Eighty', 'Ninety'];
   const AMOUNT = {
@@ -1905,8 +1930,28 @@
       say: (r, p) => (r ? r + (r === 'एक' ? ' रुपया' : ' रुपये') : '') + (r && p ? ' और ' : '') + (p ? p + (p === 'एक' ? ' पैसा' : ' पैसे') : '') + ' मात्र' },
     bn: { two: n => BN_0_99[n], hundred: h => BN_0_99[h] + 'শত', thousand: 'হাজার', lakh: 'লাখ', crore: 'কোটি',
       say: (r, p) => (r ? r + ' টাকা' : '') + (r && p ? ' ' : '') + (p ? p + ' পয়সা' : '') + ' মাত্র' },
+    mr: { two: n => twoLocal('mr', n), hundred: h => twoLocal('mr', h) + ' शंभर', thousand: 'हजार', lakh: 'लाख', crore: 'कोटी',
+      say: (r, p) => (r ? r + ' रुपये' : '') + (r && p ? ' आणि ' : '') + (p ? p + ' पैसे' : '') + ' मात्र' },
+    te: { two: n => twoLocal('te', n), hundred: h => twoLocal('te', h) + ' వందలు', thousand: 'వెయ్యి', lakh: 'లక్ష', crore: 'కోటి',
+      say: (r, p) => (r ? r + ' రూపాయలు' : '') + (r && p ? ' మరియు ' : '') + (p ? p + ' పైసలు' : '') + ' మాత్రమే' },
+    ta: { two: n => twoLocal('ta', n), hundred: h => twoLocal('ta', h) + ' நூறு', thousand: 'ஆயிரம்', lakh: 'இலட்சம்', crore: 'கோடி',
+      say: (r, p) => (r ? r + ' ரூபாய்' : '') + (r && p ? ' மற்றும் ' : '') + (p ? p + ' பைசா' : '') + ' மட்டுமே' },
+    gu: { two: n => twoLocal('gu', n), hundred: h => twoLocal('gu', h) + ' સો', thousand: 'હજાર', lakh: 'લાખ', crore: 'કરોડ',
+      say: (r, p) => (r ? r + ' રૂપિયા' : '') + (r && p ? ' અને ' : '') + (p ? p + ' પૈસા' : '') + ' પૂર્ણ' },
+    ur: { two: n => twoLocal('ur', n), hundred: h => twoLocal('ur', h) + ' سو', thousand: 'ہزار', lakh: 'لاکھ', crore: 'کروڑ',
+      say: (r, p) => (r ? r + ' روپے' : '') + (r && p ? ' اور ' : '') + (p ? p + ' پیسے' : '') + ' صرف' },
+    kn: { two: n => twoLocal('kn', n), hundred: h => twoLocal('kn', h) + ' ನೂರು', thousand: 'ಸಾವಿರ', lakh: 'ಲಕ್ಷ', crore: 'ಕೋಟಿ',
+      say: (r, p) => (r ? r + ' ರೂಪಾಯಿಗಳು' : '') + (r && p ? ' ಮತ್ತು ' : '') + (p ? p + ' ಪೈಸೆಗಳು' : '') + ' ಮಾತ್ರ' },
+    or: { two: n => twoLocal('or', n), hundred: h => twoLocal('or', h) + ' ଶହେ', thousand: 'ହଜାର', lakh: 'ଲକ୍ଷ', crore: 'କୋଟି',
+      say: (r, p) => (r ? r + ' ଟଙ୍କା' : '') + (r && p ? ' ଓ ' : '') + (p ? p + ' ପଇସା' : '') + ' ମାତ୍ର' },
+    ml: { two: n => twoLocal('ml', n), hundred: h => twoLocal('ml', h) + ' നൂறு', thousand: 'ആയിരം', lakh: 'ലക്ഷം', crore: 'കോടി',
+      say: (r, p) => (r ? r + ' രൂപ' : '') + (r && p ? ' ഉം ' : '') + (p ? p + ' പൈസ' : '') + ' മാത്രം' },
+    pa: { two: n => twoLocal('pa', n), hundred: h => twoLocal('pa', h) + ' ਸੌ', thousand: 'ਹਜ਼ਾਰ', lakh: 'ਲੱਖ', crore: 'ਕਰੋੜ',
+      say: (r, p) => (r ? r + ' ਰੁਪਏ' : '') + (r && p ? ' ਅਤੇ ' : '') + (p ? p + ' ਪੈਸੇ' : '') + ' ਸਿਰਫ਼' },
+    as: { two: n => twoLocal('as', n), hundred: h => twoLocal('as', h) + 'শ', thousand: 'হাজাৰ', lakh: 'লাখ', crore: 'কোটি',
+      say: (r, p) => (r ? r + ' টকা' : '') + (r && p ? ' আৰু ' : '') + (p ? p + ' পৈছা' : '') + ' মাত্ৰ' },
   };
-  const amountLang = () => (language.id === 'hi' || language.id === 'bn' ? language.id : 'en');
+  const amountLang = () => (AMOUNT[language.id] ? language.id : 'en');
   // A whole number in lakhs and crores; the number of crores is itself written the same way
   function indianWords(n, A) {
     const out = [];

@@ -654,6 +654,22 @@ describe('amount in words, as on a cheque', () => {
     assert.equal(words('1999=', 'beng').preview, 'এক হাজার নয়শত নিরানব্বই টাকা মাত্র');
     assert.equal(words('0.75=', 'beng').preview, 'পঁচাত্তর পয়সা মাত্র');
   });
+  test('amount words are localized in every Indian language', () => {
+    const cases = [
+      ['mr', 'deva', 'रुपये'], ['te', 'telu', 'రూపాయలు'], ['ta', 'taml', 'ரூபாய்'],
+      ['gu', 'gujr', 'રૂપિયા'], ['ur', 'arabext', 'روپے'], ['kn', 'knda', 'ರೂಪಾಯಿಗಳು'],
+      ['or', 'orya', 'ଟଙ୍କା'], ['ml', 'mlym', 'രൂപ'], ['pa', 'guru', 'ਰੁਪਏ'], ['as', 'beng', 'টকা'],
+    ];
+    for (const [lang, script, currency] of cases) {
+      const c = makeCalc();
+      c.raw.setLanguage(lang, true);
+      c.raw.applyNumerals(script);
+      c.raw.setAmount(true);
+      c.type('1999=');
+      assert.ok(c.preview.includes(currency), `${lang}: ${c.preview}`);
+      assert.equal(c.el('preview').lang, lang);
+    }
+  });
   test('marked with its language for screen readers', () => {
     assert.equal(words('7=', 'beng').el('preview').lang, 'bn');
     assert.equal(words('7=').el('preview').lang, 'en-IN');
