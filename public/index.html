@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <!-- Content Security Policy: only this page's own scripts and styles may run. Written by tools/csp.mjs (npm run csp) -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-szZm2+VwH4yqQkk/3R0nyRsbHwUmx6Bqt2W3zv0Xfkg=' 'sha256-wmC++aSiRmylotHSzV2LPzHVzMv024nsHkpOqTzE0dU='; style-src 'sha256-I6qCP18giHfxUArXubnochoRAf1EI+Z0tthCQ6BjwVM='; img-src 'self' data:; font-src 'self'; connect-src 'self'; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-szZm2+VwH4yqQkk/3R0nyRsbHwUmx6Bqt2W3zv0Xfkg=' 'sha256-8/Kru4YvsWwnWAVAibjlrcJXQgX1++FGr3j3mrIzMc4='; style-src 'sha256-I6qCP18giHfxUArXubnochoRAf1EI+Z0tthCQ6BjwVM='; img-src 'self' data:; font-src 'self'; connect-src 'self'; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
 <title>ringcalc</title>
 <meta name="description" content="A calculator for Indian agri lending and land: harvest-matched EMIs, bigha and katha to acres, crop weights and yields, in English and 12 Indian languages. Works offline and installs to your home screen.">
 <meta name="theme-color" content="#0b0d1a">
@@ -1508,7 +1508,7 @@
   // Shown at the foot of Settings. VERSION follows package.json; BUILD goes up with every
   // deploy and must match CACHE in offline.js (calculator-v + BUILD): npm test checks both.
   const VERSION = '2.6.0';
-  const BUILD = 48;
+  const BUILD = 49;
   const MAX_DIGITS = 15;
   const MAX_TOKENS = 120;
   const HIST_KEY = 'calculator-history';
@@ -1599,19 +1599,99 @@
   const SCRIPT_LANG = { deva: 'hi', beng: 'bn', gujr: 'gu', telu: 'te', guru: 'pa', knda: 'kn', orya: 'or', mlym: 'ml', taml: 'ta', arabext: 'ur' };
   // The mode names (Basic, Scientific, Finance, Agri) in each language
   const MODE_NAMES = {
-    hi: ['सामान्य', 'वैज्ञानिक', 'वित्तीय', 'कृषि'],
-    bn: ['সাধারণ', 'বৈজ্ঞানিক', 'আর্থিক', 'কৃষি'],
-    mr: ['साधा', 'शास्त्रीय', 'आर्थिक', 'कृषी'],
-    te: ['సాధారణ', 'శాస్త్రీయ', 'ఆర్థిక', 'వ్యవసాయం'],
-    ta: ['அடிப்படை', 'அறிவியல்', 'நிதி', 'வேளாண்மை'],
-    gu: ['સામાન્ય', 'વૈજ્ઞાનિક', 'નાણાકીય', 'કૃષિ'],
-    ur: ['بنیادی', 'سائنسی', 'مالیاتی', 'زراعت'],
-    kn: ['ಸಾಮಾನ್ಯ', 'ವೈಜ್ಞಾನಿಕ', 'ಆರ್ಥಿಕ', 'ಕೃಷಿ'],
-    or: ['ସାଧାରଣ', 'ବୈଜ୍ଞାନିକ', 'ଆର୍ଥିକ', 'କୃଷି'],
-    ml: ['സാധാരണ', 'ശാസ്ത്രീയ', 'സാമ്പത്തിക', 'കൃഷി'],
-    pa: ['ਸਧਾਰਨ', 'ਵਿਗਿਆਨਕ', 'ਵਿੱਤੀ', 'ਖੇਤੀ'],
-    as: ['সাধাৰণ', 'বৈজ্ঞানিক', 'বিত্তীয়', 'কৃষি'],
+    hi: ['सामान्य', 'वैज्ञानिक', 'वित्तीय', 'कृषि', 'मूल्यांकन'],
+    bn: ['সাধারণ', 'বৈজ্ঞানিক', 'আর্থিক', 'কৃষি', 'মূল্যায়ন'],
+    mr: ['साधा', 'शास्त्रीय', 'आर्थिक', 'कृषी', 'मूल्यमापन'],
+    te: ['సాధారణ', 'శాస్త్రీయ', 'ఆర్థిక', 'వ్యవసాయం', 'మూల్యాంకనం'],
+    ta: ['அடிப்படை', 'அறிவியல்', 'நிதி', 'வேளாண்மை', 'மதிப்பீடு'],
+    gu: ['સામાન્ય', 'વૈજ્ઞાનિક', 'નાણાકીય', 'કૃષિ', 'મૂલ્યાંકન'],
+    ur: ['بنیادی', 'سائنسی', 'مالیاتی', 'زراعت', 'تشخیص'],
+    kn: ['ಸಾಮಾನ್ಯ', 'ವೈಜ್ಞಾನಿಕ', 'ಆರ್ಥಿಕ', 'ಕೃಷಿ', 'ಮೌಲ್ಯಮಾಪನ'],
+    or: ['ସାଧାରଣ', 'ବୈଜ୍ଞାନିକ', 'ଆର୍ଥିକ', 'କୃଷି', 'ମୂଲ୍ୟାଙ୍କନ'],
+    ml: ['സാധారణ', 'ശാസ്ത്രീയ', 'സാമ്പത്തിക', 'കൃഷി', 'വിലയിരുത്തൽ'],
+    pa: ['ਸਧਾਰਨ', 'ਵਿਗਿਆਨਕ', 'ਵਿੱਤੀ', 'ਖੇਤੀ', 'ਮੁਲਾਂਕਣ'],
+    as: ['সাধাৰণ', 'বৈজ্ঞানিক', 'বিত্তীয়', 'কৃষি', 'মূল্যায়ন'],
   };
+  const APR_TEXT = {
+    hi: {
+      'Loan against property: indicative eligibility': 'संपत्ति के बदले ऋण: संकेतक पात्रता',
+      'An indicative range before a file is appraised. Not a sanction or an in-principle approval. A case is not kept on this phone unless you export it.': 'फ़ाइल के मूल्यांकन से पहले एक संकेतक सीमा। यह स्वीकृति या सैद्धांतिक मंज़ूरी नहीं है। फ़ाइल इस फोन पर तब तक नहीं रहती, जब तक आप उसे निर्यात न करें।',
+      'Case reference': 'केस संदर्भ', 'New case': 'नया केस', 'Open file': 'फ़ाइल खोलें', 'Export to Excel': 'Excel में निर्यात',
+      'Bank norms': 'बैंक मानदंड', 'Set once: kept on this phone, and used for every case.': 'एक बार सेट करें: इस फोन पर रखा जाता है और हर केस में उपयोग होता है।',
+      'FOIR, age and tenure': 'FOIR, उम्र और अवधि', 'Highest FOIR (% of income)': 'अधिकतम FOIR (% आय)',
+      'Age at maturity needing a caveat': 'मaturity पर उम्र जब चेतावनी चाहिए', 'Longest tenure for this loan (months)': 'इस ऋण की अधिकतम अवधि (महीने)',
+      'Crops': 'फसलें', 'Crop 1': 'फसल 1', 'Crop 2': 'फसल 2', 'Crop 3': 'फसल 3',
+      'Season': 'मौसम', 'Area (acres)': 'क्षेत्रफल (एकड़)', 'SoF (₹/acre)': 'स्केल ऑफ फाइनेंस (₹/एकड़)',
+      'Cost (₹/acre)': 'लागत (₹/एकड़)', 'Price (₹/q)': 'दर (₹/क्विंटल)',
+      'Yield (q/acre)': 'उत्पादन (क्विंटल/एकड़)', 'District yield (q/acre)': 'जिला उत्पादन (क्विंटल/एकड़)',
+      '+ Add a crop': '+ फसल जोड़ें', 'Other income': 'अन्य आय', 'Income': 'आय', 'As declared': 'घोषित', 'Verified': 'सत्यापित',
+      'Spending and debts': 'खर्च और कर्ज', 'Household spending (₹)': 'घर का खर्च (₹)',
+      'EMIs now, not MFI (₹)': 'वर्तमान EMI, MFI छोड़कर (₹)', 'MFI EMIs (₹)': 'MFI EMI (₹)',
+      'EMIs this loan closes (₹)': 'यह ऋण जिन EMI को बंद करता है (₹)', 'Loan': 'ऋण',
+      'Amount asked (₹)': 'मांगी गई राशि (₹)', 'Interest (% a year)': 'ब्याज (% प्रति वर्ष)',
+      'Tenure (months)': 'अवधि (महीने)', 'Age (years)': 'उम्र (वर्ष)', 'Instalment every': 'किस्त हर',
+      'Month': 'महीना', 'Quarter': 'तिमाही', 'Half-year': 'छमाही', 'Property': 'संपत्ति',
+      'Gram Panchayat': ' ग्राम पंचायत', 'Town': 'नगर', 'Farm land': 'खेत की भूमि',
+      'Market value (₹)': 'बाजार मूल्य (₹)', 'Distress value (₹)': 'दुर्बलता मूल्य (₹)',
+      'Existing charge (₹)': 'मौजूदा भार (₹)', 'LTV (%)': 'LTV (%)', 'Value from': 'मूल्य स्रोत',
+      "Customer's estimate": 'ग्राहक का अनुमान', "Valuer's report": 'मूल्यांकक की रिपोर्ट',
+      'Indicative eligibility': 'संकेतक पात्रता', 'Not eligible': 'पात्र नहीं',
+      'Income a year, as declared': 'प्रति वर्ष आय, घोषित', 'Checked at': 'जांच राशि',
+      'Income can fall by': 'आय में गिरावट', 'Tenure': 'अवधि', 'Age at maturity': 'मaturity पर उम्र',
+      'Options by tenure': 'अवधि के अनुसार विकल्प', 'Share': 'साझा करें',
+      'tap to see': 'देखने के लिए टैप करें', 'Not set yet': 'अभी सेट नहीं',
+      'Amount (₹ lakh)': 'राशि (₹ लाख)', 'EMI (₹)': 'EMI (₹)',
+      'Instalment (₹)': 'किस्त (₹)', 'Interest (₹ lakh)': 'ब्याज (₹ लाख)',
+      'Age at end': 'अंत में उम्र', 'Income can fall': 'आय घट सकती है',
+      'From crops': 'फसलों से', 'Documented': 'दस्तावेज़ीकृत',
+      'Upper end: on income': 'ऊपरी सीमा: आय से', 'Upper end: on LTV': 'ऊपरी सीमा: LTV से',
+      'Upper end: on documented share': 'ऊपरी सीमा: दस्तावेज़ीकृत आय से',
+      'Lower end: on income': 'निचली सीमा: आय से', 'Lower end: on LTV': 'निचली सीमा: LTV से',
+      'Lower end: on documented share': 'निचली सीमा: दस्तावेज़ीकृत आय से'
+    },
+    te: {
+      'Loan against property: indicative eligibility': 'ఆస్తిపై రుణం: సూచక అర్హత',
+      'New case': 'కొత్త కేసు', 'Open file': 'ఫైల్ తెరవండి', 'Export to Excel': 'Excelకు ఎగుమతి',
+      'Bank norms': 'బ్యాంక్ నియమాలు', 'Crops': 'పంటలు', 'Crop 1': 'పంట 1', 'Crop 2': 'పంట 2', 'Crop 3': 'పంట 3',
+      'Season': 'సీజన్', 'Area (acres)': 'విస్తీర్ణం (ఎకరాలు)', 'Income': 'ఆదాయం', 'As declared': 'ప్రకటించిన విధంగా', 'Verified': 'ధృవీకరించినది',
+      'Loan': 'రుణం', 'Property': 'ఆస్తి', 'Gram Panchayat': 'గ్రామ పంచాయతీ', 'Town': 'పట్టణం', 'Farm land': 'వ్యవసాయ భూమి',
+      'Month': 'నెల', 'Quarter': 'త్రైమాసికం', 'Half-year': 'అర్ధ సంవత్సరం', 'Not eligible': 'అర్హత లేదు', 'Indicative eligibility': 'సూచక అర్హత',
+      'Share': 'షేర్ చేయండి'
+    },
+    ta: {
+      'Loan against property: indicative eligibility': 'சொத்துக்கு எதிரான கடன்: சுருக்கத் தகுதி',
+      'New case': 'புதிய கோப்பு', 'Open file': 'கோப்பை திற', 'Export to Excel': 'Excelக்கு ஏற்று',
+      'Bank norms': 'வங்கி விதிகள்', 'Crops': 'பயிர்கள்', 'Crop 1': 'பயிர் 1', 'Crop 2': 'பயிர் 2', 'Crop 3': 'பயிர் 3',
+      'Season': 'பருவம்', 'Area (acres)': 'பரப்பு (எக்கர்)', 'Income': 'வருமானம்', 'As declared': 'அறிவித்தது', 'Verified': 'சரிபார்க்கப்பட்டது',
+      'Loan': 'கடன்', 'Property': 'சொத்து', 'Gram Panchayat': 'கிராம ஊராட்சி', 'Town': 'நகரம்', 'Farm land': 'விவசாய நிலம்',
+      'Month': 'மாதம்', 'Quarter': 'காலாண்டு', 'Half-year': 'அரையாண்டு', 'Not eligible': 'தகுதி இல்லை', 'Indicative eligibility': 'சுருக்கத் தகுதி',
+      'Share': 'பகிர்'
+    },
+    gu: {
+      'Loan against property: indicative eligibility': 'મિલકત સામે લોન: సూచક पात्रતા',
+      'New case': 'નવો કેસ', 'Open file': 'ફાઇલ ખોલો', 'Export to Excel': 'Excelમાં નિકાસ',
+      'Bank norms': 'બૅન્કના નિયમો', 'Crops': 'પાકો', 'Crop 1': 'પાક 1', 'Crop 2': 'પાક 2', 'Crop 3': 'પાક 3',
+      'Season': 'મોસમ', 'Area (acres)': 'વિસ્તાર (એકર)', 'Income': 'આવક', 'As declared': 'જણાવ્યા મુજબ', 'Verified': 'ચકાસેલું',
+      'Loan': 'લોન', 'Property': 'મિલકત', 'Gram Panchayat': 'ગ્રામ પંચાયત', 'Town': 'ટાઉન', 'Farm land': 'ખેતર',
+      'Month': 'મહિનો', 'Quarter': 'ત્રિમાસિક', 'Half-year': 'અર્ધવર્ષ', 'Not eligible': 'પાત્ર નથી', 'Indicative eligibility': 'સૂચક पात्रता',
+      'Share': 'શેર કરો'
+    },
+    ur: {
+      'Loan against property: indicative eligibility': 'جائیداد کے بدلے قرض: ابتدائی اہلیت',
+      'New case': 'نیا کیس', 'Open file': 'فائل کھولیں', 'Export to Excel': 'Excel میں برآمد',
+      'Bank norms': 'بینک کے اصول', 'Crops': 'فصلیں', 'Income': 'آمدنی', 'As declared': 'اعلان شدہ', 'Verified': 'تصدیق شدہ',
+      'Loan': 'قرض', 'Property': 'جائیداد', 'Gram Panchayat': 'گرام پنچایت', 'Town': 'ٹاؤن', 'Farm land': 'زرعی زمین',
+      'Month': 'مہینہ', 'Quarter': 'سہ ماہی', 'Half-year': 'نصف سال', 'Not eligible': 'اہل نہیں', 'Indicative eligibility': 'ابتدائی اہلیت',
+      'Share': 'شیئر'
+    },
+    kn: { 'Loan against property: indicative eligibility': 'ಆಸ್ತಿ ವಿರुद्ध ಸಾಲ: ಸೂಚಕ ಅರ್ಹತೆ', 'New case': 'ಹೊಸ ಪ್ರಕರಣ', 'Open file': 'ಫೈಲ್ ತೆರೆಯಿರಿ', 'Export to Excel': 'Excelಗೆ ರಫ್ತು', 'Bank norms': 'ಬ್ಯಾಂಕ್ ನಿಯಮಗಳು', 'Crops': 'ಬೆಳೆಗಳು', 'Income': 'ಆದಾಯ', 'Loan': 'ಸಾಲ', 'Property': 'ಆಸ್ತಿ', 'Not eligible': 'ಅರ್ಹತೆ ಇಲ್ಲ', 'Indicative eligibility': 'ಸೂಚಕ ಅರ್ಹತೆ', 'Share': 'ಹಂಚಿ' },
+    or: { 'Loan against property: indicative eligibility': 'ସମ୍ପତ୍ତି ଉପରେ ଋଣ: ସୂଚକ ଯୋଗ୍ୟତା', 'New case': 'ନୂଆ କେସ୍', 'Open file': 'ଫାଇଲ୍ ଖୋଲନ୍ତୁ', 'Export to Excel': 'Excelକୁ ରପ୍ତାନି', 'Bank norms': 'ବ୍ୟାଙ୍କ ନିୟମ', 'Crops': 'ଫସଲ', 'Income': 'ଆୟ', 'Loan': 'ଋଣ', 'Property': 'ସମ୍ପତ୍ତି', 'Not eligible': 'ଯୋଗ୍ୟ ନୁହେଁ', 'Indicative eligibility': 'ସୂଚକ ଯୋଗ୍ୟତା', 'Share': 'ସେୟାର୍' },
+    ml: { 'Loan against property: indicative eligibility': 'സ്വത്തിനെതിരായ വായ്പ: സൂചക യോഗ്യത', 'New case': 'പുതിയ കേസ്', 'Open file': 'ഫയൽ തുറക്കുക', 'Export to Excel': 'Excelへ എക്സ്പോർട്ട്', 'Bank norms': 'ബാങ്ക് നിയമങ്ങൾ', 'Crops': 'വിളകൾ', 'Income': 'വരുമാനം', 'Loan': 'വായ്പ', 'Property': 'സ്വത്ത്', 'Not eligible': 'യോഗ്യതയില്ല', 'Indicative eligibility': 'സൂചക യോഗ്യത', 'Share': 'പങ്കിടുക' },
+    pa: { 'Loan against property: indicative eligibility': 'ਜਾਇਦਾਦ ਬਦਲੇ ਲੋਨ: ਸੰਕੇਤਕ ਯੋਗਤਾ', 'New case': 'ਨਵਾਂ ਕੇਸ', 'Open file': 'ਫਾਈਲ ਖੋਲ੍ਹੋ', 'Export to Excel': 'Excel ਵਿੱਚ ਨਿਰਯਾਤ', 'Bank norms': 'ਬੈਂਕ ਨਿਯਮ', 'Crops': 'ਫਸਲਾਂ', 'Income': 'ਆਮਦਨ', 'Loan': 'ਲੋਨ', 'Property': 'ਜਾਇਦਾਦ', 'Not eligible': 'ਯੋਗ ਨਹੀਂ', 'Indicative eligibility': 'ਸੰਕੇਤਕ ਯੋਗਤਾ', 'Share': 'ਸਾਂਝਾ ਕਰੋ' },
+    as: { 'Loan against property: indicative eligibility': 'সম্পত্তিৰ বিপৰীতে ঋণ: সূচক যোগ্যতা', 'New case': 'নতুন কেছ', 'Open file': 'ফাইল খোলক', 'Export to Excel': 'Excelত ৰপ্তানি', 'Bank norms': 'বেঙ্কৰ নিয়ম', 'Crops': 'শস্য', 'Income': 'আয়', 'Loan': 'ঋণ', 'Property': 'সম্পত্তি', 'Not eligible': 'যোগ্য নহয়', 'Indicative eligibility': 'সূচক যোগ্যতা', 'Share': 'শ্বেয়াৰ' },
+    mr: { 'Loan against property: indicative eligibility': 'मालमत्तेच्या गहाणावर कर्ज: सूचक पात्रता', 'New case': 'नवीन केस', 'Open file': 'फाइल उघडा', 'Export to Excel': 'Excel मध्ये निर्यात', 'Bank norms': 'बँक नियम', 'Crops': 'पिके', 'Income': 'उत्पन्न', 'Loan': 'कर्ज', 'Property': 'मालमत्ता', 'Not eligible': 'पात्र नाही', 'Indicative eligibility': 'सूचक पात्रता', 'Share': 'शेअर करा' },
+  };
+  const tlApr = key => (APR_TEXT[language.id] && APR_TEXT[language.id][key]) || key;
   NUMERALS.forEach(n => {
     n.digits = n.digits ? [...n.digits] : Array.from({ length: 10 }, (_, d) => String.fromCodePoint(n.zero + d));
     n.dec = n.dec || '.'; n.grp = n.grp || ',';
@@ -2719,7 +2799,6 @@
     // The mode names in the language
     const names = MODE_NAMES[language.id] || ['Basic', 'Scientific', 'Finance', 'Agri'];
     const lang = MODE_NAMES[language.id] ? language.id : '';
-    // Appraise is in English in every language
     document.querySelectorAll('#modeSelect option').forEach(o => { const own = names[MODES.indexOf(o.value)]; o.textContent = own || 'Appraise'; o.lang = own ? lang : 'en'; });
     $('modeSelect').lang = lang;
     saveNumerals();
@@ -3268,10 +3347,10 @@
   // Appraise: the options by tenure, open from the start, as sales asks about them first
   const lakhs = x => fmtRaw((x / 1e5).toFixed(2));
   function lapTableEl(opts, p) {
-    const d = mk('details', 'sched'), sum = mk('summary', '', 'Options by tenure');
+    const d = mk('details', 'sched'), sum = mk('summary', '', tlApr('Options by tenure'));
     d.open = true; d.append(sum);
     const wrap = mk('div', 'sched-wrap'), t = mk('table'), head = mk('tr');
-    ['Tenure', 'Amount (₹ lakh)', p === 1 ? 'EMI (₹)' : 'Instalment (₹)', 'Interest (₹ lakh)', 'Age at end', 'Income can fall'].forEach(k => { const th = mk('th', '', k); th.scope = 'col'; head.append(th); });
+    ['Tenure', 'Amount (₹ lakh)', p === 1 ? 'EMI (₹)' : 'Instalment (₹)', 'Interest (₹ lakh)', 'Age at end', 'Income can fall'].forEach(k => { const th = mk('th', '', tlApr(k)); th.scope = 'col'; head.append(th); });
     const thead = mk('thead'), body = mk('tbody');
     thead.append(head);
     opts.forEach(o => {
@@ -3781,14 +3860,46 @@
     numerals = { ...NUMERALS[0], indian: keep.indian };
     try { return fn(); } finally { numerals = keep; }
   }
+  function localizeAppraise() {
+    const root = $('appraise');
+    root.lang = language.id;
+    root.dir = language.rtl ? 'rtl' : 'ltr';
+    root.querySelectorAll('*').forEach(el => {
+      el.childNodes.forEach(node => {
+        if (node.nodeType === 3) {
+          const key = node.textContent.trim();
+          if (key && tlApr(key) !== key) node.textContent = node.textContent.replace(key, tlApr(key));
+        }
+      });
+      if (el.tagName === 'OPTION') {
+        const key = el.textContent.trim();
+        if (key && tlApr(key) !== key) el.textContent = tlApr(key);
+      }
+      if (el.placeholder) el.placeholder = el.placeholder && tlApr(el.placeholder) !== el.placeholder ? tlApr(el.placeholder) : el.placeholder;
+      if (el.getAttribute && el.getAttribute('aria-label')) {
+        const key = el.getAttribute('aria-label');
+        if (tlApr(key) !== key) el.setAttribute('aria-label', tlApr(key));
+      }
+    });
+  }
+  function localizeAprResult(r) {
+    if (!r) return r;
+    const text = v => typeof v === 'string' ? tlApr(v) : v;
+    const out = { ...r };
+    for (const k of ['label', 'main', 'sub', 'error', 'waitText', 'note']) if (out[k] != null) out[k] = text(out[k]);
+    if (out.rows) out.rows = out.rows.map(([k, v]) => [text(k), text(v)]);
+    if (out.flags) out.flags = out.flags.map(text);
+    if (out.bridge) out.bridge = out.bridge.map(text);
+    return out;
+  }
   function renderAppraise() {
+    localizeAppraise();
     aprEl.querySelectorAll('[data-aevery]').forEach(b => checkRadio(b, Number(b.dataset.aevery) === apr.every));
     aprEl.querySelectorAll('[data-aprop]').forEach(b => checkRadio(b, b.dataset.aprop === apr.prop));
     aprEl.querySelectorAll('[data-aincome]').forEach(b => checkRadio(b, b.dataset.aincome === apr.income));
     aprEl.querySelectorAll('[data-avalue]').forEach(b => checkRadio(b, b.dataset.avalue === apr.value));
     const f = {}; for (const [k, id] of Object.entries(APR_INPUTS)) f[k] = $(id).value;
     for (const i of [2, 3]) f['L' + i] = apr.ltv[f['T' + i] || 'gp'] || '';
-    agriEnglish = true;
     try {
       withLatn(() => {
       const n = parseIn($('qN').value);
@@ -3796,14 +3907,14 @@
       const mx = parseIn($('qMaxN').value);
       $('qMaxNHint').textContent = Number.isInteger(mx) && mx >= 12 && mx <= 1200 ? years(mx) : '';
       });
-      const r = withLatn(() => { const x = lapCompute(f, apr); showResult($('out-lap'), x); return x; });
+      const r = withLatn(() => { const x = lapCompute(f, apr); const lx = localizeAprResult(x); showResult($('out-lap'), lx); return lx; });
       // The answer stays in sight at the foot of the screen while the form is filled in
       const peek = $('qPeek');
       peek.hidden = !r.main;
-      if (r.main) { peek.textContent = ''; peek.append(mk('span', '', r.main), mk('small', '', `${r.sub} · tap to see`)); }
+      if (r.main) { peek.textContent = ''; peek.append(mk('span', '', r.main), mk('small', '', `${r.sub} · ${tlApr('tap to see')}`)); }
       // The norms, in a line, on the closed box
       const n = apr.norms, l = apr.ltv;
-      $('qNormsSum').textContent = n.qFoir ? `FOIR ${n.qFoir}% · LTV ${l.gp || '–'}/${l.town || '–'}/${l.agri || '–'}` : 'Not set yet';
+      $('qNormsSum').textContent = n.qFoir ? `FOIR ${n.qFoir}% · LTV ${l.gp || '–'}/${l.town || '–'}/${l.agri || '–'}` : tlApr('Not set yet');
     } finally { agriEnglish = false; }
   }
   aprEl.addEventListener('input', e => {

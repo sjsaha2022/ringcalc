@@ -575,12 +575,12 @@ describe('Basic / Scientific switch in the chosen script\'s language', () => {
   test('English with Western digits', () => assert.deepEqual(makeCalc().modeLabels, ['Basic', 'Scientific', 'Finance', 'Agri', 'Appraise']));
   test('Bengali digits: Bengali words, marked as Bengali', () => {
     const c = makeCalc(); c.raw.applyNumerals('beng');
-    assert.deepEqual(c.modeLabels, ['সাধারণ', 'বৈজ্ঞানিক', 'আর্থিক', 'কৃষি', 'Appraise']);
+    assert.deepEqual(c.modeLabels, ['সাধারণ', 'বৈজ্ঞানিক', 'আর্থিক', 'কৃষি', 'মূল্যায়ন']);
     assert.equal(c.modeLang, 'bn');
   });
   test('Devanagari digits: Hindi words', () => {
     const c = makeCalc(); c.raw.applyNumerals('deva');
-    assert.deepEqual(c.modeLabels, ['सामान्य', 'वैज्ञानिक', 'वित्तीय', 'कृषि', 'Appraise']);
+    assert.deepEqual(c.modeLabels, ['सामान्य', 'वैज्ञानिक', 'वित्तीय', 'कृषि', 'मूल्यांकन']);
   });
   test('back to English when Western digits are chosen again', () => {
     const c = makeCalc(); c.raw.applyNumerals('taml'); c.raw.applyNumerals('latn');
@@ -589,16 +589,16 @@ describe('Basic / Scientific switch in the chosen script\'s language', () => {
   });
   test('a saved script shows its words from the start', () => {
     const saved = { 'calculator-numerals': JSON.stringify({ id: 'gujr' }) };
-    assert.deepEqual(makeCalc({ saved }).modeLabels, ['સામાન્ય', 'વૈજ્ઞાનિક', 'નાણાકીય', 'કૃષિ', 'Appraise']);
+    assert.deepEqual(makeCalc({ saved }).modeLabels, ['સામાન્ય', 'વૈજ્ઞાનિક', 'નાણાકીય', 'કૃષિ', 'મૂલ્યાંકન']);
   });
   test('Hindi words with Western digits', () => {
     const c = makeCalc(); c.raw.setLanguage('hi', false);
-    assert.deepEqual(c.modeLabels.join(), 'सामान्य,वैज्ञानिक,वित्तीय,कृषि,Appraise');
+    assert.deepEqual(c.modeLabels.join(), 'सामान्य,वैज्ञानिक,वित्तीय,कृषि,मूल्यांकन');
     assert.equal(c.modeLang, 'hi');
   });
-  test('Urdu mode names; Appraise stays in English', () => {
+  test('Urdu mode names include vernacular Appraise', () => {
     const c = makeCalc(); c.raw.setLanguage('ur');
-    assert.deepEqual(c.modeLabels.join(), 'بنیادی,سائنسی,مالیاتی,زراعت,Appraise');
+    assert.deepEqual(c.modeLabels.join(), 'بنیادی,سائنسی,مالیاتی,زراعت,تشخیص');
   });
 });
 
@@ -1443,6 +1443,14 @@ describe('DSCR for a project loan (AIF)', () => {
 describe('Appraise: indicative eligibility for a loan against property', () => {
   const { compute } = makeCalc().raw.apr;
   const { FIN, shareText } = makeCalc().raw.fin;
+  test('Hindi Appraise uses vernacular labels and the Hindi result frame', () => {
+    const c = makeCalc();
+    c.raw.setLanguage('hi', false);
+    c.raw.setMode('apr');
+    assert.equal(c.el('appraise').lang, 'hi');
+    assert.ok(readFileSync(new URL('../public/index.html', import.meta.url), 'utf8')
+      .includes('संपत्ति के बदले ऋण: संकेतक पात्रता'));
+  });
   // Two crops (one with a district yield), dairy, wages; a KCC, an EMI and an MFI loan
   const base = { A1: '3', Y1: '22', B1: '20', P1: '2200', C1: '18000', A2: '2', Y2: '100', P2: '1000', C2: '60000',
     Al: '60000', Ot: '120000', Hh: '12000', Emi: '3000', Mfi: '2000', Kcc: '100000', KccR: '7',

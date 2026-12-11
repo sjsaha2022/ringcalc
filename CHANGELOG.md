@@ -17,6 +17,7 @@ Add each change under **Unreleased** as you make it. When you release, rename th
 - Date boxes in the age calculator now use the same metallic scroll wheels as the other calculator inputs.
 - Date boxes hide the browser calendar icon so only the app's metallic scroll control is shown.
 - Amount in words is now localized in all 12 Indian languages.
+- Appraise mode names and major form/result labels now follow the selected vernacular language.
 
 ## [2.6.0] - 2026-12-05
 
