@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <!-- Content Security Policy: only this page's own scripts and styles may run. Written by tools/csp.mjs (npm run csp) -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-szZm2+VwH4yqQkk/3R0nyRsbHwUmx6Bqt2W3zv0Xfkg=' 'sha256-SjaDEzAKFReSuEgF4pjKuxUotCOKJvKfaVR2Z/hwFVg='; style-src 'sha256-z5Bwgi1mD0SVjA3BluQC/mF2TGpxewDo8qvKuUSz2UU='; img-src 'self' data:; font-src 'self'; connect-src 'self'; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-szZm2+VwH4yqQkk/3R0nyRsbHwUmx6Bqt2W3zv0Xfkg=' 'sha256-42xqWtnTlQoqLNjfGloOARRfn+ePlEWo0AbxFOjZvO0='; style-src 'sha256-z5Bwgi1mD0SVjA3BluQC/mF2TGpxewDo8qvKuUSz2UU='; img-src 'self' data:; font-src 'self'; connect-src 'self'; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
 <title>ringcalc</title>
 <meta name="description" content="A calculator for Indian agri lending and land: harvest-matched EMIs, bigha and katha to acres, crop weights and yields, in English and 12 Indian languages. Works offline and installs to your home screen.">
 <meta name="theme-color" content="#0b0d1a">
@@ -1506,7 +1506,7 @@
   // Shown at the foot of Settings. VERSION follows package.json; BUILD goes up with every
   // deploy and must match CACHE in offline.js (calculator-v + BUILD): npm test checks both.
   const VERSION = '2.6.0';
-  const BUILD = 45;
+  const BUILD = 46;
   const MAX_DIGITS = 15;
   const MAX_TOKENS = 120;
   const HIST_KEY = 'calculator-history';
@@ -4260,6 +4260,20 @@
   // parts: wheels ({ n, fmt, head }) and fixed signs between them ({ sep }). split turns a value
   // into one position per wheel; join turns positions back into a value, keeping what's hidden.
   const WHEEL_KINDS = {
+    date: {
+      parts: () => [{ n: 201, fmt: i => L(String(1900 + i)), head: '' },
+        { n: 12, fmt: i => monthName(i + 1), head: '', words: true },
+        { n: 31, fmt: i => L(String(i + 1)), head: '' }],
+      split: v => {
+        const d = isoDate(v) || todayDate();
+        return [Math.max(0, Math.min(200, d.y - 1900)), d.m - 1, Math.max(0, Math.min(30, d.d - 1))];
+      },
+      join: p => {
+        const y = 1900 + p[0], m = p[1] + 1;
+        const d = Math.min(p[2] + 1, daysInMonth(y, m));
+        return `${y}-${String(m).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
+      },
+    },
     money: {
       parts: () => [{ n: 1000, fmt: String, head: unitName(1) }, { sep: ',' }, { n: 100, fmt: zeros(2), head: unitName(0) }, { sep: ',' },
         { n: 100, fmt: zeros(2), head: thousandName() }, { sep: ',' }, { n: 1000, fmt: zeros(3), head: '' }],
@@ -4309,6 +4323,7 @@
   const WHEEL_FOR = {
     fP: 'money', fE: 'money', dP: 'money', gA: 'money', fR: 'pct', flR: 'pct', dR: 'pct',
     fN: 'months', flN: 'months', aN: 'months', dD: 'days', gG: 'gst',
+    aDob: 'date', aAt: 'date', aStart: 'date',
     xL: 'money', xSC: 'money', xI: 'money', xF: 'money', xDep: 'money', xR: 'pct', xS: 'pct', xV: 'pct', xU1: 'pct', xU2: 'pct', xU3: 'pct', xT: 'pct',
     xM: 'months', xN: 'months', xC: 'months',
     lcB: 'big', wV: 'big', yV: 'big', lcK: 'dec', lcC: 'dec', lM: 'dec', lU0: 'dec', lU1: 'dec', lU2: 'dec', lA: 'dec', lD: 'dec',
@@ -4319,7 +4334,7 @@
   // Turning the decimal comma on or off rewrites every filled box in the new style, so a saved
   // 8.5 stays 8.5 rather than being read again as 85.
   function setCommaTo(on) {
-    const ids = [...Object.values(FIN_INPUTS).flatMap(o => Object.values(o)), ...LAND_INPUTS].filter(id => !/^(dFrom|dTo|aDob|aStart)$/.test(id));
+    const ids = [...Object.values(FIN_INPUTS).flatMap(o => Object.values(o)), ...LAND_INPUTS].filter(id => !/^(dFrom|dTo|aDob|aAt|aStart)$/.test(id));
     const was = ids.map(id => [id, parseIn($(id).value)]);
     comma = !!on;
     was.forEach(([id, v]) => {
@@ -4405,11 +4420,18 @@
   function openWheel(input) {
     const kind = wheelKind(input.id);
     if (!kind) return;
-    const typed = parseIn(input.value), start = Number.isFinite(typed) ? typed : 0;
+    const dateKind = WHEEL_FOR[input.id] === 'date';
+    const typed = dateKind ? input.value : parseIn(input.value);
+    const start = dateKind ? (typed || `${todayDate().y}-${String(todayDate().m).padStart(2, '0')}-${String(todayDate().d).padStart(2, '0')}`) : (Number.isFinite(typed) ? typed : 0);
     const pos = kind.split(start), parts = kind.parts(start), name = ownText(input.closest('.field').querySelector('span'));
     $('wheelTitle').textContent = name;
     $('wheelView').lang = agriLang(); // the title and drums are in the Finance or Agri language
     const show = v => {
+      if (dateKind) {
+        const d = isoDate(v);
+        $('wheelValue').replaceChildren(mk('span', '', d ? dateText(d) : ''));
+        return;
+      }
       const big = mk('span', '', fmtRaw(String(round2(v))) + (WHEEL_FOR[input.id] === 'pct' || WHEEL_FOR[input.id] === 'gst' ? '%' : ''));
       const extra = WHEEL_FOR[input.id] === 'months' ? years(v) : (WHEEL_FOR[input.id] === 'money' ? moneyWords(v) : '');
       $('wheelValue').replaceChildren(big, mk('small', '', extra));
@@ -4424,7 +4446,7 @@
       const wheel = makeWheel(p, pos[j], i => {
         pos[j] = i;
         const v = kind.join(pos, start);
-        input.value = boxText(v);
+        input.value = dateKind ? v : boxText(v);
         input.dispatchEvent(new Event('input', { bubbles: true }));
         show(v);
       });
@@ -4441,7 +4463,7 @@
   $('wheelDone').addEventListener('click', () => closeSheet());
 
   const WHEEL_ICON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><rect x="5" y="2.5" width="14" height="19" rx="4"/><path d="M8.5 7h7M7.5 12h9M8.5 17h7" /></svg>';
-  document.querySelectorAll('.finance input[inputmode], .land input[inputmode]').forEach(input => {
+  document.querySelectorAll('.finance input[inputmode], .finance input[type="date"], .land input[inputmode]').forEach(input => {
     if (!WHEEL_FOR[input.id]) return;
     const box = mk('span', 'spin'), b = mk('button', 'spin-btn');
     b.type = 'button'; b.innerHTML = WHEEL_ICON;
