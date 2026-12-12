@@ -1505,7 +1505,7 @@ describe('Appraise: indicative eligibility for a loan against property', () => {
     assert.equal(r.sub, 'Limited by what is left after household spending');
   });
   test('farm land as collateral: the SARFAESI warning', () => {
-    assert.ok(run({}, { prop: 'agri' }).flags.some(f => /outside SARFAESI/.test(f)));
+    assert.ok(run({}, { prop: 'agri' }).flags.some(f => /SARFAESI does not apply to agricultural land.*actual use/.test(f)));
   });
   test('a declared yield over 20% above the district is flagged', () => {
     assert.ok(run({ Y1: '26' }).flags.some(f => /Crop 1: declared yield 26 q\/acre is 30% above the district's 20/.test(f)));
@@ -1611,7 +1611,7 @@ describe('Appraise: indicative eligibility for a loan against property', () => {
     assert.ok(r.rows.some(([k, v]) => k === 'Income a year, as declared' && v.replace(/[^0-9]/g, '') === String(inc)));
   });
   test('up to ₹2 lakh in year 1: no farm land mortgage for it, and the year it passes ₹2 lakh', () => {
-    const small = { A1: '2', S1: '60000', A2: '' }; // 1,20,000 × 1.3 = 1,56,000; year 4 2,07,636
+    const small = { A1: '2', S1: '60000', A2: '', Kcc: '' }; // 1,20,000 × 1.3 = 1,56,000; year 4 2,07,636
     const r = run(small, { prop: 'agri' });
     assert.ok(r.rows.some(([k, v]) => k === 'Collateral for the agri limit' && v === 'None: up to ₹2 lakh per borrower'));
     assert.ok(r.flags.some(f => /are up to ₹2 lakh per borrower: no farm land mortgage for them/.test(f)));
@@ -1672,12 +1672,39 @@ describe('Appraise: indicative eligibility for a loan against property', () => {
     assert.ok(!r.rows.some(([k]) => k === 'Agri limit, year 7'));
     assert.match(run({ Ay: '0' }).error, /Agri limit years/);
   });
-  test('the ₹2 lakh is per borrower: other agri loans count', () => {
-    const small = { A1: '2', S1: '60000', A2: '' }; // 1,56,000 here
+  test('the ₹2 lakh is per borrower: the other KCC and other agri loans count', () => {
+    const small = { A1: '2', S1: '60000', A2: '', Kcc: '' }; // 1,56,000 here
     assert.ok(run({ ...small, Oag: '40000' }).rows.some(([k, v]) => k === 'Collateral for the agri limit' && v.startsWith('None')));
     const r = run({ ...small, Oag: '50000' });
-    assert.ok(r.rows.some(([k, v]) => k === 'All agri loans, year 1: this + other' && v.replace(/[^0-9]/g, '') === '206000'));
+    assert.ok(r.rows.some(([k, v]) => k === 'All agri loans, year 1: this + other KCC + other' && v.replace(/[^0-9]/g, '') === '206000'));
     assert.ok(r.rows.some(([k, v]) => k === 'Collateral for the agri limit' && v.startsWith('Above')));
+    // An other KCC of 1 lakh, with no other agri loans: 1,56,000 + 1,00,000 is above ₹2 lakh
+    const k = run({ ...small, Kcc: '100000' });
+    assert.ok(k.rows.some(([key, v]) => key === 'All agri loans, year 1: this + other KCC + other' && v.replace(/[^0-9]/g, '') === '256000'));
+    assert.ok(k.rows.some(([key, v]) => key === 'Collateral for the agri limit' && v.startsWith('Above')));
+  });
+  test('blanks that would quietly count as nothing are asked for', () => {
+    // A crop with neither a cost nor an SoF would count its whole sale value as income
+    assert.match(run({ C1: '' }).waitText, /Crop 1: fill in the cost an acre, or the SoF/);
+    assert.ok(!run({ C1: '', S1: '10000' }).wait && !run({ C1: '0' }).wait);
+    // An other KCC with no rate would count no interest
+    assert.match(run({ KccR: '' }).waitText, /Other KCC: fill in its interest rate/);
+    assert.ok(!run({ KccR: '0' }).wait && !run({ Kcc: '', KccR: '' }).wait);
+    // A number too long to mean anything is refused, not shown as Infinity
+    assert.equal(run({ Ot: '9'.repeat(400) }).error, 'Number too large');
+    assert.equal(run({ Mv: '2000000000000' }).error, 'Number too large');
+  });
+  test('the income to reach the amount asked keeps the documented share it needs', () => {
+    // 3,00,000 of income, 1,50,000 documented; loans above 5 lakh need half documented; asked 10 lakh
+    const w = { A1: '', A2: '', Al: '', Ot: '300000', Doc: '150000', W1A: '500000', W1P: '50', Mv: '9000000', Ask: '1000000', Kcc: '', Emi: '', Mfi: '', Hh: '5000' };
+    const r = run(w);
+    const line = r.bridge.find(t => t.startsWith('Income:'));
+    const [x, d] = line.match(/₹\s[\d,]+/g).map(t => Number(t.replace(/[^0-9]/g, '')));
+    assert.match(line, /of which at least .* documented, to keep the documented share at the 50%/);
+    // With both, the loan reaches the amount asked; with the same income all assessed, it does not
+    const up = o => rupees(run({ ...w, ...o }).main).at(-1);
+    assert.ok(up({ Ot: String(300000 + x), Doc: String(150000 + d) }) >= 1000000);
+    assert.ok(up({ Ot: String(300000 + x) }) < 1000000);
   });
   test("no bank's norms are built in: LTV and FOIR start blank, only RBI's KCC structure is filled in", () => {
     const c = makeCalc();
@@ -1743,7 +1770,7 @@ describe('Appraise: indicative eligibility for a loan against property', () => {
     assert.deepEqual(rupees(run({ Mv: '500000', Cgp: '50' }).main), [200000]);
     assert.ok(run({ ...two, L2: '' }).wait);
     // Farm land as a second property brings the SARFAESI warning
-    assert.ok(run({ ...two, T2: 'agri' }).flags.some(f => /outside SARFAESI/.test(f)));
+    assert.ok(run({ ...two, T2: 'agri' }).flags.some(f => /SARFAESI does not apply to agricultural land.*actual use/.test(f)));
     const b = run({ ...two, Ask: '600000' }).bridge;
     assert.ok(b.some(x => /^Property: property 1 at a market value of ₹\s750,000 \(now ₹\s500,000\), or more property/.test(x)), b.join('\n'));
   });
@@ -1809,6 +1836,8 @@ describe('Appraise: indicative eligibility for a loan against property', () => {
     assert.match(load({ Case: [['ringcalc Appraise'], ['Key', 'Field', 'Value'], ['qA1', 'Crop 1: Area', 'three']] }, () => false).error, /Crop 1: Area \(acres\): "three"/);
     assert.match(refProblem('5010 0123 4567'), /not a loan file/);
     assert.equal(refProblem('RAN-07'), '');
+    assert.match(refProblem('1234/5678'), /not a loan file/); // any separator
+    assert.match(refProblem('98.765.43210'), /not a loan file/);
   });
   test('Appraise shows 1-2-3 digits with Bengali digits on, and keeps lakh grouping', () => {
     const c = makeCalc(); c.raw.setLanguage('bn', true); c.raw.setLakh(true);

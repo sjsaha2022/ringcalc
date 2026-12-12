@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <!-- Content Security Policy: only this page's own scripts and styles may run. Written by tools/csp.mjs (npm run csp) -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-szZm2+VwH4yqQkk/3R0nyRsbHwUmx6Bqt2W3zv0Xfkg=' 'sha256-PSZzsoDpzySI6S762JcHHKuYlLFBq6p9WQ5++v8sgoc='; style-src 'sha256-jWm/x8o1RWZNrP21wiM1iI9lB5bfpmXIiM/VEquUNyM='; img-src 'self' data:; font-src 'self'; connect-src 'self'; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-szZm2+VwH4yqQkk/3R0nyRsbHwUmx6Bqt2W3zv0Xfkg=' 'sha256-Js0kmJLOLVTNra5utsipIqwuKW/cyZ7lkLSoZHAQbUM='; style-src 'sha256-jWm/x8o1RWZNrP21wiM1iI9lB5bfpmXIiM/VEquUNyM='; img-src 'self' data:; font-src 'self'; connect-src 'self'; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
 <title>ringcalc</title>
 <!--
 THESIS: A tactile, native-feeling calculator that makes precise work feel effortless.
@@ -1347,7 +1347,7 @@ FORM: Restore the established rounded calculator surface while keeping the recen
           <div class="row3 end">
             <label class="field"><span>Land cultivated (acres)</span><input id="qLand" inputmode="decimal" autocomplete="off" placeholder="Optional"></label>
             <label class="field"><span>Crop insurance (₹)</span><input id="qIns" inputmode="decimal" autocomplete="off" placeholder="0"></label>
-            <label class="field"><span>Other agri loans (₹)</span><input id="qOag" inputmode="decimal" autocomplete="off" placeholder="0"></label>
+            <label class="field"><span>Other agri loans, not the KCC below (₹)</span><input id="qOag" inputmode="decimal" autocomplete="off" placeholder="0"></label>
           </div>
           <small class="hint">Worked out from the crops' SoF and your norms. Other agri loans: their limits; their EMIs or interest go under debts.</small>
           <h3 class="dscr-h">Other income</h3>
@@ -1642,7 +1642,7 @@ FORM: Restore the established rounded calculator surface while keeping the recen
       'Case reference': 'केस संदर्भ', 'New case': 'नया केस', 'Open file': 'फ़ाइल खोलें', 'Export to Excel': 'Excel में निर्यात',
       'Bank norms': 'बैंक मानदंड', 'Set once: kept on this phone, and used for every case.': 'एक बार सेट करें: इस फोन पर रखा जाता है और हर केस में उपयोग होता है।',
       'FOIR, age and tenure': 'FOIR, उम्र और अवधि', 'Highest FOIR (% of income)': 'अधिकतम FOIR (% आय)',
-      'Age at maturity needing a caveat': 'मaturity पर उम्र जब चेतावनी चाहिए', 'Longest tenure for this loan (months)': 'इस ऋण की अधिकतम अवधि (महीने)',
+      'Age at maturity needing a caveat': 'परिपक्वता पर उम्र, जिस पर चेतावनी चाहिए', 'Longest tenure for this loan (months)': 'इस ऋण की अधिकतम अवधि (महीने)',
       'Crops': 'फसलें', 'Crop 1': 'फसल 1', 'Crop 2': 'फसल 2', 'Crop 3': 'फसल 3',
       'Season': 'मौसम', 'Area (acres)': 'क्षेत्रफल (एकड़)', 'SoF (₹/acre)': 'स्केल ऑफ फाइनेंस (₹/एकड़)',
       'Cost (₹/acre)': 'लागत (₹/एकड़)', 'Price (₹/q)': 'दर (₹/क्विंटल)',
@@ -1655,12 +1655,12 @@ FORM: Restore the established rounded calculator surface while keeping the recen
       'Tenure (months)': 'अवधि (महीने)', 'Age (years)': 'उम्र (वर्ष)', 'Instalment every': 'किस्त हर',
       'Month': 'महीना', 'Quarter': 'तिमाही', 'Half-year': 'छमाही', 'Property': 'संपत्ति',
       'Gram Panchayat': ' ग्राम पंचायत', 'Town': 'नगर', 'Farm land': 'खेत की भूमि',
-      'Market value (₹)': 'बाजार मूल्य (₹)', 'Distress value (₹)': 'दुर्बलता मूल्य (₹)',
+      'Market value (₹)': 'बाजार मूल्य (₹)', 'Distress value (₹)': 'दबाव में बिक्री का मूल्य (₹)',
       'Existing charge (₹)': 'मौजूदा भार (₹)', 'LTV (%)': 'LTV (%)', 'Value from': 'मूल्य स्रोत',
       "Customer's estimate": 'ग्राहक का अनुमान', "Valuer's report": 'मूल्यांकक की रिपोर्ट',
       'Indicative eligibility': 'संकेतक पात्रता', 'Not eligible': 'पात्र नहीं',
       'Income a year, as declared': 'प्रति वर्ष आय, घोषित', 'Checked at': 'जांच राशि',
-      'Income can fall by': 'आय में गिरावट', 'Tenure': 'अवधि', 'Age at maturity': 'मaturity पर उम्र',
+      'Income can fall by': 'आय में गिरावट', 'Tenure': 'अवधि', 'Age at maturity': 'परिपक्वता पर उम्र',
       'Options by tenure': 'अवधि के अनुसार विकल्प', 'Share': 'साझा करें',
       'tap to see': 'देखने के लिए टैप करें', 'Not set yet': 'अभी सेट नहीं',
       'Amount (₹ lakh)': 'राशि (₹ लाख)', 'EMI (₹)': 'EMI (₹)',
@@ -1691,12 +1691,12 @@ FORM: Restore the established rounded calculator surface while keeping the recen
       'Share': 'பகிர்'
     },
     gu: {
-      'Loan against property: indicative eligibility': 'મિલકત સામે લોન: సూచક पात्रતા',
+      'Loan against property: indicative eligibility': 'મિલકત સામે લોન: સૂચક પાત્રતા',
       'New case': 'નવો કેસ', 'Open file': 'ફાઇલ ખોલો', 'Export to Excel': 'Excelમાં નિકાસ',
       'Bank norms': 'બૅન્કના નિયમો', 'Crops': 'પાકો', 'Crop 1': 'પાક 1', 'Crop 2': 'પાક 2', 'Crop 3': 'પાક 3',
       'Season': 'મોસમ', 'Area (acres)': 'વિસ્તાર (એકર)', 'Income': 'આવક', 'As declared': 'જણાવ્યા મુજબ', 'Verified': 'ચકાસેલું',
       'Loan': 'લોન', 'Property': 'મિલકત', 'Gram Panchayat': 'ગ્રામ પંચાયત', 'Town': 'ટાઉન', 'Farm land': 'ખેતર',
-      'Month': 'મહિનો', 'Quarter': 'ત્રિમાસિક', 'Half-year': 'અર્ધવર્ષ', 'Not eligible': 'પાત્ર નથી', 'Indicative eligibility': 'સૂચક पात्रता',
+      'Month': 'મહિનો', 'Quarter': 'ત્રિમાસિક', 'Half-year': 'અર્ધવર્ષ', 'Not eligible': 'પાત્ર નથી', 'Indicative eligibility': 'સૂચક પાત્રતા',
       'Share': 'શેર કરો'
     },
     ur: {
@@ -1707,9 +1707,9 @@ FORM: Restore the established rounded calculator surface while keeping the recen
       'Month': 'مہینہ', 'Quarter': 'سہ ماہی', 'Half-year': 'نصف سال', 'Not eligible': 'اہل نہیں', 'Indicative eligibility': 'ابتدائی اہلیت',
       'Share': 'شیئر'
     },
-    kn: { 'Loan against property: indicative eligibility': 'ಆಸ್ತಿ ವಿರुद्ध ಸಾಲ: ಸೂಚಕ ಅರ್ಹತೆ', 'New case': 'ಹೊಸ ಪ್ರಕರಣ', 'Open file': 'ಫೈಲ್ ತೆರೆಯಿರಿ', 'Export to Excel': 'Excelಗೆ ರಫ್ತು', 'Bank norms': 'ಬ್ಯಾಂಕ್ ನಿಯಮಗಳು', 'Crops': 'ಬೆಳೆಗಳು', 'Income': 'ಆದಾಯ', 'Loan': 'ಸಾಲ', 'Property': 'ಆಸ್ತಿ', 'Not eligible': 'ಅರ್ಹತೆ ಇಲ್ಲ', 'Indicative eligibility': 'ಸೂಚಕ ಅರ್ಹತೆ', 'Share': 'ಹಂಚಿ' },
+    kn: { 'Loan against property: indicative eligibility': 'ಆಸ್ತಿ ಆಧಾರಿತ ಸಾಲ: ಸೂಚಕ ಅರ್ಹತೆ', 'New case': 'ಹೊಸ ಪ್ರಕರಣ', 'Open file': 'ಫೈಲ್ ತೆರೆಯಿರಿ', 'Export to Excel': 'Excelಗೆ ರಫ್ತು', 'Bank norms': 'ಬ್ಯಾಂಕ್ ನಿಯಮಗಳು', 'Crops': 'ಬೆಳೆಗಳು', 'Income': 'ಆದಾಯ', 'Loan': 'ಸಾಲ', 'Property': 'ಆಸ್ತಿ', 'Not eligible': 'ಅರ್ಹತೆ ಇಲ್ಲ', 'Indicative eligibility': 'ಸೂಚಕ ಅರ್ಹತೆ', 'Share': 'ಹಂಚಿ' },
     or: { 'Loan against property: indicative eligibility': 'ସମ୍ପତ୍ତି ଉପରେ ଋଣ: ସୂଚକ ଯୋଗ୍ୟତା', 'New case': 'ନୂଆ କେସ୍', 'Open file': 'ଫାଇଲ୍ ଖୋଲନ୍ତୁ', 'Export to Excel': 'Excelକୁ ରପ୍ତାନି', 'Bank norms': 'ବ୍ୟାଙ୍କ ନିୟମ', 'Crops': 'ଫସଲ', 'Income': 'ଆୟ', 'Loan': 'ଋଣ', 'Property': 'ସମ୍ପତ୍ତି', 'Not eligible': 'ଯୋଗ୍ୟ ନୁହେଁ', 'Indicative eligibility': 'ସୂଚକ ଯୋଗ୍ୟତା', 'Share': 'ସେୟାର୍' },
-    ml: { 'Loan against property: indicative eligibility': 'സ്വത്തിനെതിരായ വായ്പ: സൂചക യോഗ്യത', 'New case': 'പുതിയ കേസ്', 'Open file': 'ഫയൽ തുറക്കുക', 'Export to Excel': 'Excelへ എക്സ്പോർട്ട്', 'Bank norms': 'ബാങ്ക് നിയമങ്ങൾ', 'Crops': 'വിളകൾ', 'Income': 'വരുമാനം', 'Loan': 'വായ്പ', 'Property': 'സ്വത്ത്', 'Not eligible': 'യോഗ്യതയില്ല', 'Indicative eligibility': 'സൂചക യോഗ്യത', 'Share': 'പങ്കിടുക' },
+    ml: { 'Loan against property: indicative eligibility': 'സ്വത്തിനെതിരായ വായ്പ: സൂചക യോഗ്യത', 'New case': 'പുതിയ കേസ്', 'Open file': 'ഫയൽ തുറക്കുക', 'Export to Excel': 'Excel-ലേക്ക് എക്സ്പോർട്ട്', 'Bank norms': 'ബാങ്ക് നിയമങ്ങൾ', 'Crops': 'വിളകൾ', 'Income': 'വരുമാനം', 'Loan': 'വായ്പ', 'Property': 'സ്വത്ത്', 'Not eligible': 'യോഗ്യതയില്ല', 'Indicative eligibility': 'സൂചക യോഗ്യത', 'Share': 'പങ്കിടുക' },
     pa: { 'Loan against property: indicative eligibility': 'ਜਾਇਦਾਦ ਬਦਲੇ ਲੋਨ: ਸੰਕੇਤਕ ਯੋਗਤਾ', 'New case': 'ਨਵਾਂ ਕੇਸ', 'Open file': 'ਫਾਈਲ ਖੋਲ੍ਹੋ', 'Export to Excel': 'Excel ਵਿੱਚ ਨਿਰਯਾਤ', 'Bank norms': 'ਬੈਂਕ ਨਿਯਮ', 'Crops': 'ਫਸਲਾਂ', 'Income': 'ਆਮਦਨ', 'Loan': 'ਲੋਨ', 'Property': 'ਜਾਇਦਾਦ', 'Not eligible': 'ਯੋਗ ਨਹੀਂ', 'Indicative eligibility': 'ਸੰਕੇਤਕ ਯੋਗਤਾ', 'Share': 'ਸਾਂਝਾ ਕਰੋ' },
     as: { 'Loan against property: indicative eligibility': 'সম্পত্তিৰ বিপৰীতে ঋণ: সূচক যোগ্যতা', 'New case': 'নতুন কেছ', 'Open file': 'ফাইল খোলক', 'Export to Excel': 'Excelত ৰপ্তানি', 'Bank norms': 'বেঙ্কৰ নিয়ম', 'Crops': 'শস্য', 'Income': 'আয়', 'Loan': 'ঋণ', 'Property': 'সম্পত্তি', 'Not eligible': 'যোগ্য নহয়', 'Indicative eligibility': 'সূচক যোগ্যতা', 'Share': 'শ্বেয়াৰ' },
     mr: { 'Loan against property: indicative eligibility': 'मालमत्तेच्या गहाणावर कर्ज: सूचक पात्रता', 'New case': 'नवीन केस', 'Open file': 'फाइल उघडा', 'Export to Excel': 'Excel मध्ये निर्यात', 'Bank norms': 'बँक नियम', 'Crops': 'पिके', 'Income': 'उत्पन्न', 'Loan': 'कर्ज', 'Property': 'मालमत्ता', 'Not eligible': 'पात्र नाही', 'Indicative eligibility': 'सूचक पात्रता', 'Share': 'शेअर करा' },
@@ -3538,10 +3538,14 @@ FORM: Restore the established rounded calculator surface while keeping the recen
   function lapCompute(f, opt = {}) {
     const v = {};
     for (const k in f) if (!/^[ZT]\d$/.test(k)) { v[k] = parseIn(f[k]); if (Number.isNaN(v[k])) return { error: 'Numbers only, please' }; }
+    // Amounts beyond ₹1 lakh crore are typing slips, and past that the sums lose meaning
+    for (const k in v) if (v[k] !== null && !(Math.abs(v[k]) <= 1e12)) return { error: 'Number too large' };
     const z = x => x ?? 0;
     // A crop's cost an acre: as typed, or else its scale of finance
     const crops = [1, 2, 3].map(i => ({ i, A: v['A' + i], Y: v['Y' + i], B: v['B' + i], P: v['P' + i], S: v['S' + i], C: v['C' + i] ?? z(v['S' + i]), Z: f['Z' + i] || 'kharif' })).filter(c => c.A);
     for (const c of crops) if (c.Y === null || c.P === null) return { wait: true, waitText: `Crop ${c.i}: fill in the yield and the price` };
+    // With neither a cost nor an SoF, the crop's whole sale value would count as income: ask instead (0 typed is taken as 0)
+    for (const c of crops) if (v['C' + c.i] == null && c.S == null) return { wait: true, waitText: `Crop ${c.i}: fill in the cost an acre, or the SoF` };
     if (crops.some(c => c.A < 0 || c.Y < 0 || c.P < 0 || c.C < 0 || (c.B !== null && c.B <= 0) || (c.S !== null && c.S < 0))) return { error: 'Crop figures should be more than 0' };
     const farm = cautious => crops.reduce((a, c) => a + c.A * ((cautious && c.B ? Math.min(c.Y, c.B) : c.Y) * c.P - c.C), 0);
     const other = z(v.Al) + z(v.Ot);
@@ -3643,6 +3647,7 @@ FORM: Restore the established rounded calculator surface while keeping the recen
     if (N < v.N) flags.push(`Tenure cut from ${v.N} to ${N} months by the longest tenure for this loan, ${prodN} months`);
 
     // Monthly debt now, and after: the loans this one closes go, the new agri limit's interest comes in
+    if (z(v.Kcc) > 0 && v.KccR == null) return { wait: true, waitText: 'Other KCC: fill in its interest rate (0 if it is interest-free)' };
     const kcc = z(v.Kcc) * z(v.KccR) / 1200, before = z(v.Emi) + z(v.Mfi) + kcc;
     const oblBase = before - z(v.Close) + agriInt(0);
     // What the loan can be, for a tenure, rate, debt, income and property value
@@ -3673,8 +3678,8 @@ FORM: Restore the established rounded calculator surface while keeping the recen
       agri.y.forEach((x, i) => rows.push([i ? `Agri limit, year ${i + 1}` : `Agri limit, year 1 (+${fmtRaw(String(z(v.Ph)))}%${v.Ins ? ', insurance' : ''})`, rs(x)]));
       // Up to ₹2 lakh per borrower (all their agri loans), tested on year 1, no collateral: so no
       // farm land may be mortgaged for it
-      const agriAll = agri.y[0] + z(v.Oag);
-      if (v.Oag) rows.push(['All agri loans, year 1: this + other', rs(agriAll)]);
+      const agriAll = agri.y[0] + z(v.Kcc) + z(v.Oag);
+      if (v.Kcc || v.Oag) rows.push(['All agri loans, year 1: this + other KCC + other', rs(agriAll)]);
       if (agriAll <= 2e5) {
         rows.push(['Collateral for the agri limit', 'None: up to ₹2 lakh per borrower']);
         if (props.some(q => q.t === 'agri')) flags.push(`Agri loans of ${rs(agriAll)} are up to ₹2 lakh per borrower: no farm land mortgage for them. This loan's farm land mortgage must not cover the agri limit`);
@@ -3771,12 +3776,17 @@ FORM: Restore the established rounded calculator surface while keeping the recen
         }
         // The extra income a year that repays the amount asked at this tenure, counted as assessed income
         // at the same FOIRs (documented, assessed, higher band, cap) and after household spending
-        const withInc = x => elig(incUp + x, doc, colUp);
+        // If the documented share this amount needs would not hold, just enough of the new income is documented
+        const sh = docNeed(v.Ask) / 100, docAdd = x => Math.max(0, Math.min(x, sh * (incUp + x) - doc));
+        const withInc = x => elig(incUp + x, doc + docAdd(x), colUp);
+        const ok = x => { const e = withInc(x); return e.onInc >= v.Ask && (short.doc || e.onDoc >= v.Ask); };
         let a = 0, b = 1e5;
-        while (withInc(b).onInc < v.Ask && b < 1e12) b *= 2;
-        for (let i = 0; i < 60; i++) { const mid = (a + b) / 2; if (withInc(mid).onInc >= v.Ask) b = mid; else a = mid; }
-        const xInc = Math.ceil(b / 1000) * 1000;
-        bridge.push(`Income: ${rs(xInc)} more a year, assessed, from a co-applicant, say${withInc(xInc).onDoc < v.Ask ? '; part of it documented, as the documented share would fall below what this amount needs' : ''}`);
+        while (!ok(b) && b < 1e12) b *= 2;
+        if (ok(b)) {
+          for (let i = 0; i < 60; i++) { const mid = (a + b) / 2; if (ok(mid)) b = mid; else a = mid; }
+          const xInc = Math.ceil(b / 1000) * 1000, dInc = Math.min(xInc, Math.ceil(docAdd(xInc) / 1000) * 1000);
+          bridge.push(`Income: ${rs(xInc)} more a year, from a co-applicant, say${dInc && !short.doc ? `, of which at least ${rs(dInc)} documented, to keep the documented share at the ${pct(sh * 100)} this amount needs` : dInc ? ', with the documented income above' : ', assessed'}`);
+        }
         // The rate at which it fits: for information, as pricing is not credit's decision
         if (upAt({ R: 0.01 }).onInc >= v.Ask) {
           let a = 0.01, b = v.R;
@@ -3803,7 +3813,7 @@ FORM: Restore the established rounded calculator surface while keeping the recen
       const area = crops.filter(c => c.Z === s).reduce((a, c) => a + c.A, 0);
       if (area > v.Land + 1e-9) flags.push(`${s[0].toUpperCase() + s.slice(1)}: ${fmtRaw(String(area))} acres of crops on ${fmtRaw(String(v.Land))} acres of land`);
     }
-    if (props.some(q => q.t === 'agri')) flags.push('Farm land is outside SARFAESI (section 31(i)): recovery would be through a civil suit');
+    if (props.some(q => q.t === 'agri')) flags.push('Farm land: SARFAESI does not apply to agricultural land (section 31(i)). Whether this land counts depends on its actual use when the mortgage is created, not only the land record: take legal advice on enforcement');
     if (opt.value !== 'valuer') flags.push("Property value is the customer's estimate, not a valuer's report");
     if (opt.income !== 'verified') flags.push('Income is as declared, not verified');
     if (z(v.Mfi) > z(v.Close)) flags.push(`MFI EMIs stay running alongside this loan: up to ${rs(z(v.Mfi) - z(v.Close))} a month`);
@@ -3891,25 +3901,25 @@ FORM: Restore the established rounded calculator surface while keeping the recen
     numerals = { ...NUMERALS[0], indian: keep.indian };
     try { return fn(); } finally { numerals = keep; }
   }
+  // The English text of each piece of the form, kept the first time it is translated, so a later
+  // language (English included) is always translated from the English, not from another language
+  const aprSrc = new WeakMap(), aprAttr = new WeakMap();
+  const srcOf = (node, now) => { if (!aprSrc.has(node)) aprSrc.set(node, now); return aprSrc.get(node); };
+  const attrSrc = (el, name) => { const m = aprAttr.get(el) || {}; if (!(name in m)) { m[name] = el.getAttribute(name); aprAttr.set(el, m); } return m[name]; };
   function localizeAppraise() {
     const root = $('appraise');
     root.lang = language.id;
     root.dir = language.rtl ? 'rtl' : 'ltr';
     root.querySelectorAll('*').forEach(el => {
       el.childNodes.forEach(node => {
-        if (node.nodeType === 3) {
-          const key = node.textContent.trim();
-          if (key && tlApr(key) !== key) node.textContent = node.textContent.replace(key, tlApr(key));
+        if (node.nodeType === 3 && node.textContent.trim()) {
+          const src = srcOf(node, node.textContent), key = src.trim();
+          node.textContent = src.replace(key, tlApr(key));
         }
       });
-      if (el.tagName === 'OPTION') {
-        const key = el.textContent.trim();
-        if (key && tlApr(key) !== key) el.textContent = tlApr(key);
-      }
-      if (el.placeholder) el.placeholder = el.placeholder && tlApr(el.placeholder) !== el.placeholder ? tlApr(el.placeholder) : el.placeholder;
-      if (el.getAttribute && el.getAttribute('aria-label')) {
-        const key = el.getAttribute('aria-label');
-        if (tlApr(key) !== key) el.setAttribute('aria-label', tlApr(key));
+      for (const name of ['placeholder', 'aria-label']) {
+        if (!el.getAttribute || el.getAttribute(name) == null) continue;
+        el.setAttribute(name, tlApr(attrSrc(el, name)));
       }
     });
   }
@@ -4115,7 +4125,7 @@ FORM: Restore the established rounded calculator surface while keeping the recen
   const APR_BANNER = 'ringcalc Appraise';
   const APR_CAUTION = 'Customer financial details. For bank use only. No name or date of birth is kept.';
   // A reference that looks like a mobile, account or loan file number is refused
-  const refProblem = ref => (/\d{8,}/.test(ref.replace(/[\s-]/g, '')) ? 'Use your own short serial, not a loan file, account or mobile number' : '');
+  const refProblem = ref => (/\d{8,}/.test(ref.replace(/[^0-9a-z]/gi, '')) ? 'Use your own short serial, not a loan file, account or mobile number' : '');
 
   function aprBook(today = todayDate()) {
     const f = {}; for (const [k, id] of Object.entries(APR_INPUTS)) f[k] = $(id).value;

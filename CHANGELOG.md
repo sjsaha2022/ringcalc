@@ -12,6 +12,19 @@ Add each change under **Unreleased** as you make it. When you release, rename th
 
 ## [Unreleased]
 
+### Fixed
+- Appraise: a crop with neither a cost nor an SoF is now asked for, instead of counting its whole sale value as income.
+- Appraise: the ₹2 lakh collateral-free test now counts the other KCC limit, as well as the other agri loans.
+- Appraise: an other KCC limit with no interest rate is now asked for, instead of counting no interest (type 0 if it is interest-free).
+- Appraise: the income needed to reach the amount asked now says how much of it must be documented when the documented share would otherwise fall short.
+- Appraise: numbers too long to mean anything are refused, instead of showing ₹ Infinity.
+- Appraise: the case reference refuses 8 or more digits whatever separates them (1234/5678 as well as 1234 5678).
+- Appraise: switching language now restores every label; before, labels could stay in the previous language.
+- Appraise: wrong-script and wrong-word translations fixed in Hindi (distress value, maturity), Gujarati, Kannada and Malayalam.
+
+### Changed
+- Appraise: the farm land warning now says SARFAESI does not apply to agricultural land, and that whether it applies turns on the land's actual use, with legal advice on enforcement; it no longer names one recovery route.
+
 ## [2.7.0] - 2026-12-11
 
 ### Added
