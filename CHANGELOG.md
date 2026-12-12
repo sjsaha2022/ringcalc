@@ -12,6 +12,8 @@ Add each change under **Unreleased** as you make it. When you release, rename th
 
 ## [Unreleased]
 
+## [2.7.1] - 2026-12-12
+
 ### Fixed
 - Appraise: a crop with neither a cost nor an SoF is now asked for, instead of counting its whole sale value as income.
 - Appraise: the ₹2 lakh collateral-free test now counts the other KCC limit, as well as the other agri loans.
