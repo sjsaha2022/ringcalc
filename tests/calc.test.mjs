@@ -724,6 +724,22 @@ describe('finance mode', () => {
     const bal10 = 100000 * 1.01 ** 10 - 10000 * (1.01 ** 10 - 1) / 0.01;
     assert.equal(last, '₹ ' + (bal10 * 1.01).toFixed(2).replace(/\B(?=(\d{3})+(?!\d))/, ','));
   });
+  test('tenure: an EMI a paisa or a rupee low adds to the last EMI, not a 13th month', () => {
+    // The exact EMI for ₹1 lakh at 12% over 12 months is ₹8,884.88
+    for (const E of ['8884.87', '8884']) {
+      const r = compute('emi', { P: '100000', R: '12', E }, { find: 'tenure' });
+      assert.equal(r.main, '12 months', E);
+      assert.equal(r.schedule.length, 12);
+      assert.ok(r.schedule.at(-1).pay > Number(E), 'the last EMI is a little more');
+      assert.equal(rows(r)['Total payable'], '₹ ' + (Number(E) * 11 + r.schedule.at(-1).pay).toFixed(2).replace(/\B(?=(\d{3})+(?!\d))/, ','));
+    }
+    // A paisa low on a 20-year loan, where interest builds on what's short
+    assert.equal(compute('emi', { P: '1000000', R: '8.5', E: '8678' }, { find: 'tenure' }).main, '240 months');
+    assert.equal(compute('emi', { P: '100000', R: '0', E: '9999' }, { find: 'tenure' }).main, '10 months');
+    // More than a rupee short is a real extra instalment
+    const r = compute('emi', { P: '100000', R: '12', E: '8800' }, { find: 'tenure' });
+    assert.equal(r.main, '13 months');
+  });
   test('tenure: an EMI that doesn\'t cover the interest says so', () => {
     const r = compute('emi', { P: '2500000', R: '9', E: '18000' }, { find: 'tenure' });
     assert.match(r.error, /doesn't cover the interest.*18,750\.00/);

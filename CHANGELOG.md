@@ -12,6 +12,9 @@ Add each change under **Unreleased** as you make it. When you release, rename th
 
 ## [Unreleased]
 
+### Fixed
+- Finding the tenure with an EMI rounded down from the bank's figure gave an extra month: ₹1 lakh at 12% with an EMI of ₹8,884.87 (the exact one is ₹8,884.88) said "13 months, last EMI ₹0.11". An EMI up to a rupee short now keeps the tenure and makes the last EMI a little more, as banks do.
+
 ## [3.0.0] - 2026-12-14
 
 ### Changed
