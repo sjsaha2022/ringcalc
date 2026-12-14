@@ -12,6 +12,9 @@ Add each change under **Unreleased** as you make it. When you release, rename th
 
 ## [Unreleased]
 
+### Changed
+- Desktop browsers now use the whole window, as tablets do: a wide window gets the sideways layout (numbers on the left, keypad on the right, Finance and Agri in two columns), and a tall one the upright tablet layout. Only a window as narrow as a phone keeps the framed phone look. With a mouse, keys stop at 128px tall, so a big monitor doesn't get giant keys.
+
 ### Fixed
 - Finding the tenure with an EMI rounded down from the bank's figure gave an extra month: ₹1 lakh at 12% with an EMI of ₹8,884.87 (the exact one is ₹8,884.88) said "13 months, last EMI ₹0.11". An EMI up to a rupee short now keeps the tenure and makes the last EMI a little more, as banks do.
 
