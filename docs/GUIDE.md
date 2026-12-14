@@ -115,6 +115,17 @@ The answer appears as you type, with the total interest and the total you'll pay
 
 Tap **Repayment schedule** under the answer. Each row shows how much of that instalment goes to interest, how much to the loan, and what's left to pay.
 
+### See your loan as a chart
+
+Under every EMI, loan amount or tenure answer there's a chart. Pick one of four:
+
+- **Balance:** what's left to pay falling to nothing, and the interest paid so far rising. The point where half the loan is repaid is marked.
+- **Interest split:** how each instalment divides into interest and principal, and the instalment from which more goes to the loan than to interest.
+- **By tenure:** the EMI for shorter and longer tenures, with your loan marked. The sentence under it says what 5 years less or more would cost each month and in interest.
+- **By rate:** the EMI from 0% to 20% (or twice your rate), with your loan marked, and what each 1% more adds.
+
+Point at the chart, or tap or drag across it, to read the values at that point. With the chart selected, the arrow keys step a year at a time (Shift+arrow: one instalment), and Home and End go to the start and end. The chart's words are in English for now; its numbers follow your digits.
+
 ### Compare a flat rate with a reducing rate
 
 Lenders sometimes quote a *flat* rate, which looks lower than it really is. Under **Flat**, enter the flat rate and the tenure to see the true *reducing* rate. Tap **Reducing → flat** to go the other way.
@@ -285,6 +296,7 @@ On a computer you can type your sums.
 | X | x, in Graph (× everywhere else) |
 | Arrows, + −, 0 | With the graph selected: move, zoom, back to the start |
 | Enter, then ← → | With the graph selected: read the curve, and move along it |
+| ← → Home End | With a loan chart selected: read its values |
 
 ---
 

@@ -1799,3 +1799,92 @@ describe('graph mode', () => {
     }
   });
 });
+
+describe('loan charts under an EMI', () => {
+  const c = makeCalc(), F = c.raw.fin;
+  const loan = (P, R, N, opt = {}) => F.compute('emi', { P: String(P), R: String(R), N: String(N), E: opt.E ? String(opt.E) : '' }, { find: opt.find || 'emi', every: opt.every || 1 });
+  const chart = (r, view) => { const x = r.chart; return F.chartData(view, x.P, x.R, x.E, x.k, x.p, x.schedule); };
+  // Worked out here from the textbook formula, not the app's own
+  const emiOf = (P, R, n) => { const r = R / 1200, g = (1 + r) ** n; return P * r * g / (g - 1); };
+  const r = loan(1000000, 8.5, 240);
+  const E = Math.round(emiOf(1e6, 8.5, 240) * 100) / 100;
+  const near = (a, b, tol = 0.01) => assert.ok(Math.abs(a - b) <= tol, `${a} is not ${b}`);
+
+  test('every EMI, loan amount and tenure answer carries its chart', () => {
+    assert.equal(r.chart.E, E); assert.equal(r.chart.k, 240); assert.equal(r.chart.schedule.length, 240);
+    const t = loan(1000000, 8.5, '', { find: 'tenure', E: 8678.23 });
+    assert.equal(t.chart.k, 240);
+    const l = loan('', 8.5, 240, { find: 'loan', E: 8678.23 });
+    near(l.chart.P, 1e6, 1);
+  });
+  test('balance: from the loan to 0, with interest paid so far rising to the total', () => {
+    const d = chart(r, 'balance');
+    assert.equal(d.xs.length, 241); assert.equal(d.xs[0], 0); assert.equal(d.xs[240], 20);
+    assert.equal(d.series[0].ys[0], 1e6); assert.equal(d.series[0].ys[240], 0);
+    const totalInterest = r.schedule.reduce((a, s) => a + s.pay, 0) - 1e6;
+    near(d.series[1].ys[240], totalInterest);
+  });
+  test('balance: half repaid at the first EMI that leaves half or less', () => {
+    // Balance after i EMIs: P(1+r)^i − E((1+r)^i − 1)/r
+    const rr = 8.5 / 1200, bal = i => 1e6 * (1 + rr) ** i - E * ((1 + rr) ** i - 1) / rr;
+    let i = 1; while (bal(i) > 5e5) i++;
+    const d = chart(r, 'balance');
+    assert.equal(d.mark.i, i);
+    assert.match(d.summary, new RegExp(`Half is repaid after ${Math.floor(i / 12)} years ${i % 12} months`));
+  });
+  test('interest split: the first EMI, and the one where principal overtakes interest', () => {
+    const d = chart(r, 'split');
+    near(d.series[0].ys[0], 1e6 * 8.5 / 1200);       // interest on the whole loan
+    near(d.series[1].ys[0], E - 1e6 * 8.5 / 1200);
+    // Principal ≥ interest once the balance is at most E / 2r
+    const rr = 8.5 / 1200, bal = i => 1e6 * (1 + rr) ** i - E * ((1 + rr) ** i - 1) / rr;
+    let i = 0; while (bal(i) > E / (2 * rr)) i++;
+    assert.equal(d.mark.i, i); // the (i + 1)th EMI
+    assert.match(d.summary, new RegExp(`From EMI ${i + 1},`));
+    d.xs.forEach((_, j) => near(d.series[0].ys[j] + d.series[1].ys[j], r.schedule[j].pay));
+  });
+  test('a short loan pays more principal than interest from the first EMI', () => {
+    assert.match(chart(loan(100000, 12, 12), 'split').summary, /From the first instalment, more of each goes to the loan/);
+  });
+  test('by tenure: this tenure is marked, with 5 years either side', () => {
+    const d = chart(r, 'tenure');
+    assert.equal(d.xs[d.mark.i], 20);
+    near(d.series[0].ys[d.mark.i], emiOf(1e6, 8.5, 240));
+    const j = d.xs.indexOf(15);
+    near(d.series[0].ys[j], emiOf(1e6, 8.5, 180));
+    assert.match(d.summary, /Over 15 years: ₹ 9,847\.40 a month/);
+  });
+  test('by tenure: an odd tenure (150 months) is a point of its own', () => {
+    const d = chart(loan(500000, 9, 150), 'tenure');
+    assert.equal(d.xs[d.mark.i], 12.5);
+    assert.ok(d.xs.every((x, j) => !j || x > d.xs[j - 1]));
+  });
+  test('by rate: 0% to 20%, this rate marked, and what 1% more costs', () => {
+    const d = chart(r, 'rate');
+    assert.equal(d.xs[0], 0); assert.equal(d.xs.at(-1), 20); assert.equal(d.xs[d.mark.i], 8.5);
+    near(d.series[0].ys[0], 1e6 / 240); // no interest: the loan in equal parts
+    const up = emiOf(1e6, 9.5, 240) - emiOf(1e6, 8.5, 240);
+    assert.match(d.summary, new RegExp(`adds about ₹ ${up.toFixed(2).replace(/\B(?=(\d{3})+(?!\d))/g, ',')} a month`));
+  });
+  test('quarterly instalments: one point each, called instalments', () => {
+    const q = loan(1000000, 8.5, 240, { every: 3 }), d = chart(q, 'split');
+    assert.equal(d.xs.length, 80);
+    assert.equal(d.xs[3], 1); // the 4th quarterly instalment is at a year
+    assert.match(d.tip(0)[0], /^instalment 1/);
+  });
+  test('the tip reads the values at a point', () => {
+    const t = chart(r, 'balance').tip(12);
+    assert.match(t[0], /^After 1 year \(EMI 12\)/);
+    assert.equal(t[1][0], 'Balance'); assert.equal(t[1][1].replace(/[‎‏]/g, ''), `₹ ${r.schedule[11].balance.toFixed(2).replace(/\B(?=(\d{3})+(?!\d))/g, ',')}`);
+  });
+  test('short amounts on the axis', () => {
+    assert.equal(F.moneyShort(0), '₹0');
+    assert.equal(F.moneyShort(500000), '₹500k');
+    assert.equal(F.moneyShort(1500000), '₹1.5M');
+    assert.equal(F.moneyShort(250), '₹250');
+  });
+  test('a damaged saved chart choice does not stop Finance working', () => {
+    const bad = makeCalc({ saved: { 'calculator-finance': JSON.stringify({ chart: '<b>nope' }) } });
+    assert.equal(bad.raw.fin.compute('emi', { P: '100000', R: '9', N: '12' }, {}).chart.k, 12);
+  });
+});

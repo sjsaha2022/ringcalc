@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <!-- Content Security Policy: only this page's own scripts and styles may run. Written by tools/csp.mjs (npm run csp) -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-jK9mXy2DdAWU4G4olSyYiTKquwHAq8jVUdx1eCT5niM=' 'sha256-xShHRIYRJjDx1CJ3L30o+U632Uq2crQmfbv0V21XWKA='; style-src 'sha256-SQPIu696UROhJAg9kvOEqPfvxY6nnn8jhIWNtZDBBYA='; img-src 'self' data:; font-src 'self'; connect-src 'self'; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-jK9mXy2DdAWU4G4olSyYiTKquwHAq8jVUdx1eCT5niM=' 'sha256-CuZ25bRhZ3Lh4PTbUY4+JSuUP8kGtnghvK4lKbYSjtE='; style-src 'sha256-09XQ3qNaQJ0iuZqeWrjyeCKldVVjPhTcZ+dxr8ZQEKc='; img-src 'self' data:; font-src 'self'; connect-src 'self'; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
 <title>ringcalc</title>
 <!--
 THESIS: A tactile, native-feeling calculator that makes precise work feel effortless.
@@ -758,6 +758,27 @@ FORM: Restore the established rounded calculator surface while keeping the recen
   .fin-out .share:focus-visible, .sched summary:focus-visible { outline: 2px solid var(--op); outline-offset: 2px; }
   [dir="rtl"] .fin-out .share { margin: 12px auto 0 0; }
   .sched { margin-top: 12px; padding-top: 10px; border-top: 1px solid var(--hair); }
+  /* Loan charts, under an EMI answer. Balance and principal are --g1, interest --g2. */
+  .lchart { margin-top: 14px; padding-top: 12px; border-top: 1px solid var(--hair); }
+  .lchart .lc-views button { font-size: 12px; min-height: 34px; padding: 0 4px; }
+  .lc-box { position: relative; height: 210px; margin-top: 10px; }
+  .lc-box canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; touch-action: pan-y; cursor: crosshair; border-radius: 10px; }
+  .lc-box canvas:focus-visible { outline: 2px solid var(--op); outline-offset: 2px; }
+  .lc-tip {
+    position: absolute; z-index: 1; pointer-events: none; display: grid; gap: 2px; padding: 7px 10px; border-radius: 10px;
+    font: 12px var(--sys); font-variant-numeric: tabular-nums; color: var(--ink); white-space: nowrap;
+    background: color-mix(in srgb, var(--shell) 92%, transparent); border: 1px solid var(--hair); box-shadow: 0 8px 22px rgba(0, 0, 0, .22);
+    -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px);
+  }
+  .lc-tip[hidden] { display: none; }
+  .lc-tip b { font-weight: 600; margin-bottom: 1px; }
+  .lc-tip .lc-row { display: flex; align-items: center; gap: 6px; color: var(--muted); }
+  .lc-tip .lc-row i { width: 8px; height: 8px; border-radius: 50%; background: var(--c); }
+  .lc-tip em { font-style: normal; color: var(--ink); margin-left: auto; padding-left: 10px; }
+  .lc-key { display: flex; flex-wrap: wrap; gap: 4px 14px; margin-top: 6px; font-size: 12px; color: var(--muted); }
+  .lc-k::before { content: ""; display: inline-block; width: 12px; height: 3px; border-radius: 2px; margin-right: 6px; vertical-align: middle; background: var(--c); }
+  .lc-note { margin: 6px 0 0; font-size: 13px; line-height: 1.45; color: var(--ink); }
+  @media (min-width: 521px) and (min-height: 541px) { .lc-box { height: 250px; } }
   .sched summary { cursor: pointer; color: var(--ink); font-size: 15px; min-height: 40px; line-height: 40px; display: list-item; }
   .sched-wrap { max-height: 50vh; overflow: auto; margin-top: 6px; }
   .sched table { width: 100%; border-collapse: collapse; font-size: 13px; font-variant-numeric: tabular-nums; }
@@ -2766,6 +2787,7 @@ FORM: Restore the established rounded calculator surface while keeping the recen
     document.querySelectorAll('.tile').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.pick === t.id)));
     if (announceIt) hud(t.name);
     if (mode === 'grf') scheduleDraw();
+    if (mode === 'fin') drawLoanChart();
   }
 
   function cycleTheme(step) {
@@ -3220,12 +3242,12 @@ FORM: Restore the established rounded calculator surface while keeping the recen
         const e = round2(FIN.emi(v.P, v.R, k, p)), schedule = FIN.schedule(v.P, v.R, e, k, p), paid = schedule.reduce((a, x) => a + x.pay, 0);
         const lastPay = schedule[schedule.length - 1].pay;
         const lastRow = Math.abs(lastPay - e) >= 0.5 ? [[tl(p === 1 ? 'Last EMI' : 'Last instalment'), money(lastPay)]] : [];
-        return { label: tl(one.name), main: money(e), words: moneyWords(e), schedule,
+        return { label: tl(one.name), main: money(e), words: moneyWords(e), schedule, chart: { P: v.P, R: v.R, E: e, k, p, schedule },
           rows: [...(p === 1 ? [] : [[tl('Instalments'), `${fmtRaw(String(k))}, ${tl(one.adj)}`]]), ...lastRow, [tl('Total interest'), money(paid - v.P)], [tl('Total payable'), money(paid)], ...extra] };
       }
       if (find === 'loan') {
-        const A = FIN.loan(v.E, v.R, k, p), paid = v.E * k;
-        return { label: tl('Loan amount'), main: money(A), words: moneyWords(A), schedule: FIN.schedule(A, v.R, v.E, k, p),
+        const A = FIN.loan(v.E, v.R, k, p), paid = v.E * k, schedule = FIN.schedule(A, v.R, v.E, k, p);
+        return { label: tl('Loan amount'), main: money(A), words: moneyWords(A), schedule, chart: { P: A, R: v.R, E: v.E, k, p, schedule },
           rows: [...(p === 1 ? [] : [[tl('Instalments'), `${fmtRaw(String(k))}, ${tl(one.adj)}`]]), [tl('Total interest'), money(paid - A)], [tl('Total payable'), money(paid)], ...extra] };
       }
       const t = FIN.tenure(v.P, v.R, v.E, p);
@@ -3245,8 +3267,9 @@ FORM: Restore the established rounded calculator surface while keeping the recen
       const rows = [[tl('Total interest'), money(paid - v.P)], [tl('Total payable'), money(paid)], ...extra];
       if (Math.abs(v.E - last) >= 0.5) rows.unshift([tl(p === 1 ? 'Last EMI' : 'Last instalment'), money(last)]);
       if (p !== 1) rows.unshift([tl('Instalments'), `${fmtRaw(String(n))}, ${tl(one.adj)}`]);
+      const schedule = FIN.schedule(v.P, v.R, v.E, n, p);
       return { label: tl('Tenure'), main: tf(months === 1 ? '$1 month' : '$1 months', fmtRaw(String(months))), sub: months >= 12 ? years(months) : '', rows,
-        schedule: FIN.schedule(v.P, v.R, v.E, n, p) };
+        schedule, chart: { P: v.P, R: v.R, E: v.E, k: n, p, schedule } };
     }
     if (tab === 'flat') {
       const toReducing = (opt.dir || 'toReducing') === 'toReducing';
@@ -3345,6 +3368,7 @@ FORM: Restore the established rounded calculator surface while keeping the recen
     if (r.bridge && r.bridge.length) { el.append(mk('p', 'bridge-h', r.bridge[0])); const ul = mk('ul', 'bridge'); r.bridge.slice(1).forEach(t => ul.append(mk('li', '', t))); el.append(ul); }
     if (r.flags && r.flags.length) { const ul = mk('ul', 'flags'); r.flags.forEach(t => ul.append(mk('li', 'flag', t))); el.append(ul); }
     if (r.oblTable && r.oblTable.length) el.append(oblTableEl(r.oblTable));
+    if (r.chart) el.append(loanChartEl(r.chart));
     if (r.schedule) el.append(scheduleEl(r.schedule));
     if (r.dscrYears) el.append(dscrTableEl(r.dscrYears));
     if (r.note) el.append(mk('p', 'dscr-note', r.note));
@@ -5277,6 +5301,260 @@ FORM: Restore the established rounded calculator surface while keeping the recen
   $('gTable').addEventListener('click', openGraphTable);
   $('gTableClose').addEventListener('click', () => closeSheet());
 
+
+  // ---------- Loan charts (Finance → EMI) ----------
+  // Under an EMI answer: the balance falling over the tenure, how each instalment splits into
+  // interest and principal, and the instalment for other tenures and rates. Each is drawn from
+  // the same arithmetic as the answer above it, and says in a sentence what it shows.
+  const LOAN_VIEWS = [['balance', 'Balance'], ['split', 'Interest split'], ['tenure', 'By tenure'], ['rate', 'By rate']];
+  if (!LOAN_VIEWS.some(([k]) => k === fin.chart)) fin.chart = 'balance';
+
+  // ₹ on an axis, short: ₹2.5 L, ₹1.2 Cr (₹2.5M with western grouping), ₹50k
+  function moneyShort(v) {
+    const a = Math.abs(v);
+    if (a < 0.005) return ltr('₹' + L('0'));
+    const units = numerals.indian || lakh ? [[1e7, ' Cr'], [1e5, ' L'], [1e3, 'k']] : [[1e9, 'B'], [1e6, 'M'], [1e3, 'k']];
+    for (const [u, s] of units) if (a >= u) return '₹' + fmtRaw(String(+(v / u).toFixed(2))) + s;
+    return '₹' + fmtRaw(String(+v.toFixed(2)));
+  }
+  const instText = (p, i) => tf(p === 1 ? 'EMI $1' : 'instalment $1', fmtRaw(String(i)));
+  const whenText = months => (months ? years(months) : tl('the start'));
+
+  // What a view shows, as numbers: x values (years, or % for a rate), series of y values over
+  // them, the point to mark, the lines of the trace bubble at each x, and a summary.
+  //   P loan, R rate (% a year), E instalment, k instalments, p months between them
+  // The words are English for now (digits follow the chosen set), as the chart's lang says
+  const inEnglish = work => { const was = agriEnglish; agriEnglish = true; try { return work(); } finally { agriEnglish = was; } };
+  function loanChartData(view, P, R, E, k, p, schedule) {
+    const d = inEnglish(() => loanChartWork(view, P, R, E, k, p, schedule)), tip = d.tip;
+    return { ...d, tip: i => inEnglish(() => tip(i)) };
+  }
+  function loanChartWork(view, P, R, E, k, p, schedule) {
+    const one = EVERY[p], per = tl(one.per);
+    const span = k * p, byMonth = span < 24, tx = months => (byMonth ? months : months / 12);
+    const xUnit = byMonth ? 'months' : 'years';
+    if (view === 'balance') {
+      const xs = [0], bal = [P], paidInt = [0];
+      let cum = 0;
+      schedule.forEach((s, i) => { cum += s.interest; xs.push(tx((i + 1) * p)); bal.push(s.balance); paidInt.push(cum); });
+      const half = bal.findIndex(b => b <= P / 2 + 0.005);
+      const tip = i => [i ? `${tl('After')} ${whenText(i * p)} (${instText(p, i)})` : tl('At the start'),
+        [tl('Balance'), money(bal[i]), 0], [tl('Interest paid so far'), money(paidInt[i]), 1]];
+      return {
+        xs, xUnit, y0: 0, series: [{ name: tl('Balance'), ys: bal, kind: 'area', c: 0 }, { name: tl('Interest paid so far'), ys: paidInt, kind: 'line', c: 1 }],
+        mark: half > 0 ? { i: half, s: 0, text: tl('Half repaid') } : null, tip,
+        summary: tf('The balance falls from $1 to nothing over $2.', money(P), years(span)) + ' '
+          + (half > 0 ? tf('Half is repaid after $1, $2 of the way through.', years(half * p), pct(Math.round(half / k * 100))) + ' ' : '')
+          + tf('Interest over the loan: $1.', money(cum)),
+      };
+    }
+    if (view === 'split') {
+      const xs = schedule.map(s => tx(s.n * p)), int = schedule.map(s => s.interest), prin = schedule.map(s => s.principal);
+      const cross = schedule.findIndex(s => s.principal >= s.interest);
+      const tip = i => [`${instText(p, i + 1)}, ${tl('after')} ${years((i + 1) * p)}`,
+        [tl('Interest'), money(int[i]), 1], [tl('Principal'), money(prin[i]), 0]];
+      const first = schedule[0];
+      return {
+        xs, xUnit, y0: 0, series: [{ name: tl('Interest'), ys: int, kind: 'stack', c: 1 }, { name: tl('Principal'), ys: prin, kind: 'stack', c: 0 }],
+        mark: cross > 0 ? { i: cross, s: 0, text: tl('Principal overtakes interest') } : null, tip,
+        summary: tf('The first instalment is $1 interest and $2 principal.', money(first.interest), money(first.principal)) + ' '
+          + (cross === 0 ? tl('From the first instalment, more of each goes to the loan than to interest.')
+            : cross > 0 ? tf('From $1, after $2, more of each goes to the loan than to interest.', instText(p, cross + 1), years((cross + 1) * p))
+              : tl('Every instalment pays more interest than principal, until the last.')),
+      };
+    }
+    if (view === 'tenure') {
+      // Whole years either side of this tenure, and this tenure itself; a few short years are
+      // left out, as their large instalments would flatten everything else
+      const curY = span / 12, startY = Math.max(1, Math.min(5, Math.floor(curY / 2)));
+      const endY = Math.min(100, Math.max(30, Math.ceil(curY * 1.5)));
+      const ms = [];
+      for (let y = startY; y <= endY; y++) if (y * 12 !== span) ms.push(y * 12);
+      ms.push(span); ms.sort((a, b) => a - b);
+      const emi = ms.map(m => FIN.emi(P, R, m / p, p)), tot = ms.map((m, j) => emi[j] * m / p - P);
+      const cur = ms.indexOf(span);
+      const tip = i => [years(ms[i]), [one.name === 'EMI' ? 'EMI' : tl('Instalment'), money(emi[i]), 0], [tl('Total interest'), money(tot[i]), 1]];
+      const near = d => { const m = span + d * 12; const j = ms.indexOf(m); return j >= 0 ? j : -1; };
+      const lo = near(-5), hi = near(5);
+      const bits = [];
+      if (lo >= 0) bits.push(tf('Over $1: $2 $3, with $4 less interest.', years(ms[lo]), money(emi[lo]), per, money(tot[cur] - tot[lo])));
+      if (hi >= 0) bits.push(tf('Over $1: $2 $3, with $4 more interest.', years(ms[hi]), money(emi[hi]), per, money(tot[hi] - tot[cur])));
+      return {
+        xs: ms.map(m => m / 12), xUnit: 'years', y0: 0, series: [{ name: one.name === 'EMI' ? 'EMI' : tl('Instalment'), ys: emi, kind: 'line', c: 0 }],
+        mark: { i: cur, s: 0, text: tl('This loan'), cur: true }, tip,
+        summary: [tf('$1 $2 over $3.', money(emi[cur]), per, years(span)), ...bits].join(' '),
+      };
+    }
+    // view === 'rate': from 0% to twice this rate (at least 20%), by quarter-points
+    const top = Math.max(20, Math.ceil(R * 2));
+    const rs = [];
+    for (let j = 0; j * 0.25 <= top + 1e-9; j++) if (Math.abs(j * 0.25 - R) > 1e-9) rs.push(j * 0.25);
+    rs.push(R); rs.sort((a, b) => a - b);
+    const emi = rs.map(x => FIN.emi(P, x, k, p)), tot = emi.map(e => e * k - P);
+    const cur = rs.indexOf(R);
+    const tip = i => [pct(rs[i]), [one.name === 'EMI' ? 'EMI' : tl('Instalment'), money(emi[i]), 0], [tl('Total interest'), money(tot[i]), 1]];
+    const up = FIN.emi(P, R + 1, k, p) - FIN.emi(P, R, k, p);
+    return {
+      xs: rs, xUnit: 'pct', y0: null, series: [{ name: one.name === 'EMI' ? 'EMI' : tl('Instalment'), ys: emi, kind: 'line', c: 0 }],
+      mark: { i: cur, s: 0, text: tl('This loan'), cur: true }, tip,
+      summary: tf('$1 $2 at $3.', money(emi[cur]), per, pct(R)) + ' ' + tf('Each 1% more adds about $1 $2, and $3 to the interest over the loan.', money(up), per, money(up * k)),
+    };
+  }
+
+  // The chart's block: view chips, the drawing, its key and its sentence
+  let lc = null; // the chart on screen: { cv, tip, d, hover }
+  const lcObserver = typeof ResizeObserver === 'function' ? new ResizeObserver(() => drawLoanChart()) : null;
+  function loanChartEl(c) {
+    const box = mk('div', 'lchart');
+    box.lang = 'en';
+    const chips = mk('div', 'chips lc-views');
+    chips.setAttribute('role', 'radiogroup'); chips.setAttribute('aria-label', 'Chart');
+    LOAN_VIEWS.forEach(([key, name]) => {
+      const b = mk('button', '', name); b.type = 'button'; b.setAttribute('role', 'radio');
+      checkRadio(b, key === fin.chart);
+      b.addEventListener('click', () => { if (fin.chart === key) return; fin.chart = key; saveFin(); fill(); chips.querySelectorAll('[role="radio"]').forEach((x, j) => checkRadio(x, LOAN_VIEWS[j][0] === key)); });
+      chips.append(b);
+    });
+    arrowRadios(chips);
+    const wrap = mk('div', 'lc-box'), cv = mk('canvas'), tip = mk('div', 'lc-tip');
+    cv.tabIndex = 0; cv.setAttribute('role', 'img');
+    tip.setAttribute('aria-hidden', 'true'); tip.hidden = true;
+    wrap.append(cv, tip);
+    const key = mk('div', 'lc-key'), note = mk('p', 'lc-note');
+    box.append(chips, wrap, key, note);
+    const fill = () => {
+      const d = loanChartData(fin.chart, c.P, c.R, c.E, c.k, c.p, c.schedule);
+      if (lc && lc.cv !== cv && lcObserver) lcObserver.unobserve(lc.cv);
+      lc = { cv, tip, d, hover: null };
+      cv.setAttribute('aria-label', `${LOAN_VIEWS.find(([k]) => k === fin.chart)[1]} chart. Arrow keys read its values.`);
+      note.textContent = d.summary;
+      key.replaceChildren(...d.series.map(s => { const k = mk('span', 'lc-k', s.name); k.style.setProperty('--c', `var(--g${s.c + 1})`); return k; }));
+      if (lcObserver) lcObserver.observe(cv);
+      if (typeof requestAnimationFrame === 'function') requestAnimationFrame(() => drawLoanChart());
+    };
+    fill();
+    // Tracing: point, tap or drag across; arrows step, Home and End jump, Esc hides
+    const at = e => {
+      if (!lc || lc.cv !== cv || !lc.frame) return;
+      const r = cv.getBoundingClientRect(), x = lc.frame.toX(e.clientX - r.left);
+      let best = 0;
+      lc.d.xs.forEach((v, i) => { if (Math.abs(v - x) < Math.abs(lc.d.xs[best] - x)) best = i; });
+      lc.hover = best; drawLoanChart();
+    };
+    cv.addEventListener('pointermove', e => { if (e.pointerType === 'mouse' || e.buttons) at(e); });
+    cv.addEventListener('pointerdown', at);
+    cv.addEventListener('pointerleave', e => { if (e.pointerType === 'mouse' && lc && lc.cv === cv) { lc.hover = null; drawLoanChart(); } });
+    cv.addEventListener('keydown', e => {
+      if (!lc || lc.cv !== cv || e.ctrlKey || e.metaKey || e.altKey) return;
+      const n = lc.d.xs.length, h = lc.hover ?? (lc.d.mark ? lc.d.mark.i : 0);
+      // Along a time axis an arrow moves a year (Shift: one instalment)
+      const big = lc.d.xUnit === 'years' && (fin.chart === 'balance' || fin.chart === 'split') && !e.shiftKey ? Math.max(1, Math.round(12 / c.p)) : 1;
+      let i = null;
+      if (e.key === 'ArrowRight' || e.key === 'ArrowUp') i = lc.hover === null ? h : Math.min(n - 1, h + big);
+      else if (e.key === 'ArrowLeft' || e.key === 'ArrowDown') i = lc.hover === null ? h : Math.max(0, h - big);
+      else if (e.key === 'Home') i = 0;
+      else if (e.key === 'End') i = n - 1;
+      else if (e.key === 'Escape' && lc.hover !== null) { lc.hover = null; drawLoanChart(); e.preventDefault(); e.stopPropagation(); return; }
+      if (i === null) return;
+      e.preventDefault(); e.stopPropagation();
+      lc.hover = i; drawLoanChart();
+      const t = lc.d.tip(i);
+      announce([t[0], ...t.slice(1).map(([a, b]) => `${a} ${b}`)].join(', '), 'en');
+    });
+    cv.addEventListener('blur', () => { if (lc && lc.cv === cv && lc.hover !== null) { lc.hover = null; drawLoanChart(); } });
+    return box;
+  }
+
+  function drawLoanChart() {
+    if (!lc || !lc.cv.isConnected || !lc.cv.getContext) return;
+    const { cv, d, tip } = lc, ctx = cv.getContext('2d');
+    const rect = cv.getBoundingClientRect(), W = rect.width, H = rect.height;
+    if (!ctx || W < 40 || H < 40) return;
+    const dpr = Math.min(3, window.devicePixelRatio || 1);
+    if (cv.width !== Math.round(W * dpr) || cv.height !== Math.round(H * dpr)) { cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr); }
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ctx.clearRect(0, 0, W, H);
+    const cs = getComputedStyle(cv), col = i => cs.getPropertyValue(`--g${i + 1}`).trim() || '#888';
+    const ink = cs.getPropertyValue('--ink').trim(), muted = cs.getPropertyValue('--muted').trim(), bg = cs.getPropertyValue('--shell').trim();
+    const font = cs.getPropertyValue('--sys').trim() || 'sans-serif';
+    ctx.font = `500 11px ${font}`;
+
+    // The y range: from 0 (or near the lowest value, for rates), to above the highest; stacked
+    // series count as one
+    const tops = d.xs.map((_, i) => d.series.filter(s => s.kind === 'stack').reduce((a, s) => a + s.ys[i], 0));
+    const all = d.series.flatMap(s => s.ys).concat(tops);
+    let y1 = Math.max(...all), y0 = d.y0 ?? Math.min(...d.series.flatMap(s => s.ys));
+    if (d.y0 === null) { const t = graphTicks(y0, y1, 120); y0 = Math.max(0, Math.floor(y0 / t.step) * t.step); }
+    y1 = y1 + (y1 - y0) * 0.08 || 1;
+    const yt = graphTicks(y0, y1, (H - 30) * 2).ticks.filter(t => t.v <= y1); // a label about every 45 to 90px
+    const left = Math.ceil(Math.max(...yt.map(t => ctx.measureText(moneyShort(t.v)).width), 20)) + 12;
+    const top = 12, bottom = H - 22, right = W - 12;
+    const x0 = d.xs[0], x1 = d.xs[d.xs.length - 1] || 1;
+    const X = x => left + (x - x0) / ((x1 - x0) || 1) * (right - left), Y = y => bottom - (y - y0) / (y1 - y0) * (bottom - top);
+    lc.frame = { toX: px => x0 + (px - left) / (right - left) * ((x1 - x0) || 1) };
+
+    // Grid and labels
+    ctx.strokeStyle = ink; ctx.lineWidth = 1; ctx.fillStyle = muted;
+    ctx.textAlign = 'right'; ctx.textBaseline = 'middle';
+    yt.forEach(t => {
+      const py = Math.round(Y(t.v)) + 0.5;
+      ctx.globalAlpha = t.v === 0 ? 0.35 : 0.08; ctx.beginPath(); ctx.moveTo(left, py); ctx.lineTo(right, py); ctx.stroke();
+      ctx.globalAlpha = 1; ctx.fillText(moneyShort(t.v), left - 8, py);
+    });
+    let xt = graphTicks(x0, x1, right - left).ticks;
+    if (d.xUnit !== 'pct') xt = xt.filter(t => Number.isInteger(Math.round(t.v * 1e9) / 1e9));
+    ctx.textAlign = 'center'; ctx.textBaseline = 'top';
+    const unit = d.xUnit === 'pct' ? '%' : d.xUnit === 'years' ? (x1 - x0 > 8 ? 'y' : ' yr') : ' mo';
+    xt.forEach((t, j) => ctx.fillText(t.text.replace(/[‎‏]/g, '') + (j === xt.length - 1 || d.xUnit === 'pct' ? unit : ''), X(t.v), bottom + 6));
+
+    // Series: areas fade down to the axis; stacks sit one on another
+    ctx.lineJoin = 'round'; ctx.lineCap = 'round';
+    const base = d.xs.map(() => 0);
+    const path = (ys, from) => { ctx.beginPath(); d.xs.forEach((x, i) => (i ? ctx.lineTo : ctx.moveTo).call(ctx, X(x), Y(from[i] + ys[i]))); };
+    d.series.forEach(s => {
+      const c = col(s.c), from = s.kind === 'stack' ? base.slice() : d.xs.map(() => 0);
+      if (s.kind !== 'line') {
+        path(s.ys, from);
+        for (let i = d.xs.length - 1; i >= 0; i--) ctx.lineTo(X(d.xs[i]), Y(Math.max(y0, from[i])));
+        ctx.closePath();
+        ctx.fillStyle = c; ctx.globalAlpha = s.kind === 'stack' ? 0.55 : 0.22; ctx.fill(); ctx.globalAlpha = 1;
+      }
+      ctx.strokeStyle = c; ctx.lineWidth = s.kind === 'stack' ? 1.5 : 2.5;
+      path(s.ys, from); ctx.stroke();
+      if (s.kind === 'stack') s.ys.forEach((y, i) => { base[i] += y; });
+    });
+
+    // The marked point: this loan (a dashed line to the axis), or half repaid, or the crossover
+    // A series' height at i: for a stacked one, with those under it
+    const valAt = (si, i) => (d.series[si].kind === 'stack' ? d.series.slice(0, si + 1).filter(s => s.kind === 'stack').reduce((a, s) => a + s.ys[i], 0) : d.series[si].ys[i]);
+    const dot = (px, py, c, r = 4.5) => { ctx.beginPath(); ctx.arc(px, py, r, 0, 2 * Math.PI); ctx.fillStyle = c; ctx.fill(); ctx.lineWidth = 2; ctx.strokeStyle = bg; ctx.stroke(); };
+    if (d.mark) {
+      const m = d.mark, px = X(d.xs[m.i]), py = Y(valAt(m.s, m.i));
+      ctx.strokeStyle = muted; ctx.setLineDash([3, 4]); ctx.lineWidth = 1; ctx.globalAlpha = 0.7;
+      ctx.beginPath(); ctx.moveTo(px, py); ctx.lineTo(px, bottom); ctx.stroke(); ctx.setLineDash([]); ctx.globalAlpha = 1;
+      dot(px, py, col(d.series[m.s].c), 5);
+      ctx.font = `600 11px ${font}`; ctx.fillStyle = ink; ctx.textBaseline = 'bottom';
+      const w = ctx.measureText(m.text).width;
+      ctx.textAlign = px + w / 2 + 8 > right ? 'right' : px - w / 2 - 8 < left ? 'left' : 'center';
+      const lx = ctx.textAlign === 'right' ? px - 6 : ctx.textAlign === 'left' ? px + 6 : px, ly = Math.max(top + 12, py - 9);
+      ctx.strokeStyle = bg; ctx.lineWidth = 4; ctx.strokeText(m.text, lx, ly); ctx.fillText(m.text, lx, ly);
+    }
+
+    // The traced point and its bubble
+    if (lc.hover !== null && lc.hover < d.xs.length) {
+      const i = lc.hover, px = X(d.xs[i]);
+      ctx.strokeStyle = ink; ctx.globalAlpha = 0.3; ctx.lineWidth = 1;
+      ctx.beginPath(); ctx.moveTo(Math.round(px) + 0.5, top); ctx.lineTo(Math.round(px) + 0.5, bottom); ctx.stroke(); ctx.globalAlpha = 1;
+      d.series.forEach((s, si) => dot(px, Y(valAt(si, i)), col(s.c), 4));
+      const t = d.tip(i);
+      tip.replaceChildren(mk('b', '', t[0]), ...t.slice(1).map(([name, val, c]) => { const r = mk('span', 'lc-row'); r.style.setProperty('--c', `var(--g${c + 1})`); r.append(mk('i'), name + ' ', mk('em', '', val)); return r; }));
+      tip.hidden = false;
+      const tw = tip.offsetWidth || 160;
+      tip.style.left = Math.max(4, Math.min(W - tw - 4, px + (px > W / 2 ? -tw - 12 : 12))) + 'px';
+      tip.style.top = top + 'px';
+    } else tip.hidden = true;
+  }
+
   $('version').textContent = `ringcalc ${VERSION} · build ${BUILD}`;
   applyLanguage();
   applyTheme(theme, false);
@@ -5293,7 +5571,7 @@ FORM: Restore the established rounded calculator surface while keeping the recen
     setLakh: on => { lakh = !!on; applyLanguage(); },
     setWords: on => { words = !!on; saveNumerals(); render(); },
     setAmount: on => { amount = !!on; saveNumerals(); render(); renderFinance(); },
-    fin: { FIN, compute: finCompute, parseIn, daysBetween, ageAt, shareText },
+    fin: { FIN, compute: finCompute, parseIn, daysBetween, ageAt, shareText, chartData: loanChartData, moneyShort },
     apr: { compute: lapCompute, NORMS: APR_NORMS, xlsx: { write: xlsxWrite, read: xlsxRead, zip: zipFiles }, book: aprBook, load: aprLoad, refProblem },
     wheel: { KINDS: WHEEL_KINDS, FOR: WHEEL_FOR, every: tenureEvery },
     land: { LAND, REGIONS: LAND_REGIONS, compute: landCompute, weight: weightCompute, yield: yieldCompute, yieldUnits },
