@@ -572,33 +572,33 @@ describe('fixes from the December code review', () => {
 });
 
 describe('Basic / Scientific switch in the chosen script\'s language', () => {
-  test('English with Western digits', () => assert.deepEqual(makeCalc().modeLabels, ['Basic', 'Scientific', 'Finance', 'Agri', 'Appraise']));
+  test('English with Western digits', () => assert.deepEqual(makeCalc().modeLabels, ['Basic', 'Scientific', 'Graph', 'Finance', 'Agri', 'Appraise']));
   test('Bengali digits: Bengali words, marked as Bengali', () => {
     const c = makeCalc(); c.raw.applyNumerals('beng');
-    assert.deepEqual(c.modeLabels, ['সাধারণ', 'বৈজ্ঞানিক', 'আর্থিক', 'কৃষি', 'মূল্যায়ন']);
+    assert.deepEqual(c.modeLabels, ['সাধারণ', 'বৈজ্ঞানিক', 'গ্রাফ', 'আর্থিক', 'কৃষি', 'মূল্যায়ন']);
     assert.equal(c.modeLang, 'bn');
   });
   test('Devanagari digits: Hindi words', () => {
     const c = makeCalc(); c.raw.applyNumerals('deva');
-    assert.deepEqual(c.modeLabels, ['सामान्य', 'वैज्ञानिक', 'वित्तीय', 'कृषि', 'मूल्यांकन']);
+    assert.deepEqual(c.modeLabels, ['सामान्य', 'वैज्ञानिक', 'ग्राफ़', 'वित्तीय', 'कृषि', 'मूल्यांकन']);
   });
   test('back to English when Western digits are chosen again', () => {
     const c = makeCalc(); c.raw.applyNumerals('taml'); c.raw.applyNumerals('latn');
-    assert.deepEqual(c.modeLabels, ['Basic', 'Scientific', 'Finance', 'Agri', 'Appraise']);
+    assert.deepEqual(c.modeLabels, ['Basic', 'Scientific', 'Graph', 'Finance', 'Agri', 'Appraise']);
     assert.equal(c.modeLang, '');
   });
   test('a saved script shows its words from the start', () => {
     const saved = { 'calculator-numerals': JSON.stringify({ id: 'gujr' }) };
-    assert.deepEqual(makeCalc({ saved }).modeLabels, ['સામાન્ય', 'વૈજ્ઞાનિક', 'નાણાકીય', 'કૃષિ', 'મૂલ્યાંકન']);
+    assert.deepEqual(makeCalc({ saved }).modeLabels, ['સામાન્ય', 'વૈજ્ઞાનિક', 'આલેખ', 'નાણાકીય', 'કૃષિ', 'મૂલ્યાંકન']);
   });
   test('Hindi words with Western digits', () => {
     const c = makeCalc(); c.raw.setLanguage('hi', false);
-    assert.deepEqual(c.modeLabels.join(), 'सामान्य,वैज्ञानिक,वित्तीय,कृषि,मूल्यांकन');
+    assert.deepEqual(c.modeLabels.join(), 'सामान्य,वैज्ञानिक,ग्राफ़,वित्तीय,कृषि,मूल्यांकन');
     assert.equal(c.modeLang, 'hi');
   });
   test('Urdu mode names include vernacular Appraise', () => {
     const c = makeCalc(); c.raw.setLanguage('ur');
-    assert.deepEqual(c.modeLabels.join(), 'بنیادی,سائنسی,مالیاتی,زراعت,تشخیص');
+    assert.deepEqual(c.modeLabels.join(), 'بنیادی,سائنسی,گراف,مالیاتی,زراعت,تشخیص');
   });
 });
 
@@ -612,8 +612,8 @@ describe('version in Settings', () => {
     assert.equal(read('../public/offline.js').match(/const CACHE = 'calculator-v(\d+)';/)[1], String(build));
   });
   test('VERSION matches package.json', () => assert.equal(version, JSON.parse(read('../package.json')).version));
-  test('a saved Finance, Agri or Appraise mode is applied before the page paints', () => {
-    assert.match(page, /\['sci', 'fin', 'land', 'apr'\]\.includes\(m\.mode\)/);
+  test('a saved Graph, Finance, Agri or Appraise mode is applied before the page paints', () => {
+    assert.match(page, /\['sci', 'grf', 'fin', 'land', 'apr'\]\.includes\(m\.mode\)/);
   });
   test('the share card and the install manifest describe the app as it is now', () => {
     const og = page.match(/property="og:description" content="([^"]+)"/)[1];
@@ -1623,5 +1623,179 @@ describe('Appraise: agri financial eligibility, as a credit note sets it out', (
     for (const [k, v] of Object.entries({ I1: '840000', Ask: '3300000', R: '11', Vv1: '8500000', Ltown: '40', Foir: '60' })) type('q' + k, v);
     const big = c.el('out-lap').children.find(x => x.className === 'big');
     assert.ok(big && /^₹\s[0-9,]+$/.test(big.textContent) && /\d\d,\d\d,\d{3}/.test(big.textContent), big && big.textContent);
+  });
+});
+
+describe('graph: the maths behind the curves', () => {
+  const g = makeCalc().raw.graph;
+  // A view 600 pixels wide and 400 high, 20 units across, unless given
+  const view = (x0 = -10, x1 = 10, y0 = -10, y1 = 10) => ({ x0, x1, y0, y1 });
+  // Types the keys into y₁ and returns its function
+  const typedFn = (ks, angle) => { const c = makeCalc(); c.raw.setMode('grf'); if (angle) c.keys('angle'); c.keys(ks); return c.raw.graph.fn(c.state.tokens); };
+  const C = ks => typedFn(ks);
+  const look = (ks, v = view(), angle) => {
+    const f = typedFn(ks, angle), p = g.plot(f, v, 600, 400);
+    return { f, p, ...g.features(f, p, v) };
+  };
+  const near = (a, b, tol = 1e-9) => assert.ok(Math.abs(a - b) <= tol * Math.max(1, Math.abs(b)), `${a} is not ${b}`);
+  const X = 'const:x';
+
+  test('x² − 4x + 3: roots 1 and 3, lowest point (2, −1), crosses the y-axis at 3', () => {
+    const r = look([X, 'post:²', '-', '4', X, '+', '3']);
+    assert.deepEqual([...r.roots.map(t => t.x)], [1, 3]);
+    assert.equal(r.turns.length, 1); assert.equal(r.turns[0].kind, 'min');
+    near(r.turns[0].x, 2, 1e-7); near(r.turns[0].y, -1);
+    assert.equal(r.yint.y, 3);
+    assert.equal(r.p.segs.length, 1); // one unbroken curve
+  });
+  test('(x − 2)² touches the x-axis at 2: one root, marked as touching', () => {
+    const r = look(['(', X, '-', '2', ')', 'post:²']);
+    assert.equal(r.roots.length, 1); near(r.roots[0].x, 2, 1e-7); assert.ok(r.roots[0].touch);
+  });
+  test('x² + 0.0000000001 stays above the axis: no root, however close', () => {
+    const r = look([X, 'post:²', '+', ...'0.0000000001']);
+    assert.equal(r.roots.length, 0);
+    near(r.turns[0].y, 1e-10);
+  });
+  test('1 ÷ x is broken at 0, not joined across it by a line', () => {
+    const r = look(['1', '÷', X]);
+    assert.equal(r.p.segs.length, 2);
+    assert.ok(r.p.segs[0][r.p.segs[0].length - 2] < 0 && r.p.segs[1][0] > 0);
+    assert.equal(r.roots.length, 0);
+  });
+  test('√x starts at 0 exactly, and has its root there', () => {
+    const r = look(['fn:sqrt', X]);
+    assert.equal(r.p.segs.length, 1);
+    assert.ok(Math.abs(r.p.segs[0][0]) < 1e-9, String(r.p.segs[0][0]));
+    assert.equal(r.roots.length, 1); assert.ok(Math.abs(r.roots[0].x) < 1e-9);
+  });
+  test('tan x in degrees breaks at ±90° and ±270°, with roots every 180°', () => {
+    const r = look(['fn:tan', X], view(-360, 360, -10, 10));
+    assert.equal(r.p.segs.length, 5);
+    assert.deepEqual([...r.roots.map(t => Math.round(t.x))], [-360, -180, 0, 180, 360]);
+    r.roots.forEach(t => assert.ok(Math.abs(t.x - Math.round(t.x)) < 1e-9));
+  });
+  test('tan x in radians: no false roots at the breaks, where it jumps from +∞ to −∞', () => {
+    const r = look(['fn:tan', X], view(-10, 10, -10, 10), 'rad');
+    r.roots.forEach(t => assert.ok(Math.abs(Math.sin(t.x)) < 1e-9, `${t.x} is not a root`));
+    assert.equal(r.roots.length, 7); // −3π to 3π
+  });
+  test('x³ − x: roots −1, 0, 1 and turns at ±1/√3', () => {
+    const r = look([X, 'post:³', '-', X]);
+    assert.deepEqual([...r.roots.map(t => Math.round(t.x * 1e9) / 1e9)], [-1, 0, 1]);
+    assert.equal(r.turns.length, 2);
+    near(Math.abs(r.turns[0].x), 1 / Math.sqrt(3), 1e-7);
+  });
+  test('sin(1 ÷ x) finishes quickly, however fast it waves near 0', () => {
+    const t = Date.now();
+    const r = look(['fn:sin', '1', '÷', X, ')'], view(-1, 1, -2, 2), 'rad');
+    assert.ok(Date.now() - t < 2000);
+    assert.ok(r.p.segs.length >= 1);
+  });
+  test('x² meets x + 2 at (−1, 1) and (2, 4)', () => {
+    const v = view(), p = g.crossings(C([X, 'post:²']), C([X, '+', '2']), v, 600);
+    assert.equal(p.length, 2);
+    near(p[0].x, -1); near(p[0].y, 1); near(p[1].x, 2); near(p[1].y, 4);
+  });
+  test('x meets √x at 0, where √x begins, and at 1', () => {
+    const p = g.crossings(C([X]), C(['fn:sqrt', X]), view(), 600);
+    assert.equal(p.length, 2);
+    assert.ok(Math.abs(p[0].x) < 1e-9); near(p[1].x, 1);
+  });
+  test('a sum without x is a level line; x outside Graph mode is not allowed', () => {
+    const f = C(['2', '+', '3']);
+    assert.equal(f.usesX, false); assert.equal(f(7), 5);
+    const c = makeCalc(); c.keys(X);
+    assert.ok(!c.state.tokens.some(t => t.v === 'x'));
+  });
+  test('the axis labels: steps of 1, 2 or 5, degrees, and fractions of π', () => {
+    assert.deepEqual([...g.ticks(-10, 10, 600).ticks.map(t => t.v)], [-10, -5, 0, 5, 10]);
+    assert.equal(g.ticks(0.1, 0.4, 600).step, 0.05);
+    assert.ok(g.ticks(-360, 360, 600, 'deg').ticks.some(t => t.text.replace(/[‎‏]/g, '') === '90°'));
+    const pi = g.ticks(-7, 7, 600, 'pi').ticks.map(t => t.text.replace(/[‎‏]/g, ''));
+    assert.ok(pi.includes('π') && pi.includes('−2π'), pi.join(' '));
+    assert.equal(g.piText(Math.PI / 2, 1e-12), 'π/2');
+    assert.equal(g.piText(1, 1e-12), '');
+  });
+  test('values are shown only to the digits that are known', () => {
+    assert.equal(g.num(2.0000000312, 1e-7), '2');
+    assert.equal(g.num(0.57735026919, 1e-9), '0.57735027');
+    assert.equal(g.num(1e-17, 1e-15), '0'); // nearer 0 than can be known
+    assert.equal(g.num(1e-17, 0).replace('−', '-'), '1e-17'); // known exactly
+  });
+});
+
+describe('graph mode', () => {
+  const X = 'const:x';
+  test('Graph comes after Scientific, and M moves on to Finance', () => {
+    const c = makeCalc(); c.raw.setMode('sci');
+    c.keydown('m'); assert.equal(c.state.mode, 'grf');
+    c.keydown('m'); assert.equal(c.state.mode, 'fin');
+  });
+  test('the sum on the calculator is put aside while drawing, and is back after', () => {
+    const c = makeCalc(); c.type('12+3');
+    c.raw.setMode('grf');
+    assert.equal(c.display, '0');
+    c.keys(X, 'post:²');
+    assert.equal(c.display, 'x²');
+    c.raw.setMode('basic');
+    assert.equal(c.display, '12+3'.replace('+', ' + '));
+    c.raw.setMode('grf');
+    assert.equal(c.display, 'x²');
+  });
+  test('the scientific keys work in Graph mode; x types nowhere else', () => {
+    const c = makeCalc(); c.raw.setMode('grf');
+    assert.equal(c.el('sciWrap').inert, false);
+    assert.equal(c.el('graph').inert, false);
+    c.raw.setMode('sci');
+    assert.equal(c.el('graph').inert, true);
+    c.keys('2', X);
+    assert.equal(c.display, '2');
+  });
+  test('x on the keyboard types x in Graph mode, and × everywhere else', () => {
+    const c = makeCalc(); c.raw.setMode('grf');
+    c.keydown('x'); c.keydown('+'); c.keydown('X');
+    assert.equal(c.display, 'x + x');
+    const b = makeCalc(); b.type('2'); b.keydown('x');
+    assert.equal(b.state.tokens.at(-1).v, '×');
+  });
+  test('= fits the view; it adds nothing to history and keeps the curve', () => {
+    const c = makeCalc(); c.raw.setMode('grf');
+    c.keys(X, 'post:²', '=');
+    assert.equal(c.display, 'x²');
+    assert.equal(c.storage.get('calculator-history'), undefined);
+    const st = c.raw.graph.state();
+    assert.ok(st.view.uy > 0 && st.view.ux > 0);
+  });
+  test('three curves: each chip picks the one being typed into', () => {
+    const c = makeCalc(); c.raw.setMode('grf');
+    c.keys(X);
+    c.el('gFns').children[1].click();
+    c.keys('2', X);
+    assert.equal(c.el('prevText').textContent, 'y₂ =');
+    const st = c.raw.graph.state();
+    assert.deepEqual(st.fns[0], [{ t: 'const', v: 'x', neg: false }]);
+    assert.equal(st.fns[1].length, 2);
+    assert.equal(st.active, 1);
+  });
+  test('the line under the sum says what the curve does, in words', () => {
+    const c = makeCalc(); c.raw.setMode('grf');
+    c.keys(X, 'post:²', '-', '4');
+    const s = c.raw.graph.summary();
+    assert.match(s, /crosses the x-axis at −2 and 2/);
+    assert.match(s, /lowest point \(0, −4\)/);
+  });
+  test('the curves and view are kept between visits; damaged ones are dropped', () => {
+    const c = makeCalc(); c.raw.setMode('grf'); c.keys(X, 'post:²');
+    {
+      const saved = c.storage.get('calculator-graph');
+      assert.ok(saved && JSON.parse(saved).fns[0].length === 2);
+      const d = makeCalc({ saved: { 'calculator-graph': saved, 'calculator-mode': JSON.stringify({ mode: 'grf' }) } });
+      assert.equal(d.display, 'x²');
+      const bad = JSON.stringify({ fns: [[{ t: 'const', v: 'alert(1)' }], 'nope'], active: 7, view: { cx: 'a' } });
+      const e = makeCalc({ saved: { 'calculator-graph': bad, 'calculator-mode': JSON.stringify({ mode: 'grf' }) } });
+      assert.equal(e.display, '0');
+      assert.equal(e.raw.graph.state().active, 0);
+    }
   });
 });

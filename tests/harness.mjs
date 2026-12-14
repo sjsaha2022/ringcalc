@@ -14,7 +14,7 @@ if (!appScript) throw new Error('Could not find the app script in public/index.h
 class FakeEl {
   constructor(id = '') {
     this.id = id; this.textContent = ''; this.innerHTML = ''; this.title = '';
-    this.style = {}; this.dataset = {}; this.attrs = {}; this.children = [];
+    this.style = { setProperty(k, v) { this[k] = v; }, getPropertyValue(k) { return this[k] || ""; } }; this.dataset = {}; this.attrs = {}; this.children = [];
     this.checked = false; this.inert = false; this.content = ''; this.value = '';
     this.offsetWidth = 0; this.scrollWidth = 0; this.clientWidth = 0;
     const set = new Set();
@@ -34,6 +34,7 @@ class FakeEl {
   setAttribute(k, v) { this.attrs[k] = String(v); }
   getAttribute(k) { return this.attrs[k] ?? null; }
   removeAttribute(k) { delete this.attrs[k]; }
+  toggleAttribute(k, on = !(k in this.attrs)) { if (on) this.attrs[k] = ''; else delete this.attrs[k]; return on; }
   querySelector() { return new FakeEl(); }
   querySelectorAll() { return []; }
   closest() { return null; }
@@ -52,7 +53,7 @@ export function makeCalc({ saved = {}, languages = ['en-US'] } = {}) {
   const store = new Map(Object.entries(saved));
   const listeners = {};
   // The mode dropdown's choices, so tests can read their labels
-  const modeOptions = ['basic', 'sci', 'fin', 'land', 'apr'].map(m => Object.assign(new FakeEl(), { value: m }));
+  const modeOptions = ['basic', 'sci', 'grf', 'fin', 'land', 'apr'].map(m => Object.assign(new FakeEl(), { value: m }));
   const document = {
     documentElement: new FakeEl('html'), body: new FakeEl('body'), activeElement: null,
     getElementById: getEl, createElement: () => new FakeEl(),

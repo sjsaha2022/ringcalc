@@ -11,6 +11,7 @@ ringcalc is a calculator for everyday sums, loans and land. It speaks English an
 - [Get started](#get-started)
 - [Do everyday sums](#do-everyday-sums)
 - [Use scientific keys](#use-scientific-keys)
+- [Draw a graph](#draw-a-graph)
 - [Work out a loan](#work-out-a-loan)
 - [Turn a value instead of typing it](#turn-a-value-instead-of-typing-it)
 - [Convert land, weight and yield](#convert-land-weight-and-yield)
@@ -40,7 +41,7 @@ Everything starts from the bar at the top.
 | | |
 |---|---|
 | **History** (clock, left) | Your last 30 sums. Tap one to use its answer again. |
-| **Mode** (middle) | Basic, Scientific, Finance, Agri or Appraise. |
+| **Mode** (middle) | Basic, Scientific, Graph, Finance, Agri or Appraise. |
 | **123 · १२३** (beside Mode) | Western digits or your language's own. |
 | **Settings** (gear, right) | Theme, language and how numbers look. |
 
@@ -73,6 +74,24 @@ Choose **Scientific** from the Mode menu for brackets, powers, roots, trigonomet
 - **Ans** brings back your last answer. **Rand** gives a random number.
 
 **Memory:** **M+** adds the answer on screen to memory, **M−** takes it away, **MR** brings it back and **MC** clears it. A small **M** shows on the display while something is stored, even after you close the app.
+
+---
+
+## Draw a graph
+
+Choose **Graph** from the Mode menu. The keys are the scientific ones, with **x** where Rand was.
+
+1. Type a sum with x in it, such as x² − 4x + 3. The curve is drawn as you type.
+2. The line under the sum says what the curve does: where it crosses the x-axis and its highest or lowest points, on screen.
+3. Press **=** to fit the curves to the screen.
+
+- **Up to three curves.** Tap **y₁**, **y₂** or **y₃** at the top left to type into that one. Where two curves meet is marked as well.
+- **Move and zoom.** Drag to move. Pinch, scroll or use **+** and **−** to zoom. Double-tap, or the target button, to go back to the start.
+- **Read a point.** Tap a curve (or point at it with a mouse) to see its x and y. Near a root, a turning point or a crossing it snaps to that point and shows its exact values. Tap the values to copy them.
+- **Table of values.** The grid button lists each curve's values at the x values on the axis.
+- **Angles.** In degrees, a graph of sin, cos or tan counts the x-axis in degrees; in radians, in fractions of π.
+
+Numbers are shown only to the digits the graph can be sure of, and the curve isn't joined across a gap, as in 1 ÷ x at 0 or tan 90°. Your sum on the calculator is kept while you draw and is back when you change mode. Your curves are kept between visits.
 
 ---
 
@@ -262,7 +281,10 @@ On a computer you can type your sums.
 | H | History |
 | T | Next theme (Shift+T goes back) |
 | M | Next mode |
-| ( ) ^ ! P E | Brackets, power, factorial, π and e, in Scientific |
+| ( ) ^ ! P E | Brackets, power, factorial, π and e, in Scientific and Graph |
+| X | x, in Graph (× everywhere else) |
+| Arrows, + −, 0 | With the graph selected: move, zoom, back to the start |
+| Enter, then ← → | With the graph selected: read the curve, and move along it |
 
 ---
 
