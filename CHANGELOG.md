@@ -12,6 +12,8 @@ Add each change under **Unreleased** as you make it. When you release, rename th
 
 ## [Unreleased]
 
+## [3.0.0] - 2026-12-14
+
 ### Changed
 - Appraise is rebuilt around the way an agri credit note works out financial eligibility: A (FOIR on the income considered), B (existing obligations, loan by loan: 12 EMIs or what is left, an OD at its limit × rate, a loan closing with this one at 0, or a figure you type), C (a year's servicing of the proposed cash credit or term loan), D = B + C, the FOIR assessment and A − B. The limit is the lower of what FOIR and the security allow. Excel export and import follow the same layout. Appraise is in English only for now.
 
