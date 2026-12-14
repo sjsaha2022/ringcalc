@@ -12,6 +12,12 @@ Add each change under **Unreleased** as you make it. When you release, rename th
 
 ## [Unreleased]
 
+### Changed
+- Appraise is rebuilt around the way an agri credit note works out financial eligibility: A (FOIR on the income considered), B (existing obligations, loan by loan: 12 EMIs or what is left, an OD at its limit × rate, a loan closing with this one at 0, or a figure you type), C (a year's servicing of the proposed cash credit or term loan), D = B + C, the FOIR assessment and A − B. The limit is the lower of what FOIR and the security allow. Excel export and import follow the same layout. Appraise is in English only for now.
+
+### Removed
+- Appraise's earlier loan-against-property estimate (crop income against district yields, age limit, stress test, options table) and its translations. Files saved from it cannot be opened in the new Appraise.
+
 ### Fixed
 - Appraise: with the agri limit's interest rate cleared in the bank norms, its interest no longer drops out of FOIR without notice; the rate is asked for (0 if it is interest-free).
 
