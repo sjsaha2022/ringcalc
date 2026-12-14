@@ -12,6 +12,8 @@ Add each change under **Unreleased** as you make it. When you release, rename th
 
 ## [Unreleased]
 
+## [3.3.0] - 2026-12-15
+
 ### Added
 - **Equations, polar curves and sliders in Graph mode.** A new row of keys gives y, θ, =, a, b and c. Type an equation such as x² + y² = 25 and it's drawn where both sides are equal, refined to the pixel, with breaks (y = 1 ÷ x at 0) left as gaps and the axis crossings marked. Type r with θ, such as 2 sin(3θ), for a polar curve: θ goes round until it repeats, and where it passes through the origin and its farthest point are marked. Using a, b or c brings up a slider to drag, type into or sweep. Tracing works on all three; on an equation, the point shown is solved again so x and y belong together. With a polar curve or an equation, = keeps the same scale both ways, so circles stay round.
 
