@@ -12,6 +12,8 @@ Add each change under **Unreleased** as you make it. When you release, rename th
 
 ## [Unreleased]
 
+## [3.2.0] - 2026-12-15
+
 ### Added
 - **Loan charts** under every EMI, loan amount and tenure answer in Finance. **Balance** shows what's left falling over the tenure against the interest paid so far, and marks when half is repaid. **Interest split** shows each instalment's interest and principal, and marks the instalment from which principal is the larger part. **By tenure** and **By rate** show the EMI for other tenures and rates with this loan marked. Each chart has a sentence saying what it shows, values you can read by pointing, tapping or with the arrow keys, and axis amounts in lakh and crore (or thousands and millions), in your digits. The words are in English for now.
 
