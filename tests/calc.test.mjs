@@ -1690,6 +1690,9 @@ describe('Appraise: indicative eligibility for a loan against property', () => {
     // An other KCC with no rate would count no interest
     assert.match(run({ KccR: '' }).waitText, /Other KCC: fill in its interest rate/);
     assert.ok(!run({ KccR: '0' }).wait && !run({ Kcc: '', KccR: '' }).wait);
+    // Nor the agri limit's own rate, if the norm is cleared
+    assert.match(run({ KR: '', S1: '50000' }).waitText, /agri limit's interest rate/);
+    assert.ok(!run({ KR: '0', S1: '50000' }).wait && !run({ KR: '' }).wait); // no SoF, no agri limit, no rate needed
     // A number too long to mean anything is refused, not shown as Infinity
     assert.equal(run({ Ot: '9'.repeat(400) }).error, 'Number too large');
     assert.equal(run({ Mv: '2000000000000' }).error, 'Number too large');

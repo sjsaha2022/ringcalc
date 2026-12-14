@@ -12,6 +12,9 @@ Add each change under **Unreleased** as you make it. When you release, rename th
 
 ## [Unreleased]
 
+### Fixed
+- Appraise: with the agri limit's interest rate cleared in the bank norms, its interest no longer drops out of FOIR without notice; the rate is asked for (0 if it is interest-free).
+
 ## [2.7.1] - 2026-12-12
 
 ### Fixed
