@@ -12,6 +12,8 @@ Add each change under **Unreleased** as you make it. When you release, rename th
 
 ## [Unreleased]
 
+## [3.1.0] - 2026-12-14
+
 ### Added
 - **Graph mode**, after Scientific. Type up to three curves in x with the scientific keys (Rand becomes x) and they're drawn as you type. Drag to move, pinch or scroll to zoom, double-tap to go back. Roots, highest and lowest points, the y-axis crossing and where curves meet are marked and read out under the sum; tap a curve to read a point, which snaps to those marks. A table of values lists the curves at the axis labels. Curves break at gaps (1 ÷ x at 0, tan 90°) rather than being joined across them, every value is shown only to the digits that are known, and trig curves count the x-axis in degrees or in fractions of π. The calculator's own sum is kept while you draw. Curves and the view are kept between visits. Each theme has its own three curve colours.
 
