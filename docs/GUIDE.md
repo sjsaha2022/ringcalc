@@ -91,6 +91,15 @@ Choose **Graph** from the Mode menu. The keys are the scientific ones, with **x*
 - **Table of values.** The grid button lists each curve's values at the x values on the axis.
 - **Angles.** In degrees, a graph of sin, cos or tan counts the x-axis in degrees; in radians, in fractions of π.
 
+**Equations, polar curves and sliders.** The row of keys under the scientific ones has **y**, **θ**, **=**, **a**, **b** and **c**.
+
+- **An equation in x and y:** type it with =, such as x² + y² = 25. It is drawn wherever the two sides are equal, and where it crosses the axes is marked.
+- **A polar curve:** type r using θ, such as 2 sin(3θ). θ goes round until the curve repeats (3 turns if it never does). In degrees θ is in degrees. Where it passes through the origin and the point farthest from it are marked.
+- **Sliders:** use a, b or c in any curve and a slider appears for it. Drag it, type a value, or press ▶ to sweep it to and fro and watch the curve change.
+- With a polar curve or an equation on the graph, = fits everything at the same scale across and up, so circles stay round.
+
+Some equations can't be found by the drawing: ones that touch 0 without crossing it everywhere, such as (x − y)² = 0, and loops smaller than a few pixels. The table of values lists y = f(x) curves only.
+
 Numbers are shown only to the digits the graph can be sure of, and the curve isn't joined across a gap, as in 1 ÷ x at 0 or tan 90°. Your sum on the calculator is kept while you draw and is back when you change mode. Your curves are kept between visits.
 
 ---
@@ -293,7 +302,8 @@ On a computer you can type your sums.
 | T | Next theme (Shift+T goes back) |
 | M | Next mode |
 | ( ) ^ ! P E | Brackets, power, factorial, π and e, in Scientific and Graph |
-| X | x, in Graph (× everywhere else) |
+| X, Y, A, B, C | x, y, a, b and c, in Graph (X is × everywhere else) |
+| = | =, in an equation, in Graph (Enter fits the view) |
 | Arrows, + −, 0 | With the graph selected: move, zoom, back to the start |
 | Enter, then ← → | With the graph selected: read the curve, and move along it |
 | ← → Home End | With a loan chart selected: read its values |

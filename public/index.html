@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <!-- Content Security Policy: only this page's own scripts and styles may run. Written by tools/csp.mjs (npm run csp) -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-jK9mXy2DdAWU4G4olSyYiTKquwHAq8jVUdx1eCT5niM=' 'sha256-e5I8dhloqoaGyhFBxm8DrZ09v3o4Z9TdiVgU95HxE3I='; style-src 'sha256-09XQ3qNaQJ0iuZqeWrjyeCKldVVjPhTcZ+dxr8ZQEKc='; img-src 'self' data:; font-src 'self'; connect-src 'self'; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-jK9mXy2DdAWU4G4olSyYiTKquwHAq8jVUdx1eCT5niM=' 'sha256-HLLRYCGUSGCKqgcejC9CPxranaZYkAkIQz+qQfGP7vo='; style-src 'sha256-JA8tk9Lowsucf3vS2wYnynHEsmFmorphfIY6d3E5wzI='; img-src 'self' data:; font-src 'self'; connect-src 'self'; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
 <title>ringcalc</title>
 <!--
 THESIS: A tactile, native-feeling calculator that makes precise work feel effortless.
@@ -506,8 +506,8 @@ FORM: Restore the established rounded calculator surface while keeping the recen
     .key, [data-sci] .keys .key { aspect-ratio: auto; height: clamp(64px, 8.5vh, 112px); font-size: 40px; }
     [data-sci] .keys .key { height: clamp(56px, 7vh, 96px); }
     .key.zero, [data-sci] .keys .key.zero { padding-left: calc((100% - 14px) / 4 - .3em); }
-    .sci-keys, .mem-keys { gap: 12px; }
-    .mem-keys { margin-top: 12px; }
+    .sci-keys, .mem-keys, .g-keys { gap: 12px; }
+    .mem-keys, .g-keys { margin-top: 12px; }
     [data-sci] .sci-inner { padding-bottom: 14px; }
     [data-sci] .display { min-height: 140px; }
     /* The tape of recent sums gets the spare height above the number; the display is only
@@ -540,8 +540,8 @@ FORM: Restore the established rounded calculator surface while keeping the recen
                max(24px, env(safe-area-inset-bottom)) max(32px, env(safe-area-inset-left));
     }
     .keys, [data-sci] .keys { --g: 14px; }
-    .sci-keys, .mem-keys { gap: 12px; }
-    .mem-keys { margin-top: 12px; }
+    .sci-keys, .mem-keys, .g-keys { gap: 12px; }
+    .mem-keys, .g-keys { margin-top: 12px; }
     .key.sk, [data-sci] .key.sk { height: clamp(44px, 7vh, 64px); }
   }
   /* With a mouse, on a laptop or a big monitor, keys the size of a tablet's are more than a
@@ -554,12 +554,28 @@ FORM: Restore the established rounded calculator surface while keeping the recen
   /* The graph takes the room the tape of recent sums has elsewhere: above the sum on a phone,
      the left column beside the keypad on a wide screen. Curves y₁–y₃ are --g1 to --g3. */
   .graph { display: none; position: relative; min-height: 0; }
-  [data-mode="grf"] .graph { display: block; flex: 1 1 0; min-height: 190px; margin: 4px 0 6px; }
+  [data-mode="grf"] .graph { display: flex; flex-direction: column; gap: 6px; flex: 1 1 0; min-height: 190px; margin: 4px 0 6px; }
+  .g-stage { position: relative; flex: 1 1 0; min-height: 120px; }
+  .g-params { display: grid; gap: 2px; }
+  .g-params[hidden] { display: none; }
+  .g-par { display: grid; grid-template-columns: 18px 1fr 64px 32px; align-items: center; gap: 8px; min-height: 32px; }
+  .g-pn { font: italic 18px "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif; color: var(--accent); text-align: center; }
+  .g-par input[type="range"] { width: 100%; accent-color: var(--accent); margin: 0; height: 28px; }
+  .g-pv {
+    width: 100%; box-sizing: border-box; min-height: 30px; padding: 0 8px; border: 0; border-radius: 8px; text-align: right;
+    font: 500 14px var(--sys); font-variant-numeric: tabular-nums; color: var(--ink); background: var(--fill);
+  }
+  .g-pv:focus-visible, .g-play:focus-visible { outline: 2px solid var(--op); outline-offset: 1px; }
+  .g-play { width: 32px; height: 32px; border: 0; border-radius: 50%; display: grid; place-items: center; color: var(--accent); background: var(--fill); cursor: pointer; }
+  .g-play svg { width: 16px; height: 16px; }
+  .g-play[aria-pressed="true"] { background: var(--accent); color: var(--shell); }
   [data-mode="grf"] .tape { display: none !important; }
   [data-mode="grf"] .display { flex: 0 0 auto; min-height: 0; padding-bottom: 8px; }
   [data-mode="grf"] #prev { font-size: 16px; min-height: 20px; }
   [data-mode="grf"] #preview { font-size: 15px; min-height: 20px; margin-top: 2px; }
   [data-mode="grf"] .mem-keys { display: none; }
+  .g-keys { display: none; }
+  [data-mode="grf"] .g-keys { display: grid; grid-template-columns: repeat(6, 1fr); gap: 8px; margin-top: 8px; }
   #expr .var { font-style: italic; font-family: "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif; padding: 0 .04em; }
   .key.sk i { font-family: "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif; font-size: 1.2em; }
   #gCanvas {
@@ -1075,6 +1091,7 @@ FORM: Restore the established rounded calculator surface while keeping the recen
 
       <ol class="tape" id="tape" aria-label="Recent calculations"></ol>
       <section class="graph" id="graph" aria-label="Graph" lang="en" inert>
+        <div class="g-stage">
         <canvas id="gCanvas" tabindex="0" role="img" aria-label="Graph"></canvas>
         <div class="g-fns" id="gFns" role="radiogroup" aria-label="Curve to type into"></div>
         <div class="g-tools" role="group" aria-label="Graph view">
@@ -1085,6 +1102,8 @@ FORM: Restore the established rounded calculator surface while keeping the recen
           <button type="button" class="g-tool" id="gTable" aria-label="Table of values" title="Table of values"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="3"/><path d="M4 10h16M4 15h16M10 4v16"/></svg></button>
         </div>
         <button type="button" class="g-tip" id="gTip" hidden></button>
+        </div>
+        <div class="g-params" id="gParams" role="group" aria-label="Sliders" hidden></div>
         <div class="sr" id="gLive" aria-live="polite"></div>
       </section>
       <div class="display" id="display" title="Swipe sideways to delete · click to copy">
@@ -1106,6 +1125,14 @@ FORM: Restore the established rounded calculator surface while keeping the recen
           <button class="key sk" data-k="m+" aria-label="Add to memory">M+</button>
           <button class="key sk" data-k="m-" aria-label="Subtract from memory">M−</button>
           <button class="key sk" data-k="mr" aria-label="Memory recall">MR</button>
+        </div>
+        <div class="g-keys" role="group" aria-label="Graph letters" lang="en">
+          <button class="key sk" data-k="const:y" aria-label="y"><i>y</i></button>
+          <button class="key sk" data-k="const:θ" aria-label="theta, for a polar curve"><i>θ</i></button>
+          <button class="key sk" data-k="rel" aria-label="equals, for an equation">=</button>
+          <button class="key sk" data-k="const:a" aria-label="a, set by a slider"><i>a</i></button>
+          <button class="key sk" data-k="const:b" aria-label="b, set by a slider"><i>b</i></button>
+          <button class="key sk" data-k="const:c" aria-label="c, set by a slider"><i>c</i></button>
         </div>
       </div></div>
       <div class="keys" id="keys">
@@ -1666,7 +1693,7 @@ FORM: Restore the established rounded calculator surface while keeping the recen
     'fn:sin': 'Sine', 'fn:asin': 'Inverse sine', 'fn:cos': 'Cosine', 'fn:acos': 'Inverse cosine',
     'fn:tan': 'Tangent', 'fn:atan': 'Inverse tangent', 'fn:ln': 'Natural log', 'fn:exp': 'e to the power of',
     'fn:log': 'Log base 10', 'fn:pow10': '10 to the power of', 'post:⁻¹': 'Reciprocal',
-    'const:π': 'Pi', 'const:e': 'e', 'const:x': 'x', 'post:!': 'Factorial', 'ans': 'Last answer', 'rand': 'Random number',
+    'const:π': 'Pi', 'const:e': 'e', 'const:x': 'x', 'const:y': 'y', 'const:θ': 'theta', 'rel': 'equals', 'const:a': 'a', 'const:b': 'b', 'const:c': 'c', 'post:!': 'Factorial', 'ans': 'Last answer', 'rand': 'Random number',
   };
   // How each function shows in the display, followed by "("
   const FN_LABEL = { sin: 'sin', cos: 'cos', tan: 'tan', asin: 'sin⁻¹', acos: 'cos⁻¹', atan: 'tan⁻¹',
@@ -1797,6 +1824,8 @@ FORM: Restore the established rounded calculator surface while keeping the recen
   const NOT_DEFINED = 'Not defined';
   class CalcError { constructor(msg) { this.msg = msg; } }
   const fail = msg => { throw new CalcError(msg); };
+  // Letters a graph may use: x, y and θ, and a, b and c, which sliders set
+  const GRAPH_VARS = ['x', 'y', 'θ', 'a', 'b', 'c'];
 
   // Drops what can't be worked out yet (a trailing operator, empty bracket or a minus with nothing
   // after it) and closes open brackets
@@ -1814,9 +1843,13 @@ FORM: Restore the established rounded calculator surface while keeping the recen
   // Each part of the sum becomes { f, pct, neg }: f works it out, pct marks a bare "n%" (so
   // 50 + 10% means 50 + 5) and neg a minus that applies last (−2² = −4). Mistakes in the sum
   // are found here; "Can't divide by 0" and "Not defined" only when it runs.
-  function compile(list, withX = false) {
+  // vars: the letters the sum may use, the first being the one the returned function sets
+  // (true means x alone); their values are read from env each time, so a slider moving a is
+  // seen at once.
+  function compile(list, vars = false, env = { x: 0 }) {
     const t = complete(list);
-    let i = 0, X = 0;
+    const allow = vars === true ? ['x'] : Array.isArray(vars) ? vars : [];
+    let i = 0;
     const peek = () => t[i];
     const fromRad = x => (angle === 'deg' ? x * 180 / Math.PI : x);
     // In degrees, whole turns come off first and the quarter turns are exact, so sin 180° and
@@ -1930,7 +1963,7 @@ FORM: Restore the established rounded calculator surface while keeping the recen
       // Numbers come back without their minus sign; power() puts it back
       if (tok.t === 'num') { const v = Number(tok.v.replace(/^-/, '')); return { f: () => v, pct: false, neg: tok.v.startsWith('-') }; }
       if (tok.t === 'const') {
-        if (tok.v === 'x') { if (!withX) fail(SYNTAX); return { f: () => X, pct: false, neg: !!tok.neg }; }
+        if (GRAPH_VARS.includes(tok.v)) { const n = tok.v; if (!allow.includes(n)) fail(SYNTAX); return { f: () => env[n], pct: false, neg: !!tok.neg }; }
         const v = tok.v === 'π' ? Math.PI : Math.E;
         return { f: () => v, pct: false, neg: !!tok.neg };
       }
@@ -1947,7 +1980,8 @@ FORM: Restore the established rounded calculator surface while keeping the recen
 
     const top = sum().f;
     if (i < t.length) fail(SYNTAX);
-    return x => { X = x; return top(); };
+    const main = allow[0] || 'x';
+    return x => { env[main] = x; return top(); };
   }
 
   function evaluate(list) {
@@ -2119,7 +2153,8 @@ FORM: Restore the established rounded calculator surface while keeping the recen
   function tokHTML(tok) {
     switch (tok.t) {
       case 'num': return fmtRaw(tok.v === '-' ? '-0' : tok.v);
-      case 'const': return (tok.neg ? '−' : '') + (tok.v === 'x' ? '<i class="var">x</i>' : tok.v);
+      case 'const': return (tok.neg ? '−' : '') + (GRAPH_VARS.includes(tok.v) ? `<i class="var">${tok.v}</i>` : tok.v);
+      case 'rel': return '<span class="op"> = </span>';
       case 'op':
         if (tok.v === '^') return '<span class="op">^</span>';
         if (tok.v === 'yroot') return '<span class="op"> ʸ√ </span>';
@@ -2130,7 +2165,10 @@ FORM: Restore the established rounded calculator surface while keeping the recen
     }
     return '';
   }
-  const exprText = list => list.map(tok => tokHTML(tok).replace(/<[^>]+>/g, '')).join('');
+  // A letter just before a function gets a dot, so a·sin(3θ) can't be read as asin, the inverse
+  const tokSep = (tok, next) => (tok.t === 'const' && GRAPH_VARS.includes(tok.v) && next && next.t === '(' && next.fn ? '·' : '');
+  const listHTML = list => list.map((tok, i) => tokHTML(tok) + tokSep(tok, list[i + 1])).join('');
+  const exprText = list => listHTML(list).replace(/<[^>]+>/g, '');
 
   // ---------- Rendering ----------
   // Shrink the number until it fits on one line; only very long sums wrap
@@ -2183,7 +2221,7 @@ FORM: Restore the established rounded calculator surface while keeping the recen
 
   function render() {
     if (tokensOwner === 'graph') graph.fns[graph.active] = tokens;
-    let html = tokens.length ? tokens.map(tokHTML).join('') : '0';
+    let html = tokens.length ? listHTML(tokens) : '0';
     const open = openCount(tokens);
     if (open > 0) html += `<span class="ghost" aria-hidden="true">${')'.repeat(open)}</span>`; // brackets = will close for you
     exprEl.innerHTML = html;
@@ -2290,10 +2328,21 @@ FORM: Restore the established rounded calculator surface while keeping the recen
     // Minus after × ÷ ^ or ʸ√ starts a negative number: 3 × −5, 2^−2
     if (t.t === 'op' && o === '-' && t.v !== '+' && t.v !== '-') { tokens.push(num('-')); return; }
     if (t.t === 'op') { t.v = o; return; } // change your mind: 5 + × → 5 ×
-    if (t.t === '(') { if (o === '-') tokens.push(num('-')); else nudge(); return; }
+    if (t.t === '(' || t.t === 'rel') { if (o === '-') tokens.push(num('-')); else nudge(); return; }
     if (full()) return;
     tidy(t);
     tokens.push(op(o));
+  }
+
+  // = in an equation (Graph mode): what's open is closed first, and only one = in a curve
+  function relation() {
+    justEvaluated = false;
+    if (tokens.some(k => k.t === 'rel') || full()) { nudge(); return; }
+    while (tokens.length && unfinished(last())) tokens.pop();
+    if (!tokens.length) { nudge(); return; }
+    tidy(last());
+    for (let n = openCount(tokens); n > 0; n--) tokens.push({ t: ')' });
+    tokens.push({ t: 'rel' });
   }
 
   function openBracket(fn) {
@@ -2466,7 +2515,7 @@ FORM: Restore the established rounded calculator surface while keeping the recen
 
   function press(k) {
     if (mode === 'grf' && k === '=') { graphFit(); return; } // the curves are drawn as you type: = fits them to the screen
-    if (k === 'const:x' && mode !== 'grf') return; // x is only for drawing
+    if ((k === 'rel' || (k.startsWith('const:') && GRAPH_VARS.includes(k.slice(6)))) && mode !== 'grf') return; // letters and = are only for drawing
     let error;
     if (/^[0-9]$/.test(k)) digit(k);
     else if (k === '.') dot();
@@ -2475,6 +2524,7 @@ FORM: Restore the established rounded calculator surface while keeping the recen
     else if (k.startsWith('fn:')) openBracket(k.slice(3));
     else if (k.startsWith('post:')) postfix(k.slice(5));
     else if (k.startsWith('const:')) constant(k.slice(6));
+    else if (k === 'rel') relation();
     else if (k === '%') postfix('%');
     else if (k === '(') openBracket(null);
     else if (k === ')') closeBracket();
@@ -2615,6 +2665,9 @@ FORM: Restore the established rounded calculator surface while keeping the recen
     'Enter': '=', '=': '=', 'Backspace': 'back', 'Escape': 'clear', 'Delete': 'clear',
     '%': '%', '.': '.', 'n': 'neg', 'F9': 'neg',
   };
+  // In Graph mode the letters type themselves (x is × elsewhere), and = goes into an equation;
+  // Enter still fits the view
+  const GRAPH_KEYS = { x: 'const:x', X: 'const:x', y: 'const:y', Y: 'const:y', a: 'const:a', b: 'const:b', c: 'const:c', '=': 'rel' };
   const SCI_KEYMAP = { '(': '(', ')': ')', '^': 'op:^', '!': 'post:!', 'p': 'const:π', 'P': 'const:π', 'e': 'const:e', 'E': 'const:e' };
   // The control last clicked or tapped. It keeps focus afterwards, but wasn't reached with the
   // keyboard (:focus-visible can't tell: a key press makes any focused element match it)
@@ -2640,7 +2693,7 @@ FORM: Restore the established rounded calculator surface while keeping the recen
     if (mode === 'fin' || mode === 'land' || mode === 'apr') return; // the keypad is put away
     // The comma key is the decimal point only with the decimal comma setting: otherwise
     // 1,500 typed as a thousands separator would become 1.5
-    let k = mode === 'grf' && (e.key === 'x' || e.key === 'X') ? 'const:x' : /^[0-9]$/.test(e.key) ? e.key : NATIVE_DIGIT[e.key] || (e.key === '٫' || (e.key === ',' && comma) ? '.' : KEYMAP[e.key]);
+    let k = mode === 'grf' && GRAPH_KEYS[e.key] ? GRAPH_KEYS[e.key] : /^[0-9]$/.test(e.key) ? e.key : NATIVE_DIGIT[e.key] || (e.key === '٫' || (e.key === ',' && comma) ? '.' : KEYMAP[e.key]);
     if (!k && (mode === 'sci' || mode === 'grf')) k = SCI_KEYMAP[e.key];
     if (!k) return;
     e.preventDefault();
@@ -4521,19 +4574,189 @@ FORM: Restore the established rounded calculator surface while keeping the recen
   // halving, so √x starts at 0. Roots, highest and lowest points and crossings are worked out
   // from the function itself, not read off the picture, and shown to the digits they're known to.
 
-  // A sum with x in it as a function of x: NaN where it has no value. null if it can't be read.
+  // The values the letters have while a curve is worked out. a, b and c come from the sliders.
+  const GENV = { x: 0, y: 0, θ: 0, a: 1, b: 1, c: 1 };
+  const PARAMS = ['a', 'b', 'c'];
+  const uses = (list, v) => list.some(k => k.t === 'const' && k.v === v);
+  // What kind of curve a list is, or what's wrong with it:
+  //   'y'     y = f(x)             anything without y, θ or =
+  //   'polar' r = f(θ)             with θ
+  //   'eq'    left = right         with =, in x and y
+  function graphKind(list) {
+    const rel = list.filter(k => k.t === 'rel').length, y = uses(list, 'y'), th = uses(list, 'θ'), x = uses(list, 'x');
+    if (rel > 1) return { problem: 'Only one = in a curve' };
+    if (rel) return th ? { problem: 'An equation uses x and y. For θ, leave out the =' } : { kind: 'eq' };
+    if (th) return x || y ? { problem: 'A polar curve uses θ alone, not x or y' } : { kind: 'polar' };
+    if (y) return { problem: 'With y, add = to make an equation, such as x² + y² = 25' };
+    return { kind: 'y' };
+  }
+  const safe = run => (...a) => {
+    try { const v = run(...a); return Number.isFinite(v) ? v : NaN; }
+    catch (e) { if (e instanceof CalcError) return NaN; throw e; }
+  };
+  // A curve's function, NaN where it has no value; null if it can't be read yet.
+  //   kind 'y':     f(x)
+  //   kind 'polar': f(θ), θ in the angle setting's units
+  //   kind 'eq':    f(x, y) = left − right, drawn where it is 0
   function graphFn(list) {
     if (!list || !complete(list).length) return null;
-    let run;
-    try { run = compile(list, true); } catch (e) { if (e instanceof CalcError) return null; throw e; }
-    const f = x => {
-      try { const y = run(x); return Number.isFinite(y) ? y : NaN; }
-      catch (e) { if (e instanceof CalcError) return NaN; throw e; }
-    };
-    f.usesX = list.some(k => k.t === 'const' && k.v === 'x');
-    f.whole = list.some(k => k.t === 'post' && k.v === '!'); // x! has values at whole numbers only
-    f.trig = list.some(k => k.t === '(' && /^a?(sin|cos|tan)$/.test(k.fn || ''));
+    const k = graphKind(list);
+    if (!k.kind) return null;
+    let f;
+    try {
+      if (k.kind === 'eq') {
+        const at = list.findIndex(t => t.t === 'rel'), left = list.slice(0, at), right = list.slice(at + 1);
+        if (!complete(left).length || !complete(right).length) return null;
+        const vars = ['x', 'y', ...PARAMS], L = compile(left, vars, GENV), R = compile(right, vars, GENV);
+        f = safe((x, y) => { GENV.y = y; const l = L(x); GENV.y = y; return l - R(x); });
+      } else if (k.kind === 'polar') f = safe(compile(list, ['θ', ...PARAMS], GENV));
+      else f = safe(compile(list, ['x', ...PARAMS], GENV));
+    } catch (e) { if (e instanceof CalcError) return null; throw e; }
+    f.kind = k.kind;
+    f.usesX = k.kind === 'y' ? uses(list, 'x') : true;
+    f.params = PARAMS.filter(p => uses(list, p));
+    f.whole = list.some(t => t.t === 'post' && t.v === '!'); // x! has values at whole numbers only
+    f.trig = list.some(t => t.t === '(' && /^a?(sin|cos|tan)$/.test(t.fn || ''));
     return f;
+  }
+
+  // ---------- Equations: where f(x, y) = 0 ----------
+  // A grid of 8-pixel cells; a cell where f changes sign is split in four, down to a pixel, and
+  // there the crossing on each edge is found by halving. A sign change where the values grow
+  // rather than shrink (y = 1 ÷ x across x = 0) is a break, not the curve. Returns line pieces
+  // [x1, y1, x2, y2, …] in the graph's units.
+  function plotImplicit(F, v, W, H) {
+    const C = 8, nx = Math.ceil(W / C), ny = Math.ceil(H / C);
+    const ux = (v.x1 - v.x0) / W, uy = (v.y1 - v.y0) / H;
+    const out = [];
+    let evals = 0;
+    const cap = 600 * (W + H); // past this, cells are drawn without looking closer
+    const ev = (x, y) => { evals++; return F(x, y); };
+    const gx = i => v.x0 + i * C * ux, gy = j => v.y0 + j * C * uy;
+    const grid = new Float64Array((nx + 1) * (ny + 1));
+    for (let j = 0; j <= ny; j++) for (let i = 0; i <= nx; i++) grid[j * (nx + 1) + i] = ev(gx(i), gy(j));
+    const sgn = q => (q >= 0 ? 1 : -1); // 0 counts as above, so a line through corners is drawn once
+    // The crossing between two corners with different signs, or null at a break
+    const edge = (xa, ya, fa, xb, yb, fb) => {
+      if (fa === 0) return [xa, ya];
+      if (fb === 0) return [xb, yb];
+      let lo = 0, hi = 1, flo = fa;
+      const P = t => [xa + (xb - xa) * t, ya + (yb - ya) * t];
+      if (evals < cap) {
+        for (let k = 0; k < 14; k++) {
+          const m = (lo + hi) / 2, [x, y] = P(m), fm = ev(x, y);
+          if (!Number.isFinite(fm)) return null;
+          if (fm === 0) return [x, y];
+          if (sgn(fm) === sgn(flo)) { lo = m; flo = fm; } else hi = m;
+        }
+        const [x, y] = P((lo + hi) / 2), fm = ev(x, y);
+        // A root's values shrink to nothing as it's closed in on; a break's don't
+        if (!(Math.abs(fm) <= 1e-3 * Math.max(Math.abs(fa), Math.abs(fb)))) return null;
+        return [x, y];
+      }
+      return P(fa / (fa - fb)); // past the work cap: straight between the corners
+    };
+    const cell = (x0, y0, x1, y1, f00, f10, f01, f11, depth) => {
+      const fs = [f00, f10, f11, f01];
+      if (!(fs.some(q => q >= 0) && fs.some(q => q < 0))) return;
+      if (depth < 3 && evals < cap) {
+        const xm = (x0 + x1) / 2, ym = (y0 + y1) / 2;
+        const fm0 = ev(xm, y0), f1m = ev(x1, ym), fm1 = ev(xm, y1), f0m = ev(x0, ym), fmm = ev(xm, ym);
+        cell(x0, y0, xm, ym, f00, fm0, f0m, fmm, depth + 1);
+        cell(xm, y0, x1, ym, fm0, f10, fmm, f1m, depth + 1);
+        cell(x0, ym, xm, y1, f0m, fmm, f01, fm1, depth + 1);
+        cell(xm, ym, x1, y1, fmm, f1m, fm1, f11, depth + 1);
+        return;
+      }
+      // Corners in order round the cell; each edge with a sign change gives a point
+      const cs = [[x0, y0, f00], [x1, y0, f10], [x1, y1, f11], [x0, y1, f01]], pts = [];
+      for (let e = 0; e < 4; e++) {
+        const [xa, ya, fa] = cs[e], [xb, yb, fb] = cs[(e + 1) % 4];
+        if (!Number.isFinite(fa) || !Number.isFinite(fb)) continue;
+        if (sgn(fa) !== sgn(fb)) { const p = edge(xa, ya, fa, xb, yb, fb); if (p) pts.push(p); }
+      }
+      if (pts.length === 2) out.push(pts[0][0], pts[0][1], pts[1][0], pts[1][1]);
+      else if (pts.length === 4) {
+        // A saddle: the centre's sign says which corners the lines go round
+        // (with it, the lines cut off the two corners of the other sign)
+        const fc = ev((x0 + x1) / 2, (y0 + y1) / 2), k = sgn(fc) === sgn(f00) ? 0 : 1;
+        out.push(...pts[k], ...pts[k + 1], ...pts[(k + 2) % 4], ...pts[(k + 3) % 4]);
+      }
+    };
+    for (let j = 0; j < ny; j++) for (let i = 0; i < nx; i++) {
+      const a = j * (nx + 1) + i;
+      cell(gx(i), gy(j), gx(i + 1), gy(j + 1), grid[a], grid[a + 1], grid[a + nx + 1], grid[a + nx + 2], 0);
+    }
+    return { lines: out, evals };
+  }
+  // Where an equation crosses an axis, worked out along the axis as a curve of one letter, so
+  // touching points count (x² + (y − 5)² = 25 touches the x-axis at 0)
+  function implicitAxes(F, v, W) {
+    const scan = (g, lo, hi) => {
+      const ys = [];
+      for (let k = 0; k <= 200; k++) { const y = g(lo + (hi - lo) * k / 200); if (Number.isFinite(y)) ys.push(Math.abs(y)); }
+      if (!ys.length) return [];
+      ys.sort((p, q) => p - q);
+      const s = Math.max(ys[Math.floor(ys.length * 0.9)], 1e-300), w = { x0: lo, x1: hi, y0: -s, y1: s };
+      return graphFeatures(g, plotCurve(g, w, W, 300), w).roots;
+    };
+    return { xs: scan(x => F(x, 0), v.x0, v.x1), ys: scan(y => F(0, y), v.y0, v.y1) };
+  }
+
+  // ---------- Polar curves: r = f(θ) ----------
+  // θ goes round as many turns as the curve takes to repeat (up to 6), or 3 turns if it never
+  // does (r = θ). In degrees, θ is in degrees, as everywhere in the app.
+  const thetaUnit = () => (angle === 'deg' ? 180 / Math.PI : 1); // θ in the setting's units, per radian
+  function polarTurns(f) {
+    const u = thetaUnit(), probes = [0.37, 1.13, 2.29, 3.71, 4.87, 5.53, 0.91];
+    const same = (p, q) => (Number.isNaN(p) && Number.isNaN(q)) || Math.abs(p - q) <= 1e-9 * Math.max(1, Math.abs(p));
+    for (let m = 1; m <= 6; m++) if (probes.every(t => same(f(t * u), f((t + 2 * Math.PI * m) * u)))) return m;
+    return 3;
+  }
+  // Points of the curve as pieces [x, y, …] with θ for each point (radians) in ts, sampled so
+  // the line between points is within a quarter pixel; it breaks where r runs off to infinity
+  function plotPolar(f, v, W, H, turns) {
+    const u = thetaUnit(), T = 2 * Math.PI * turns, sx = W / (v.x1 - v.x0), sy = H / (v.y1 - v.y0);
+    const P = t => { const r = f(t * u); return Number.isFinite(r) ? [r * Math.cos(t), r * Math.sin(t)] : null; };
+    const segs = [], tss = [];
+    let cur = [], ts = [], evals = 0;
+    const cap = 120 * (W + H);
+    const put = (t, p) => { cur.push(p[0], p[1]); ts.push(t); };
+    const end = () => { if (cur.length >= 4) { segs.push(cur); tss.push(ts); } cur = []; ts = []; };
+    const go = (ta, pa, tb, pb, depth) => {
+      const tm = (ta + tb) / 2, pm = P(tm); evals++;
+      if (pa && pb && pm) {
+        const ax = pa[0] * sx, ay = pa[1] * sy, bx = pb[0] * sx, by = pb[1] * sy, mx = pm[0] * sx, my = pm[1] * sy;
+        const len = Math.hypot(bx - ax, by - ay), dev = Math.hypot(mx - (ax + bx) / 2, my - (ay + by) / 2);
+        if ((dev > 0.25 || len > 6) && depth < 16 && evals < cap) { go(ta, pa, tm, pm, depth + 1); go(tm, pm, tb, pb, depth + 1); return; }
+        if (len > 80 && depth >= 16) { end(); put(tb, pb); return; } // still a long way apart: a break
+        put(tb, pb); return;
+      }
+      if (depth < 16 && evals < cap) { go(ta, pa, tm, pm, depth + 1); go(tm, pm, tb, pb, depth + 1); return; }
+      if (pb) { end(); put(tb, pb); } else end();
+    };
+    const N = 720 * turns;
+    let ta = 0, pa = P(0);
+    if (pa) put(0, pa);
+    for (let k = 1; k <= N; k++) { const tb = T * k / N, pb = P(tb); go(ta, pa, tb, pb, 0); ta = tb; pa = pb; }
+    end();
+    return { segs, ts: tss, T };
+  }
+  // Where a polar curve passes through the origin (r = 0) and is farthest from it, as values
+  // of θ in the setting's units
+  function polarFeatures(f, turns) {
+    const u = thetaUnit(), T = 2 * Math.PI * turns * u;
+    const rs = [];
+    for (let k = 0; k <= 400; k++) { const r = f(T * k / 400); if (Number.isFinite(r)) rs.push(Math.abs(r)); }
+    const s = Math.max(...rs, 1e-300), w = { x0: 0, x1: T, y0: -s * 1.1, y1: s * 1.1 };
+    const fe = graphFeatures(f, plotCurve(f, w, 1200, 400), w);
+    // Farthest: the turn or start with the largest |r|; of equals (2 cos θ at 0 and π, the same
+    // point), the first
+    const r0 = f(0), cands = [...(Number.isFinite(r0) ? [{ x: 0, y: r0, err: 0 }] : []), ...fe.turns];
+    let far = null;
+    cands.forEach(t => { if (!far || Math.abs(t.y) > Math.abs(far.y) * (1 + 1e-9)) far = t; });
+    // θ = a whole turn is θ = 0 again
+    return { zeros: fe.roots.filter(z => z.x < T * (1 - 1e-12)), far };
   }
 
   const PLOT_DEPTH = 7; // a pixel is split at most 7 times: 1/128 of a pixel
@@ -4653,7 +4876,8 @@ FORM: Restore the established rounded calculator surface while keeping the recen
   function graphFeatures(f, plot, v) {
     const roots = [], turns = [];
     const span = v.x1 - v.x0, near = span * 1e-9;
-    const addRoot = r => { if (!roots.some(q => Math.abs(q.x - r.x) <= Math.max(near, r.err, q.err))) roots.push(r); };
+    // One root found twice (on a sample, and as a touching turn) is kept once, the first time
+    const addRoot = r => { if (!roots.some(q => Math.abs(q.x - r.x) <= Math.max(near, 2 * r.err, 2 * q.err))) roots.push(r); };
     for (const s of plot.segs) {
       const n = s.length / 2;
       // Roots where the sign changes along an unbroken piece, so never at a break
@@ -4796,7 +5020,9 @@ FORM: Restore the established rounded calculator surface while keeping the recen
   const GRAPH_KEY = 'calculator-graph';
   const graphEl = $('graph'), gCanvas = $('gCanvas'), gTip = $('gTip');
   const SUB = ['₁', '₂', '₃'];
-  const goodGraphToken = k => goodToken(k) || (!!k && k.t === 'const' && k.v === 'x');
+  const goodGraphToken = k => goodToken(k) || (!!k && ((k.t === 'const' && GRAPH_VARS.includes(k.v)) || k.t === 'rel'));
+  // Sliders: a, b and c, each with its range
+  graph.params = { a: { v: 1, lo: -10, hi: 10 }, b: { v: 1, lo: -10, hi: 10 }, c: { v: 1, lo: -10, hi: 10 } };
   try {
     const s = JSON.parse(localStorage.getItem(GRAPH_KEY));
     if (s && typeof s === 'object') {
@@ -4804,14 +5030,20 @@ FORM: Restore the established rounded calculator surface while keeping the recen
       if ([0, 1, 2].includes(s.active)) graph.active = s.active;
       const w = s.view;
       if (w && ['cx', 'cy', 'ux', 'uy'].every(k => Number.isFinite(w[k])) && w.ux > 0 && w.uy > 0) graph.view = { cx: w.cx, cy: w.cy, ux: w.ux, uy: w.uy };
+      if (s.params && typeof s.params === 'object') PARAMS.forEach(p => {
+        const q = s.params[p];
+        if (q && [q.v, q.lo, q.hi].every(Number.isFinite) && q.lo < q.hi && Math.abs(q.lo) <= 1e6 && Math.abs(q.hi) <= 1e6) graph.params[p] = { v: q.v, lo: q.lo, hi: q.hi };
+      });
     }
   } catch (e) {}
+  PARAMS.forEach(p => { GENV[p] = graph.params[p].v; });
   let gSaveTimer;
   // Saved at once when a curve changes; while the view is dragged, once it settles
   const saveGraph = now => {
     clearTimeout(gSaveTimer);
-    if (now === true) { try { localStorage.setItem(GRAPH_KEY, JSON.stringify({ fns: graph.fns, active: graph.active, view: graph.view })); } catch (e) {} return; }
-    gSaveTimer = setTimeout(() => { try { localStorage.setItem(GRAPH_KEY, JSON.stringify({ fns: graph.fns, active: graph.active, view: graph.view })); } catch (e) {} }, 300);
+    const put = () => { try { localStorage.setItem(GRAPH_KEY, JSON.stringify({ fns: graph.fns, active: graph.active, view: graph.view, params: graph.params })); } catch (e) {} };
+    if (now === true) { put(); return; }
+    gSaveTimer = setTimeout(put, 300);
   };
 
   // Each curve, read once per change: its function, last drawing and marked points
@@ -4823,13 +5055,26 @@ FORM: Restore the established rounded calculator surface while keeping the recen
       if (key !== gKeys[i]) { gKeys[i] = key; gFns[i] = graphFn(graph.fns[i]); gPlots[i] = null; }
     }
   }
+  // What a drawing depends on: the curves, the view, the size and the sliders
+  const plotKey = (v) => gKeys.join('|') + JSON.stringify(graph.view) + v.W + 'x' + v.H + PARAMS.map(p => GENV[p]).join(',');
+  // A curve's drawing, by kind
+  function plotOf(f, v, W, H) {
+    if (f.kind === 'eq') return plotImplicit(f, v, W, H);
+    if (f.kind === 'polar') { const turns = polarTurns(f); return { ...plotPolar(f, v, W, H, turns), turns }; }
+    return plotCurve(f, v, W, H);
+  }
+  const plotFor = (i, v, key) => { if (!gPlots[i] || gPlots[i].key !== key) gPlots[i] = { key, p: plotOf(gFns[i], v, v.W, v.H) }; return gPlots[i].p; };
+  // A curve's name: y₁ for y = f(x), r₁ for a polar curve, "curve 1" for an equation
+  const kindOf = i => graphKind(graph.fns[i]).kind || 'y';
+  const nameOf = i => (kindOf(i) === 'polar' ? `r${SUB[i]}` : kindOf(i) === 'eq' ? `curve ${i + 1}` : `y${SUB[i]}`);
+  const anyRound = () => gFns.some(f => f && f.kind !== 'y'); // circles must look round: same scale across and up
   // The canvas's size in CSS pixels (a usual size when it isn't laid out, as in the tests)
   function gSize() {
     const r = gCanvas.getBoundingClientRect();
     return r.width >= 10 && r.height >= 10 ? { W: r.width, H: r.height } : { W: 600, H: 400 };
   }
   // Degrees with sin, cos or tan of x: the x-axis counts in degrees. Radians: in fractions of π.
-  const gTrig = () => gFns.some(f => f && f.trig && f.usesX);
+  const gTrig = () => gFns.some(f => f && f.kind === 'y' && f.trig && f.usesX);
   const gKind = () => (gTrig() ? (angle === 'deg' ? 'deg' : 'pi') : '');
 
   // The view is a centre and the units in one pixel, across and down, so resizing the window
@@ -4842,6 +5087,7 @@ FORM: Restore the established rounded calculator surface while keeping the recen
   }
   function homeView(W, H) {
     graphCompile();
+    if (anyRound()) { const u = 20 / Math.min(W, H); return gFns.some(f => f && f.kind === 'polar') ? fitRound({ cx: 0, cy: 0, ux: u, uy: u }, W, H) : { cx: 0, cy: 0, ux: u, uy: u }; }
     const ux = (gKind() === 'deg' ? 720 : gKind() === 'pi' ? 4 * Math.PI : 20) / W;
     return fitY({ cx: 0, cy: 0, ux, uy: ux }, W, H);
   }
@@ -4851,7 +5097,7 @@ FORM: Restore the established rounded calculator surface while keeping the recen
   function fitY(w, W, H) {
     graphCompile();
     const ys = [];
-    gFns.forEach(f => { if (!f) return; for (let k = 0; k <= W; k += 2) { const y = f(w.cx + (k - W / 2) * w.ux); if (Number.isFinite(y)) ys.push(y); } });
+    gFns.forEach(f => { if (!f || f.kind !== 'y') return; for (let k = 0; k <= W; k += 2) { const y = f(w.cx + (k - W / 2) * w.ux); if (Number.isFinite(y)) ys.push(y); } });
     if (!ys.length) return w;
     ys.sort((p, q) => p - q);
     let lo = ys[Math.floor(ys.length * 0.03)], hi = ys[Math.ceil(ys.length * 0.97) - 1];
@@ -4860,6 +5106,45 @@ FORM: Restore the established rounded calculator surface while keeping the recen
     if (hi < 0 && -hi < (hi - lo) * 0.3) hi = 0;
     const pad = (hi - lo) * 0.12;
     return clampView({ ...w, cy: (lo + hi) / 2, uy: (hi - lo + 2 * pad) / H });
+  }
+  // With a polar curve or an equation: a box round everything, at the same scale both ways.
+  // A polar curve's box is its points (bar the far 2% where it runs off, as sec θ does); an
+  // equation's, what's found in a view three times wider; y = f(x) curves, their values across
+  // the width. A curve that runs off the edge keeps the view's width that way.
+  function fitRound(w, W, H) {
+    graphCompile();
+    let box = null;
+    const add = (x0, x1, y0, y1) => { if (![x0, x1, y0, y1].every(Number.isFinite)) return; box = box ? { x0: Math.min(box.x0, x0), x1: Math.max(box.x1, x1), y0: Math.min(box.y0, y0), y1: Math.max(box.y1, y1) } : { x0, x1, y0, y1 }; };
+    const pc = (a, q) => a[Math.min(a.length - 1, Math.max(0, Math.round(q * (a.length - 1))))];
+    const vw = { x0: w.cx - w.ux * W / 2, x1: w.cx + w.ux * W / 2, y0: w.cy - w.uy * H / 2, y1: w.cy + w.uy * H / 2 };
+    gFns.forEach(f => {
+      if (!f) return;
+      if (f.kind === 'polar') {
+        const turns = polarTurns(f), u = thetaUnit(), xs = [], ys = [];
+        for (let k = 0; k <= 2000; k++) { const t = 2 * Math.PI * turns * k / 2000, r = f(t * u); if (Number.isFinite(r)) { xs.push(r * Math.cos(t)); ys.push(r * Math.sin(t)); } }
+        if (!xs.length) return;
+        xs.sort((p, q) => p - q); ys.sort((p, q) => p - q);
+        add(pc(xs, 0.02), pc(xs, 0.98), pc(ys, 0.02), pc(ys, 0.98));
+        if (xs[0] === pc(xs, 0.02) && ys[0] === pc(ys, 0.02)) add(xs[0], xs[xs.length - 1], ys[0], ys[ys.length - 1]);
+      } else if (f.kind === 'eq') {
+        const sv = { x0: w.cx - w.ux * W * 1.5, x1: w.cx + w.ux * W * 1.5, y0: w.cy - w.uy * H * 1.5, y1: w.cy + w.uy * H * 1.5 };
+        const { lines } = plotImplicit(f, sv, 300, Math.max(60, Math.round(300 * H / W)));
+        if (!lines.length) return;
+        let x0 = Infinity, x1 = -Infinity, y0 = Infinity, y1 = -Infinity;
+        for (let k = 0; k < lines.length; k += 2) { x0 = Math.min(x0, lines[k]); x1 = Math.max(x1, lines[k]); y0 = Math.min(y0, lines[k + 1]); y1 = Math.max(y1, lines[k + 1]); }
+        const ex = (sv.x1 - sv.x0) * 0.02, ey = (sv.y1 - sv.y0) * 0.02;
+        add(x0 < sv.x0 + ex ? vw.x0 : x0, x1 > sv.x1 - ex ? vw.x1 : x1, y0 < sv.y0 + ey ? vw.y0 : y0, y1 > sv.y1 - ey ? vw.y1 : y1);
+      } else {
+        const ys = [];
+        for (let k = 0; k <= W; k += 2) { const y = f(vw.x0 + k * w.ux); if (Number.isFinite(y)) ys.push(y); }
+        if (!ys.length) return;
+        ys.sort((p, q) => p - q);
+        add(vw.x0, vw.x1, pc(ys, 0.03), pc(ys, 0.97));
+      }
+    });
+    if (!box) return w;
+    const dx = Math.max(box.x1 - box.x0, 1e-9), dy = Math.max(box.y1 - box.y0, 1e-9), u = Math.max(dx / W, dy / H) * 1.18;
+    return clampView({ cx: (box.x0 + box.x1) / 2, cy: (box.y0 + box.y1) / 2, ux: u, uy: u });
   }
   // Zoomed past what the computer's numbers can tell apart, a curve turns to noise: the view
   // stops there and says so, rather than drawing noise as if it were the curve
@@ -4886,16 +5171,18 @@ FORM: Restore the established rounded calculator surface while keeping the recen
   function queueMarks() { clearTimeout(gMarkTimer); gMarkTimer = setTimeout(() => { graphMarks(); scheduleDraw(); graphText(); }, 140); }
   function graphMarks() {
     graphCompile();
-    const v = gView(), key = gKeys.join('|') + JSON.stringify(graph.view) + v.W + 'x' + v.H;
+    const v = gView(), key = plotKey(v);
     if (key === gMarksKey && gMarks) return gMarks;
     const per = gFns.map((f, i) => {
       if (!f) return null;
-      if (!gPlots[i] || gPlots[i].key !== key) gPlots[i] = { key, p: plotCurve(f, v, v.W, v.H) };
-      return graphFeatures(f, gPlots[i].p, v);
+      const p = plotFor(i, v, key);
+      if (f.kind === 'eq') return { kind: 'eq', ...implicitAxes(f, v, v.W) };
+      if (f.kind === 'polar') return { kind: 'polar', turns: p.turns, ...polarFeatures(f, p.turns) };
+      return graphFeatures(f, p, v);
     });
     const meets = [];
     for (let i = 0; i < 3; i++) for (let j = i + 1; j < 3; j++) {
-      if (gFns[i] && gFns[j] && (gFns[i].usesX || gFns[j].usesX)) graphCrossings(gFns[i], gFns[j], v, v.W).forEach(p => meets.push({ ...p, i, j }));
+      if (gFns[i] && gFns[j] && gFns[i].kind === 'y' && gFns[j].kind === 'y' && (gFns[i].usesX || gFns[j].usesX)) graphCrossings(gFns[i], gFns[j], v, v.W).forEach(p => meets.push({ ...p, i, j }));
     }
     gMarksKey = key;
     gMarks = { per, meets };
@@ -4906,11 +5193,39 @@ FORM: Restore the established rounded calculator surface while keeping the recen
   // An x value as the axis counts: in degrees with a °, in radians as a fraction of π when it is one
   const gx = (x, err) => (gKind() === 'pi' && piText(x, err)) || graphNum(x, err) + (gKind() === 'deg' ? '°' : '');
   const gList = xs => (xs.length < 2 ? xs.join('') : xs.slice(0, -1).join(', ') + ' and ' + xs[xs.length - 1]);
+  // θ as the setting counts it: π/3 or 60°
+  const gθ = (t, err) => (angle === 'deg' ? graphNum(t, err) + '°' : piText(t, err) || graphNum(t, err));
+  // A polar curve or an equation in a sentence
+  function roundSummary(i, short) {
+    const f = gFns[i], m = gMarks.per[i], v = gView(), p = gPlots[i] && gPlots[i].p, parts = [];
+    if (f.kind === 'polar') {
+      const T = angle === 'deg' ? `${graphNum(360 * m.turns)}°` : `${m.turns === 1 ? '' : graphNum(2 * m.turns)}π`.replace(/^π$/, '2π');
+      const zs = m.zeros.length > 6 ? `${m.zeros.length} times` : 'at θ = ' + gList(m.zeros.map(z => gθ(z.x, z.err)));
+      if (short) {
+        parts.push(`polar, θ from 0 to ${T}`);
+        if (m.zeros.length) parts.push(`through the origin ${zs}`);
+        if (m.far) parts.push(`farthest r = ${graphNum(Math.abs(m.far.y))} at θ = ${gθ(m.far.x, m.far.err)}`);
+        return parts.join(' · ');
+      }
+      parts.push(`is a polar curve, θ from 0 to ${T}`);
+      if (m.zeros.length) parts.push(`it passes through the origin ${zs}`);
+      if (m.far) parts.push(`farthest from it: r = ${graphNum(Math.abs(m.far.y))}, at θ = ${gθ(m.far.x, m.far.err)}`);
+      return `${nameOf(i)} ${parts.join('; ')}`;
+    }
+    if (p && !p.lines.length) return short ? 'no points in view' : `${nameOf(i)} has no points in view`;
+    const xs = m.xs.filter(r => r.x >= v.x0 && r.x <= v.x1), ys = m.ys.filter(r => r.x >= v.y0 && r.x <= v.y1);
+    const list = rs => (rs.length > 6 ? `${rs.length} times` : 'at ' + gList(rs.map(r => graphNum(r.x, r.err))));
+    if (xs.length) parts.push(`${short ? '' : 'crosses '}the x-axis ${list(xs)}`);
+    if (ys.length) parts.push(`${short ? '' : xs.length ? '' : 'crosses '}the y-axis ${list(ys)}`);
+    if (!parts.length) return short ? "doesn't meet the axes in view" : `${nameOf(i)} doesn't meet the axes in view`;
+    return short ? parts.join(' · ') : `${nameOf(i)} ${parts.join('; ')}`;
+  }
   // One curve in a sentence: "y₁ crosses the x-axis at 1 and 3; lowest point (2, −1); …"
   function curveSummary(i, short) {
     const f = gFns[i], m = gMarks && gMarks.per[i];
     if (!f) return '';
     if (!m) return '';
+    if (f.kind !== 'y') return roundSummary(i, short);
     const parts = [], v = gView();
     const roots = m.roots, turns = m.turns.filter(t => t.y >= v.y0 && t.y <= v.y1);
     if (!f.usesX) parts.push(short ? `a level line at ${graphNum(f(0))}` : `is ${graphNum(f(0))} for every x`);
@@ -4925,16 +5240,18 @@ FORM: Restore the established rounded calculator surface while keeping the recen
   }
   function graphSummary() {
     const lines = [0, 1, 2].map(i => curveSummary(i, false)).filter(Boolean);
+    PARAMS.filter(p => gFns.some(f => f && f.params.includes(p))).forEach(p => lines.push(`${p} = ${graphNum(GENV[p])}`));
     (gMarks ? gMarks.meets : []).slice(0, 6).forEach(p => lines.push(`y${SUB[p.i]} meets y${SUB[p.j]} at (${gx(p.x, p.err)}, ${graphNum(p.y)})`));
-    return lines.length ? lines.join('. ') + '.' : 'No curves yet. Type a sum with x.';
+    return lines.length ? lines.join('. ') + '.' : 'No curves yet. Type a sum with x, an equation in x and y, or r with θ.';
   }
   // The line under the sum, and the canvas's description
   function graphText() {
     if (mode !== 'grf') return;
     previewEl.classList.remove('err', 'roman', 'both', 'amount');
     previewEl.lang = 'en';
-    const i = graph.active, f = gFns[i];
-    if (!graph.fns[i].length) previewEl.textContent = 'Type a sum with x, such as x² − 4';
+    const i = graph.active, f = gFns[i], k = graphKind(graph.fns[i]);
+    if (!graph.fns[i].length) previewEl.textContent = 'Type a sum with x, such as x² − 4, or x² + y² = 25, or θ for r';
+    else if (k.problem) { previewEl.textContent = k.problem; previewEl.classList.add('err'); }
     else if (!f) previewEl.textContent = '';
     else previewEl.textContent = curveSummary(i, true);
     gCanvas.setAttribute('aria-label', 'Graph. ' + graphSummary());
@@ -4955,10 +5272,11 @@ FORM: Restore the established rounded calculator surface while keeping the recen
     }
     [...box.children].forEach((b, i) => {
       const text = exprText(graph.fns[i]) + ')'.repeat(Math.max(0, openCount(graph.fns[i])));
-      b.querySelector('.tx').textContent = `y${SUB[i]} = ${text || '…'}`;
+      const kind = kindOf(i), head = kind === 'eq' ? '' : `${nameOf(i)} = `;
+      b.querySelector('.tx').textContent = text ? head + text : `${nameOf(i)} = …`;
       b.classList.toggle('g-empty', !text);
       checkRadio(b, i === graph.active);
-      b.setAttribute('aria-label', `y${SUB[i]}${text ? ' = ' + text : ', empty'}`);
+      b.setAttribute('aria-label', text ? `${kind === 'eq' ? nameOf(i) + ': ' : head}${text}` : `${nameOf(i)}, empty`);
     });
   }
   function pickCurve(i) {
@@ -4972,8 +5290,9 @@ FORM: Restore the established rounded calculator surface while keeping the recen
   // Called by render() in Graph mode
   function graphDisplay() {
     graphCompile();
-    prevEl.textContent = `y${SUB[graph.active]} =`;
+    prevEl.textContent = kindOf(graph.active) === 'eq' ? `Curve ${graph.active + 1}:` : `${nameOf(graph.active)} =`;
     renderGraphFns();
+    renderParams();
     graphText();
     saveGraph(true);
     scheduleDraw(); queueMarks();
@@ -4984,8 +5303,14 @@ FORM: Restore the established rounded calculator surface while keeping the recen
   function graphFit() {
     const { W, H } = gSize();
     let w = graph.view || homeView(W, H);
+    if (anyRound()) {
+      setView(fitRound(w, W, H));
+      startReveal();
+      setTimeout(() => { graphMarks(); graphText(); announce(graphSummary(), 'en'); }, 160);
+      return;
+    }
     const m = graphMarks(), xs = [];
-    m.per.forEach((p, i) => { if (p && gFns[i].usesX && p.roots.length + p.turns.length <= 40) { p.roots.forEach(r => xs.push(r.x)); p.turns.forEach(t => xs.push(t.x)); if (p.yint) xs.push(0); } });
+    m.per.forEach((p, i) => { if (p && gFns[i].kind === 'y' && gFns[i].usesX && p.roots.length + p.turns.length <= 40) { p.roots.forEach(r => xs.push(r.x)); p.turns.forEach(t => xs.push(t.x)); if (p.yint) xs.push(0); } });
     m.meets.forEach(p => xs.push(p.x));
     if (xs.length >= 2) {
       const lo = Math.min(...xs), hi = Math.max(...xs), span = W * w.ux;
@@ -5067,14 +5392,27 @@ FORM: Restore the established rounded calculator surface while keeping the recen
     if (revealAt) { prog = Math.min(1, (performance.now() - revealAt) / 650); prog = 1 - Math.pow(1 - prog, 3); if (prog >= 1) revealAt = 0; }
     ctx.save();
     if (prog < 1) { ctx.beginPath(); ctx.rect(0, 0, W * prog, H); ctx.clip(); }
-    const key = gKeys.join('|') + JSON.stringify(graph.view) + W + 'x' + H;
+    const key = plotKey(v);
+    const clampX = x => Math.max(-1e4, Math.min(W + 1e4, x));
     const order = [0, 1, 2].filter(i => i !== graph.active).concat(graph.active);
     ctx.lineJoin = 'round'; ctx.lineCap = 'round';
     for (const i of order) {
       const f = gFns[i];
       if (!f) continue;
-      if (!gPlots[i] || gPlots[i].key !== key) gPlots[i] = { key, p: plotCurve(f, v, W, H) };
-      const { segs, dots } = gPlots[i].p, c = gColor(cs, i);
+      const p = plotFor(i, v, key), c = gColor(cs, i);
+      if (f.kind !== 'y') {
+        ctx.strokeStyle = c;
+        ctx.lineWidth = i === graph.active ? 2.75 : 2.25;
+        ctx.globalAlpha = i === graph.active || !graph.fns[graph.active].length ? 1 : 0.8;
+        if (glow) { ctx.shadowColor = c; ctx.shadowBlur = 10 * glow; }
+        ctx.beginPath();
+        if (f.kind === 'eq') { const L = p.lines; for (let k = 0; k < L.length; k += 4) { ctx.moveTo(X(L[k]), Y(L[k + 1])); ctx.lineTo(X(L[k + 2]), Y(L[k + 3])); } }
+        else for (const s of p.segs) { ctx.moveTo(clampX(X(s[0])), clampY(Y(s[1]))); for (let k = 2; k < s.length; k += 2) ctx.lineTo(clampX(X(s[k])), clampY(Y(s[k + 1]))); }
+        ctx.stroke();
+        ctx.shadowBlur = 0; ctx.globalAlpha = 1;
+        continue;
+      }
+      const { segs, dots } = p;
       ctx.strokeStyle = c; ctx.fillStyle = c;
       ctx.lineWidth = i === graph.active ? 2.75 : 2.25;
       ctx.globalAlpha = i === graph.active || !graph.fns[graph.active].length ? 1 : 0.8;
@@ -5105,6 +5443,12 @@ FORM: Restore the established rounded calculator surface while keeping the recen
       gMarks.per.forEach((m, i) => {
         if (!m || !gFns[i].usesX) return;
         const c = gColor(cs, i);
+        if (m.kind === 'eq') { if (m.xs.length <= 40) m.xs.forEach(r => ring(r.x, 0, c, true)); if (m.ys.length <= 40) m.ys.forEach(r => ring(0, r.x, c, true)); return; }
+        if (m.kind === 'polar') {
+          if (m.zeros.length) ring(0, 0, c, true);
+          if (m.far) { const t = m.far.x / thetaUnit(); ring(m.far.y * Math.cos(t), m.far.y * Math.sin(t), c, false); }
+          return;
+        }
         if (m.roots.length <= 40) m.roots.forEach(r => ring(r.x, 0, c, true));
         if (m.turns.length <= 40) m.turns.forEach(t => ring(t.x, t.y, c, false));
         if (m.yint) ring(0, m.yint.y, c, true);
@@ -5133,19 +5477,75 @@ FORM: Restore the established rounded calculator surface while keeping the recen
   const roundTo = (x, err) => { const d = Math.floor(-Math.log10(2 * err)); return d >= 0 && d < 100 ? Number(x.toFixed(d)) : x; };
   function traceAt(px, py, sticky) {
     graphCompile();
-    const v = gView(), x = v.x0 + px * v.ux;
+    const v = gView(), x = v.x0 + px * v.ux, key = plotKey(v);
     // The curve nearest the pointer; the one being edited when it's as near
     let best = null;
     for (let i = 0; i < 3; i++) {
       const f = gFns[i];
       if (!f) continue;
-      const y = f(x);
-      if (!Number.isFinite(y)) continue;
-      const d = Math.abs((v.y1 - y) / v.uy - py) - (i === graph.active ? 6 : 0);
-      if (!best || d < best.d) best = { i, d };
+      const bonus = i === graph.active ? 6 : 0;
+      if (f.kind === 'y') {
+        const y = f(x);
+        if (!Number.isFinite(y)) continue;
+        const d = Math.abs((v.y1 - y) / v.uy - py) - bonus;
+        if (!best || d < best.d) best = { i, d };
+        continue;
+      }
+      // Polar curves and equations: the nearest drawn point
+      const p = plotFor(i, v, key), near = (qx, qy, t) => {
+        const d = Math.hypot((qx - v.x0) / v.ux - px, (v.y1 - qy) / v.uy - py) - bonus;
+        if (!best || d < best.d) best = { i, d, qx, qy, t };
+      };
+      if (f.kind === 'eq') for (let k = 0; k < p.lines.length; k += 2) near(p.lines[k], p.lines[k + 1]);
+      else p.segs.forEach((sg, j) => { for (let k = 0; k < sg.length; k += 2) near(sg[k], sg[k + 1], p.ts[j][k / 2]); });
     }
     if (!best || (!sticky && best.d > 60)) { gTrace = null; scheduleDraw(); return; }
-    setTrace(best.i, x, v, px, py);
+    if (gFns[best.i].kind === 'y') setTrace(best.i, x, v, px, py);
+    else setRoundTrace(best.i, best, v, px, py);
+  }
+  // On an equation, the point at the x shown is solved for again, near y, so (x, y) is on the
+  // curve; where the curve runs upright there, y is shown and x solved instead. null if none.
+  function eqSolve(F, x, y, span) {
+    let best = null;
+    const g = t => F(x, t), n = 40;
+    let ya = y - span, fa = g(ya);
+    for (let k = 1; k <= n; k++) {
+      const yb = y - span + 2 * span * k / n, fb = g(yb);
+      if (Number.isFinite(fa) && Number.isFinite(fb) && (fa < 0) !== (fb < 0)) {
+        const r = graphBisect(g, ya, fa, yb, fb);
+        if (r && Math.abs(r[1]) <= 1e-6 * Math.max(Math.abs(fa), Math.abs(fb)) && (best === null || Math.abs(r[0] - y) < Math.abs(best - y))) best = r[0];
+      }
+      ya = yb; fa = fb;
+    }
+    return best;
+  }
+  // A point on a polar curve or an equation, near (qx, qy) or at polar θ t (radians)
+  function setRoundTrace(i, q, v = gView(), px = null, py = null) {
+    const f = gFns[i];
+    let mark = null;
+    if (gMarks && gMarks.per[i] && px !== null) {
+      const m = gMarks.per[i], pts = m.kind === 'eq'
+        ? [...m.xs.map(r => ({ x: r.x, y: 0, err: r.err, what: 'Crosses the x-axis' })), ...m.ys.map(r => ({ x: 0, y: r.x, err: r.err, what: 'Crosses the y-axis' }))]
+        : [...(m.zeros.length ? [{ x: 0, y: 0, err: 0, θ: m.zeros[0].x, θerr: m.zeros[0].err, r: 0, what: 'Through the origin' }] : []),
+          ...(m.far ? [{ x: m.far.y * Math.cos(m.far.x / thetaUnit()), y: m.far.y * Math.sin(m.far.x / thetaUnit()), θ: m.far.x, θerr: m.far.err, r: m.far.y, what: 'Farthest from the origin' }] : [])];
+      let d0 = 12;
+      for (const p of pts) { const d = Math.hypot((p.x - v.x0) / v.ux - px, (v.y1 - p.y) / v.uy - py); if (d < d0) { d0 = d; mark = p; } }
+    }
+    if (mark) { gTrace = { i, ...mark, err: mark.err || 0, yerr: mark.err || 0 }; scheduleDraw(); return; }
+    if (f.kind === 'polar') {
+      // θ to the digits a pixel can tell apart there, and the point worked out at that θ
+      const u = thetaUnit(), r0 = Math.abs(f(q.t * u)) || 0, err = Math.min(Math.PI, v.ux / Math.max(r0, v.ux)) / 2 * u;
+      const θ = roundTo(q.t * u, err), r = f(θ), t = θ / u;
+      gTrace = Number.isFinite(r) ? { i, x: r * Math.cos(t), y: r * Math.sin(t), θ, θerr: err, r, what: '' } : null;
+    } else {
+      const x = roundTo(q.qx, v.ux / 2), y = eqSolve(f, x, q.qy, 3 * v.uy);
+      if (y !== null) gTrace = { i, x, y, err: v.ux / 2, yerr: 1e-12 * Math.max(1, Math.abs(y)), what: '' };
+      else {
+        const yr = roundTo(q.qy, v.uy / 2), xs = eqSolve((a, b) => f(b, a), yr, q.qx, 3 * v.ux);
+        gTrace = xs !== null ? { i, x: xs, y: yr, err: 1e-12 * Math.max(1, Math.abs(xs)), yerr: v.uy / 2, what: '' } : null;
+      }
+    }
+    scheduleDraw();
   }
   function setTrace(i, x, v = gView(), px = null, py = null) {
     const f = gFns[i];
@@ -5163,15 +5563,22 @@ FORM: Restore the established rounded calculator surface while keeping the recen
     if (!Number.isFinite(gTrace.y)) { gTrace = null; }
     scheduleDraw();
   }
-  const traceText = t => `${t.what ? t.what + ' ' : `y${SUB[t.i]} `}(${gx(t.x, t.err)}, ${graphNum(t.y)})`;
+  // A traced point's values: (x, y), or θ and r on a polar curve
+  function ptText(t) {
+    const k = gFns[t.i] && gFns[t.i].kind;
+    if (k === 'polar') return `θ = ${gθ(t.θ, t.θerr)}, r = ${graphNum(t.r)}`;
+    if (k === 'eq') return `(${graphNum(t.x, t.err)}, ${graphNum(t.y, t.yerr)})`;
+    return `(${gx(t.x, t.err)}, ${graphNum(t.y)})`;
+  }
+  const traceText = t => `${t.what ? t.what + ' ' : nameOf(t.i) + ' '}${ptText(t)}`;
   function placeTip(v) {
     if (!gTrace || gDrag) { gTip.hidden = true; return; }
     const px = (gTrace.x - v.x0) / v.ux, py = (v.y1 - gTrace.y) / v.uy;
     if (px < 0 || px > v.W || py < 0 || py > v.H) { gTip.hidden = true; return; }
     gTip.hidden = false;
     gTip.style.setProperty('--c', `var(--g${gTrace.i + 1})`);
-    const b = mk('b', '', gTrace.what || `y${SUB[gTrace.i]}`);
-    gTip.replaceChildren(b, `(${gx(gTrace.x, gTrace.err)}, ${graphNum(gTrace.y)})`);
+    const b = mk('b', '', gTrace.what || nameOf(gTrace.i));
+    gTip.replaceChildren(b, ptText(gTrace));
     gTip.title = 'Copy';
     // Above the point, kept inside the graph; below it near the top edge
     const w = gTip.offsetWidth || 120;
@@ -5181,7 +5588,8 @@ FORM: Restore the established rounded calculator surface while keeping the recen
   }
   gTip.addEventListener('click', () => {
     if (!gTrace) return;
-    const t = gTrace, text = `${roundTo(t.x, t.err || 1e-15)}, ${round(t.y)}`;
+    const t = gTrace, k = gFns[t.i] && gFns[t.i].kind;
+    const text = k === 'polar' ? `${roundTo(t.θ, t.θerr || 1e-15)}, ${round(t.r)}` : `${roundTo(t.x, t.err || 1e-15)}, ${k === 'eq' ? roundTo(t.y, t.yerr || 1e-15) : round(t.y)}`;
     if (navigator.clipboard) navigator.clipboard.writeText(text).then(() => hud('Copied ' + text), () => hud("Couldn't copy"));
   });
 
@@ -5246,7 +5654,23 @@ FORM: Restore the established rounded calculator surface while keeping the recen
     const v = gView(), { W, H } = v;
     const say = () => { if (gTrace) { const t = traceText(gTrace); $('gLive').textContent = t; } };
     let done = true;
-    if (gTrace && !e.shiftKey && (e.key === 'ArrowLeft' || e.key === 'ArrowRight')) {
+    if (gTrace && !e.shiftKey && (e.key === 'ArrowLeft' || e.key === 'ArrowRight') && gFns[gTrace.i] && gFns[gTrace.i].kind !== 'y') {
+      // Along a polar curve, θ moves a 120th of the way round; along an equation, x a 50th of
+      // the view, staying with the same branch
+      const dir = e.key === 'ArrowLeft' ? -1 : 1, f = gFns[gTrace.i], t = gTrace;
+      if (f.kind === 'polar') {
+        const u = thetaUnit(), T = 2 * Math.PI * ((gMarks && gMarks.per[t.i] && gMarks.per[t.i].turns) || polarTurns(f)) * u, step = T / 120;
+        let θ = Math.round((t.θ + dir * step) / step) * step;
+        θ = ((θ % T) + T) % T;
+        const r = f(θ), a = θ / u;
+        if (Number.isFinite(r)) gTrace = { i: t.i, x: r * Math.cos(a), y: r * Math.sin(a), θ, θerr: step * 1e-9, r, what: '' };
+      } else {
+        const x = roundTo(t.x + dir * (v.x1 - v.x0) / 50, v.ux / 2), y = eqSolve(f, x, t.y, (v.y1 - v.y0) / 10);
+        if (y !== null) gTrace = { i: t.i, x, y, err: v.ux / 2, yerr: 1e-12 * Math.max(1, Math.abs(y)), what: '' };
+        else hud('End of this part of the curve');
+      }
+      scheduleDraw(); say();
+    } else if (gTrace && !e.shiftKey && (e.key === 'ArrowLeft' || e.key === 'ArrowRight')) {
       const step = (e.key === 'ArrowLeft' ? -1 : 1) * (v.x1 - v.x0) / 50;
       setTrace(gTrace.i, gTrace.x + step, v);
       if (gTrace && (gTrace.x < v.x0 || gTrace.x > v.x1)) setView({ ...graph.view, cx: graph.view.cx + step });
@@ -5259,7 +5683,15 @@ FORM: Restore the established rounded calculator surface while keeping the recen
     else if (e.key === '0' || e.key === 'Home') graphHome();
     else if (e.key === 'Enter' || e.key === ' ') {
       const i = gFns[graph.active] ? graph.active : gFns.findIndex(Boolean);
-      if (i >= 0) { setTrace(i, gTrace ? gTrace.x : graph.view.cx, v); say(); }
+      if (i >= 0 && gFns[i].kind === 'y') { setTrace(i, gTrace ? gTrace.x : graph.view.cx, v); say(); }
+      else if (i >= 0) {
+        // Start at a marked point, or the first drawn point
+        const p = plotFor(i, v, plotKey(v)), m = graphMarks().per[i];
+        if (gFns[i].kind === 'polar') { const t0 = m.far ? m.far.x / thetaUnit() : 0; setRoundTrace(i, { t: t0 }, v); }
+        else if (m.xs.length) setRoundTrace(i, { qx: m.xs[0].x, qy: 0 }, v);
+        else if (p.lines.length) setRoundTrace(i, { qx: p.lines[0], qy: p.lines[1] }, v);
+        say();
+      }
     } else if (e.key === 'Escape' && gTrace) { gTrace = null; scheduleDraw(); }
     else done = false;
     if (done) { e.preventDefault(); e.stopPropagation(); }
@@ -5272,11 +5704,72 @@ FORM: Restore the established rounded calculator surface while keeping the recen
   $('gHome').addEventListener('click', () => graphHome());
   if (typeof ResizeObserver === 'function') new ResizeObserver(() => { scheduleDraw(); queueMarks(); }).observe(gCanvas);
 
+  // ---------- Sliders: a, b and c ----------
+  // One for each letter a curve uses. Drag, or type a value (a range widens to take it); the
+  // play button sweeps it to and fro.
+  let gPlay = null; // { p, start } while one sweeps
+  function setParam(p, val, quiet) {
+    const q = graph.params[p];
+    q.v = val; GENV[p] = val;
+    if (val < q.lo) q.lo = val; if (val > q.hi) q.hi = val;
+    if (!quiet) { saveGraph(); queueMarks(); }
+    scheduleDraw();
+    const row = $('gParams').querySelector(`[data-p="${p}"]`);
+    if (row) { const r = row.querySelector('input[type="range"]'), t = row.querySelector('.g-pv'); r.min = q.lo; r.max = q.hi; r.value = val; if (document.activeElement !== t) t.value = fmtNum(round(val)); }
+  }
+  function renderParams() {
+    const box = $('gParams'), used = PARAMS.filter(p => gFns.some(f => f && f.params.includes(p)));
+    const have = [...box.children].map(r => r.dataset.p);
+    box.hidden = !used.length;
+    if (have.join() === used.join()) return;
+    if (gPlay && !used.includes(gPlay.p)) gPlay = null;
+    box.replaceChildren(...used.map(p => {
+      const q = graph.params[p], row = mk('div', 'g-par');
+      row.dataset.p = p;
+      const name = mk('i', 'g-pn', p), r = mk('input'), t = mk('input', 'g-pv'), play = mk('button', 'g-play');
+      r.type = 'range'; r.min = q.lo; r.max = q.hi; r.step = 'any'; r.value = q.v; r.setAttribute('aria-label', `${p}, from ${fmtNum(q.lo)} to ${fmtNum(q.hi)}`);
+      t.value = fmtNum(round(q.v)); t.inputMode = 'decimal'; t.setAttribute('aria-label', `${p}, value`); t.autocomplete = 'off';
+      play.type = 'button'; play.setAttribute('aria-label', `Sweep ${p}`); play.setAttribute('aria-pressed', 'false');
+      play.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l10.5-6.5z" fill="currentColor"/></svg>';
+      // A slider's step: a hundredth of its range, rounded to a nice number, so values read cleanly
+      r.addEventListener('input', () => { stopPlay(); const span = q.hi - q.lo, st = 10 ** Math.floor(Math.log10(span / 100)); setParam(p, Math.round(Number(r.value) / st) * st); });
+      r.addEventListener('change', () => { saveGraph(); queueMarks(); });
+      t.addEventListener('change', () => { const n = parseIn(t.value); if (Number.isFinite(n) && Math.abs(n) <= 1e6) { stopPlay(); setParam(p, n); } else t.value = fmtNum(round(q.v)); });
+      t.addEventListener('keydown', e => { if (e.key === 'Enter') t.blur(); e.stopPropagation(); });
+      play.addEventListener('click', () => { if (gPlay && gPlay.p === p) stopPlay(); else startPlay(p); });
+      row.append(name, r, t, play);
+      return row;
+    }));
+  }
+  function startPlay(p) {
+    stopPlay();
+    const q = graph.params[p];
+    // From where it is, out to the ends and back, 6 seconds a sweep
+    gPlay = { p, start: performance.now() - Math.acos(1 - 2 * Math.min(1, Math.max(0, (q.v - q.lo) / (q.hi - q.lo)))) / Math.PI * 3000 };
+    const btn = $('gParams').querySelector(`[data-p="${p}"] .g-play`);
+    if (btn) { btn.setAttribute('aria-pressed', 'true'); btn.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 5h3.5v14H7zM13.5 5H17v14h-3.5z" fill="currentColor"/></svg>'; }
+    const tick = now => {
+      if (!gPlay || gPlay.p !== p || mode !== 'grf') return;
+      const k = (1 - Math.cos((now - gPlay.start) / 3000 * Math.PI)) / 2;
+      setParam(p, q.lo + (q.hi - q.lo) * k, true);
+      requestAnimationFrame(tick);
+    };
+    requestAnimationFrame(tick);
+  }
+  function stopPlay() {
+    if (!gPlay) return;
+    const p = gPlay.p, btn = $('gParams').querySelector(`[data-p="${p}"] .g-play`);
+    gPlay = null;
+    if (btn) { btn.setAttribute('aria-pressed', 'false'); btn.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l10.5-6.5z" fill="currentColor"/></svg>'; }
+    const q = graph.params[p], span = q.hi - q.lo, st = 10 ** Math.floor(Math.log10(span / 100));
+    setParam(p, Math.round(q.v / st) * st);
+  }
+
   // ---------- Table of values ----------
   // At the labelled x values across the view: the same numbers the axis shows
   function openGraphTable() {
     graphCompile();
-    const v = gView(), on = [0, 1, 2].filter(i => gFns[i]);
+    const v = gView(), on = [0, 1, 2].filter(i => gFns[i] && gFns[i].kind === 'y');
     const t = $('gTableBody');
     t.replaceChildren();
     const head = mk('tr');
@@ -5295,7 +5788,7 @@ FORM: Restore the established rounded calculator surface while keeping the recen
       body.append(tr);
     });
     t.append(thead, body);
-    if (!on.length) { const tr = mk('tr'); tr.append(mk('td', 'g-none', 'No curves yet. Type a sum with x.')); body.append(tr); }
+    if (!on.length) { const tr = mk('tr'); tr.append(mk('td', 'g-none', gFns.some(Boolean) ? 'The table lists y = f(x) curves. Polar curves and equations are not listed.' : 'No curves yet. Type a sum with x.')); body.append(tr); }
     showSheet($('gTableView'), $('gTableClose'));
   }
   $('gTable').addEventListener('click', openGraphTable);
@@ -5576,6 +6069,7 @@ FORM: Restore the established rounded calculator surface while keeping the recen
     wheel: { KINDS: WHEEL_KINDS, FOR: WHEEL_FOR, every: tenureEvery },
     land: { LAND, REGIONS: LAND_REGIONS, compute: landCompute, weight: weightCompute, yield: yieldCompute, yieldUnits },
     graph: { fn: graphFn, plot: plotCurve, features: graphFeatures, crossings: graphCrossings, ticks: graphTicks, num: graphNum, piText,
+      kind: graphKind, implicit: plotImplicit, implicitAxes, polar: plotPolar, polarFeatures, polarTurns, env: GENV,
       state: () => JSON.parse(JSON.stringify(graph)), marks: () => graphMarks(), summary: () => { graphMarks(); return graphSummary(); }, fit: graphFit, home: graphHome },
     state: () => ({ tokens: JSON.parse(JSON.stringify(tokens)), justEvaluated, mode, angle, second, memory }),
   };

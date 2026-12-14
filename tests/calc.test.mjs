@@ -1888,3 +1888,131 @@ describe('loan charts under an EMI', () => {
     assert.equal(bad.raw.fin.compute('emi', { P: '100000', R: '9', N: '12' }, {}).chart.k, 12);
   });
 });
+
+describe('graph: equations, polar curves and sliders', () => {
+  const X = 'const:x', Y = 'const:y', T = 'const:θ';
+  // Types keys into curve 1 in Graph mode; returns the calculator, the graph API and the function
+  const typedIn = (keys, rad) => {
+    const c = makeCalc(); c.raw.setMode('grf'); if (rad) c.keys('angle'); c.keys(keys);
+    return { c, g: c.raw.graph, f: c.raw.graph.fn(c.state.tokens) };
+  };
+  const view = { x0: -10, x1: 10, y0: -20 / 3, y1: 20 / 3 };
+  const near = (a, b, tol = 1e-9) => assert.ok(Math.abs(a - b) <= tol * Math.max(1, Math.abs(b)), `${a} is not ${b}`);
+
+  test('what kind of curve: y = f(x), polar with θ, an equation with =', () => {
+    assert.equal(typedIn([X, 'post:²']).f.kind, 'y');
+    assert.equal(typedIn(['2', T]).f.kind, 'polar');
+    assert.equal(typedIn([X, 'rel', Y]).f.kind, 'eq');
+  });
+  test('mixed letters are explained, not drawn', () => {
+    const { c, f } = typedIn([Y, '+', X]);
+    assert.equal(f, null);
+    assert.match(c.preview, /add = to make an equation/);
+    assert.ok(c.previewIsError);
+    assert.match(typedIn([T, '+', X]).c.preview, /polar curve uses θ alone/);
+    assert.match(typedIn([X, 'rel', T]).c.preview, /An equation uses x and y/);
+  });
+  test('= closes open brackets, and only one = goes in', () => {
+    const { c } = typedIn(['fn:sin', X, 'rel', Y, 'rel', '2']);
+    assert.equal(c.display, 'sin(x) = y × 2'); // the second = is refused; a number after a letter multiplies
+  });
+  test('letters and = do nothing outside Graph mode', () => {
+    const c = makeCalc(); c.raw.setMode('sci'); c.keys('2', Y, 'rel', 'const:a');
+    assert.equal(c.display, '2');
+  });
+  test('a letter before a function gets a dot: a·sin, not asin', () => {
+    assert.equal(typedIn(['const:a', 'fn:sin', T, ')']).c.display, 'a·sin(θ)');
+  });
+
+  test('the circle x² + y² = 25: every drawn point is on it, and it crosses the axes at ±5', () => {
+    const { g, f } = typedIn([X, 'post:²', '+', Y, 'post:²', 'rel', '2', '5']);
+    const { lines } = g.implicit(f, view, 600, 400);
+    assert.ok(lines.length > 400);
+    for (let k = 0; k < lines.length; k += 2) near(Math.hypot(lines[k], lines[k + 1]), 5, 1e-5);
+    const ax = g.implicitAxes(f, view, 600);
+    assert.deepEqual([...ax.xs.map(r => r.x)], [-5, 5]);
+    assert.deepEqual([...ax.ys.map(r => r.x)], [-5, 5]);
+  });
+  test('y = 1 ÷ x as an equation: no line drawn across x = 0', () => {
+    const { g, f } = typedIn([Y, 'rel', '1', '÷', X]);
+    const { lines } = g.implicit(f, view, 600, 400);
+    assert.ok(lines.length > 100);
+    for (let k = 0; k < lines.length; k += 4) assert.ok(lines[k] * lines[k + 2] >= 0, `a line crosses x = 0 at ${lines[k]}, ${lines[k + 2]}`);
+    for (let k = 0; k < lines.length; k += 2) near(lines[k] * lines[k + 1], 1, 1e-4);
+  });
+  test('a circle touching the x-axis: the touch point is found once', () => {
+    const { g, f } = typedIn([X, 'post:²', '+', '(', Y, '-', '5', ')', 'post:²', 'rel', '2', '5']);
+    const xs = g.implicitAxes(f, view, 600).xs;
+    assert.equal(xs.length, 1); assert.equal(xs[0].x, 0); assert.ok(xs[0].touch);
+  });
+  test('a dense equation finishes quickly', () => {
+    const { g, f } = typedIn(['fn:sin', X, Y, ')', 'rel', '0', '.', '5']);
+    const t = Date.now(); g.implicit(f, view, 600, 400);
+    assert.ok(Date.now() - t < 2000);
+  });
+
+  test('polar r = 2 cos θ (degrees) is the circle through the origin, one turn', () => {
+    const { g, f } = typedIn(['2', 'fn:cos', T, ')']);
+    const turns = g.polarTurns(f);
+    assert.equal(turns, 1);
+    const p = g.polar(f, view, 600, 400, turns);
+    p.segs.forEach(s => { for (let k = 0; k < s.length; k += 2) near(Math.hypot(s[k] - 1, s[k + 1]), 1, 1e-12); });
+    const fe = g.polarFeatures(f, turns);
+    assert.deepEqual([...fe.zeros.map(z => z.x)], [90, 270]);
+    assert.equal(fe.far.x, 0); assert.equal(fe.far.y, 2);
+  });
+  test('a rose r = 2 sin 3θ (radians): one turn, through the origin every π/3, farthest at π/6', () => {
+    const { g, f } = typedIn(['2', 'fn:sin', '3', T, ')'], true);
+    const fe = g.polarFeatures(f, g.polarTurns(f));
+    assert.equal(fe.zeros.length, 6);
+    fe.zeros.forEach((z, k) => near(z.x, k * Math.PI / 3, 1e-9));
+    near(fe.far.x, Math.PI / 6, 1e-7); near(fe.far.y, 2);
+  });
+  test('r = sec θ is the line x = 1, broken where it runs off', () => {
+    const { g, f } = typedIn(['1', '÷', 'fn:cos', T, ')'], true);
+    const p = g.polar(f, view, 600, 400, g.polarTurns(f));
+    assert.ok(p.segs.length >= 2);
+    p.segs.forEach(s => { for (let k = 0; k < s.length; k += 2) near(s[k], 1, 1e-9); });
+  });
+  test('a spiral r = θ never repeats: three turns', () => {
+    const { g, f } = typedIn([T], true);
+    assert.equal(g.polarTurns(f), 3);
+  });
+
+  test('a slider letter is read each time: moving a moves the curve', () => {
+    const { g, f } = typedIn(['const:a', X]);
+    assert.deepEqual([...f.params], ['a']);
+    g.env.a = 3; assert.equal(f(2), 6);
+    g.env.a = -0.5; assert.equal(f(2), -1);
+    g.env.a = 1;
+  });
+  test('the summary says what a polar curve and an equation do', () => {
+    const c = makeCalc(); c.raw.setMode('grf');
+    c.keys(X, 'post:²', '+', Y, 'post:²', 'rel', '4');
+    c.el('gFns').children[1].click();
+    c.keys('2', 'fn:sin', '3', T, ')');
+    const s = c.raw.graph.summary();
+    assert.match(s, /curve 1 crosses the x-axis at −2 and 2; the y-axis at −2 and 2/);
+    assert.match(s, /r₂ is a polar curve, θ from 0 to 360°; it passes through the origin at θ = 0°, 60°, 120°, 180°, 240° and 300°; farthest from it: r = 2, at θ = 30°/);
+    assert.equal(c.el('prevText').textContent, 'r₂ =');
+    c.el('gFns').children[0].click();
+    assert.equal(c.el('prevText').textContent, 'Curve 1:');
+  });
+  test('sliders and their values are kept; damaged ones are dropped', () => {
+    const c = makeCalc(); c.raw.setMode('grf'); c.keys('const:b', X);
+    const saved = JSON.parse(c.storage.get('calculator-graph'));
+    assert.deepEqual(saved.params.b, { v: 1, lo: -10, hi: 10 });
+    saved.params.b = { v: 2.5, lo: -3, hi: 3 }; saved.params.a = { v: 'x', lo: 5, hi: 1 };
+    const d = makeCalc({ saved: { 'calculator-graph': JSON.stringify(saved), 'calculator-mode': JSON.stringify({ mode: 'grf' }) } });
+    assert.equal(d.raw.graph.env.b, 2.5);
+    assert.equal(d.raw.graph.env.a, 1);
+    assert.equal(d.display, 'bx');
+  });
+  test('saved curves with letters and = come back; unknown letters are dropped', () => {
+    const good = [{ t: 'const', v: 'x' }, { t: 'rel' }, { t: 'const', v: 'y' }];
+    const bad = [{ t: 'const', v: 'z' }];
+    const d = makeCalc({ saved: { 'calculator-graph': JSON.stringify({ fns: [good, bad, []] }), 'calculator-mode': JSON.stringify({ mode: 'grf' }) } });
+    const st = d.raw.graph.state();
+    assert.equal(st.fns[0].length, 3); assert.equal(st.fns[1].length, 0);
+  });
+});
