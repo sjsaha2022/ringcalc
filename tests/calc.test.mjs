@@ -2258,6 +2258,19 @@ describe('currency mode', () => {
     ['JPY', 'GBP', 'AED', 'BDT'].forEach(k => { const r = row(c, k); if (r) r.children[2].click(); });
     assert.equal(c.raw.cur.state().list.length, 2);
   });
+  test('the drop-downs list major currencies first, and every currency once', async () => {
+    const c = await open(), groups = el => el.children.filter(x => x.label).map(g => [g.label, g.children.map(o => o.value)]);
+    const usd = groups(row(c, 'USD').children[0].children[2]);
+    assert.deepEqual(usd.map(g => g[0]), ['Major currencies', 'Gulf and neighbours', 'All others']);
+    assert.equal(usd[0][1].slice(0, 5).join(), 'USD,EUR,GBP,INR,JPY');
+    const all = usd.flatMap(g => g[1]);
+    assert.equal(all.length, Object.keys(table).length); assert.equal(new Set(all).size, all.length);
+    const add = groups(c.el('curAdd')).flatMap(g => g[1]);
+    assert.equal(add[0], 'JPY'); assert.ok(!add.includes('USD')); // those in the list aren't offered again
+    const none = await open(net({})); // before any rates: all of them, for choosing
+    const every = groups(row(none, 'USD').children[0].children[2]).flatMap(g => g[1]);
+    assert.deepEqual([...every].sort(), [...none.raw.cur.codes].sort());
+  });
   test("the calculator's sum waits, and the amount is kept between visits", async () => {
     const n = net(), c = makeCalc({ fetch: n.fetch }); c.type('7+8');
     c.raw.setMode('cur'); await c.raw.cur.load(); c.type('250');

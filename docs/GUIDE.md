@@ -110,7 +110,7 @@ Numbers are shown only to the digits the graph can be sure of, and the curve isn
 Choose **Currency** from the Mode menu. Type an amount, or a sum such as 250 × 4, and every currency in the list follows as you type.
 
 - **Convert the other way.** Tap any other amount and type: the rest follow that one.
-- **Change the list.** Tap a currency's name to pick another, **+ Add** for more (up to 8), or **×** to remove one.
+- **Change the list.** Each currency is a drop-down: tap it to pick another, or **+ Add** for more (up to 8). Major currencies come first, then the Gulf and India's neighbours, then all others, or **×** to remove one.
 - **See the trend.** The chart button shows how a pair has moved over 1 or 3 months. Drag across it to read a day. It covers about 30 currencies, not AED or BDT.
 
 **How new the rates are.** They change once a day, not minute by minute, and their date is always shown. Without internet the last ones are used, and the line says so when they're 3 days old or more. **↻** checks for newer ones.
