@@ -13,6 +13,7 @@ ringcalc is a calculator for everyday sums, loans and land. It speaks English an
 - [Use scientific keys](#use-scientific-keys)
 - [Draw a graph](#draw-a-graph)
 - [Convert currencies](#convert-currencies)
+- [Convert lengths](#convert-lengths)
 - [Work out a loan](#work-out-a-loan)
 - [Turn a value instead of typing it](#turn-a-value-instead-of-typing-it)
 - [Convert land, weight and yield](#convert-land-weight-and-yield)
@@ -42,7 +43,7 @@ Everything starts from the bar at the top.
 | | |
 |---|---|
 | **History** (clock, left) | Your last 30 sums. Tap one to use its answer again. |
-| **Mode** (middle) | Basic, Scientific, Graph, Currency, Finance, Agri or Appraise. |
+| **Mode** (middle) | Basic, Scientific, Graph, Currency, Length, Finance, Agri or Appraise. |
 | **123 · १२३** (beside Mode) | Western digits or your language's own. |
 | **Settings** (gear, right) | Theme, language and how numbers look. |
 
@@ -116,6 +117,16 @@ Choose **Currency** from the Mode menu. Type an amount, or a sum such as 250 × 
 **How new the rates are.** They change once a day, not minute by minute, and their date is always shown. Without internet the last ones are used, and the line says so when they're 3 days old or more. **↻** checks for newer ones.
 
 **They are mid-market rates.** A bank, card or money changer adds its own margin and charges, so you'll pay more or get less. Don't quote them to a customer or use them to book a deal.
+
+## Convert lengths
+
+Choose **Length** from the Mode menu. It works like Currency: type a length, or a sum such as 12 + 7.5, and every unit in the list follows.
+
+- **Convert the other way.** Tap any other amount and type there.
+- **Change the units.** Each unit is a drop-down. **+ Add** puts in more (up to 8), and **×** removes one.
+- **Feet and inches** are always shown under the list, so 1.75 m is also 5 ft 8.9 in.
+
+A hath is taken as 18 inches and a chain as 66 feet, or 100 links. Some places use others, such as a 33-foot chain, so check which one your land record or surveyor means.
 
 ## Work out a loan
 

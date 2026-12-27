@@ -12,6 +12,9 @@ Add each change under **Unreleased** as you make it. When you release, rename th
 
 ## [Unreleased]
 
+### Added
+- **Length mode**, after Currency. Up to 8 units in a list, each with its own drop-down: type a length or a sum into any of them and the others follow each key. It has mm, cm, metre, km, inch, foot, gaj (yard), mile, nautical mile, hath, link and chain, and always gives feet and inches too. It works offline.
+
 ## [3.4.1] - 2026-12-27
 
 ### Changed

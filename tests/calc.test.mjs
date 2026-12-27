@@ -572,33 +572,33 @@ describe('fixes from the December code review', () => {
 });
 
 describe('Basic / Scientific switch in the chosen script\'s language', () => {
-  test('English with Western digits', () => assert.deepEqual(makeCalc().modeLabels, ['Basic', 'Scientific', 'Graph', 'Currency', 'Finance', 'Agri', 'Appraise']));
+  test('English with Western digits', () => assert.deepEqual(makeCalc().modeLabels, ['Basic', 'Scientific', 'Graph', 'Currency', 'Length', 'Finance', 'Agri', 'Appraise']));
   test('Bengali digits: Bengali words, marked as Bengali', () => {
     const c = makeCalc(); c.raw.applyNumerals('beng');
-    assert.deepEqual(c.modeLabels, ['সাধারণ', 'বৈজ্ঞানিক', 'গ্রাফ', 'মুদ্রা', 'আর্থিক', 'কৃষি', 'মূল্যায়ন']);
+    assert.deepEqual(c.modeLabels, ['সাধারণ', 'বৈজ্ঞানিক', 'গ্রাফ', 'মুদ্রা', 'দৈর্ঘ্য', 'আর্থিক', 'কৃষি', 'মূল্যায়ন']);
     assert.equal(c.modeLang, 'bn');
   });
   test('Devanagari digits: Hindi words', () => {
     const c = makeCalc(); c.raw.applyNumerals('deva');
-    assert.deepEqual(c.modeLabels, ['सामान्य', 'वैज्ञानिक', 'ग्राफ़', 'मुद्रा', 'वित्तीय', 'कृषि', 'मूल्यांकन']);
+    assert.deepEqual(c.modeLabels, ['सामान्य', 'वैज्ञानिक', 'ग्राफ़', 'मुद्रा', 'लंबाई', 'वित्तीय', 'कृषि', 'मूल्यांकन']);
   });
   test('back to English when Western digits are chosen again', () => {
     const c = makeCalc(); c.raw.applyNumerals('taml'); c.raw.applyNumerals('latn');
-    assert.deepEqual(c.modeLabels, ['Basic', 'Scientific', 'Graph', 'Currency', 'Finance', 'Agri', 'Appraise']);
+    assert.deepEqual(c.modeLabels, ['Basic', 'Scientific', 'Graph', 'Currency', 'Length', 'Finance', 'Agri', 'Appraise']);
     assert.equal(c.modeLang, '');
   });
   test('a saved script shows its words from the start', () => {
     const saved = { 'calculator-numerals': JSON.stringify({ id: 'gujr' }) };
-    assert.deepEqual(makeCalc({ saved }).modeLabels, ['સામાન્ય', 'વૈજ્ઞાનિક', 'આલેખ', 'ચલણ', 'નાણાકીય', 'કૃષિ', 'મૂલ્યાંકન']);
+    assert.deepEqual(makeCalc({ saved }).modeLabels, ['સામાન્ય', 'વૈજ્ઞાનિક', 'આલેખ', 'ચલણ', 'લંબાઈ', 'નાણાકીય', 'કૃષિ', 'મૂલ્યાંકન']);
   });
   test('Hindi words with Western digits', () => {
     const c = makeCalc(); c.raw.setLanguage('hi', false);
-    assert.deepEqual(c.modeLabels.join(), 'सामान्य,वैज्ञानिक,ग्राफ़,मुद्रा,वित्तीय,कृषि,मूल्यांकन');
+    assert.deepEqual(c.modeLabels.join(), 'सामान्य,वैज्ञानिक,ग्राफ़,मुद्रा,लंबाई,वित्तीय,कृषि,मूल्यांकन');
     assert.equal(c.modeLang, 'hi');
   });
   test('Urdu mode names include vernacular Appraise', () => {
     const c = makeCalc(); c.raw.setLanguage('ur');
-    assert.deepEqual(c.modeLabels.join(), 'بنیادی,سائنسی,گراف,کرنسی,مالیاتی,زراعت,تشخیص');
+    assert.deepEqual(c.modeLabels.join(), 'بنیادی,سائنسی,گراف,کرنسی,لمبائی,مالیاتی,زراعت,تشخیص');
   });
 });
 
@@ -613,7 +613,7 @@ describe('version in Settings', () => {
   });
   test('VERSION matches package.json', () => assert.equal(version, JSON.parse(read('../package.json')).version));
   test('a saved Graph, Finance, Agri or Appraise mode is applied before the page paints', () => {
-    assert.match(page, /\['sci', 'grf', 'cur', 'fin', 'land', 'apr'\]\.includes\(m\.mode\)/);
+    assert.match(page, /\['sci', 'grf', 'cur', 'len', 'fin', 'land', 'apr'\]\.includes\(m\.mode\)/);
   });
   test('the share card and the install manifest describe the app as it is now', () => {
     const og = page.match(/property="og:description" content="([^"]+)"/)[1];
@@ -2343,5 +2343,61 @@ describe('currency mode', () => {
     const c = await open(net({ 'open.er-api.com': er(), 'api.frankfurter.dev': past }));
     row(c, 'AED').children[1].click(); await c.raw.cur.openTrend();
     assert.ok(c.el('curTrendBody').children.some(x => /has no rates for AED\.$/.test(x.textContent)));
+  });
+});
+
+describe('length mode', () => {
+  const open = (saved = {}) => { const c = makeCalc({ saved }); c.raw.setMode('len'); return c; };
+  const at = (c, u) => c.el('lenList').children[c.raw.len.state().list.indexOf(u)];
+  const amt = (c, u) => at(c, u).children[1].children[0].textContent.replace(/[\u200e\u200f]/g, '');
+  const send = (el, v) => { el.value = v; el.listeners.change.forEach(f => f({ target: el })); };
+
+  test('opens on 1 foot, and every unit follows each key and sum', () => {
+    const c = open();
+    assert.deepEqual(['ft', 'm', 'in', 'cm', 'yd'].map(u => amt(c, u)), ['1', '0.3048', '12', '30.48', '0.33333']);
+    c.type('10'); assert.equal(amt(c, 'm'), '3.048');
+    c.type('+5'); assert.equal(amt(c, 'in'), '180'); assert.equal(amt(c, 'yd'), '5');
+    assert.equal(c.el('lenStatus').textContent, '= 15 ft 0 in');
+    c.keys('clear'); c.type('5÷0'); assert.equal(amt(c, 'm'), '—');
+  });
+  test('tap another unit and type there', () => {
+    const c = open(); c.type('6'); at(c, 'm').children[1].click();
+    assert.equal(c.display, '1.8288'); c.type('1.75');
+    assert.equal(c.display, '1.75'); assert.equal(amt(c, 'cm'), '175'); assert.equal(c.el('lenStatus').textContent, '= 5 ft 8.9 in');
+  });
+  test('exact sizes: inch, foot, gaj, mile, nautical mile, hath, link and chain', () => {
+    const { convert, units } = makeCalc().raw.len, near = (a, b) => assert.ok(Math.abs(a - b) < 1e-9 * Math.max(1, b), `${a} ${b}`);
+    [['in', 'mm', 25.4], ['ft', 'in', 12], ['yd', 'ft', 3], ['mi', 'ft', 5280], ['nmi', 'm', 1852], ['hath', 'in', 18], ['chain', 'ft', 66], ['chain', 'link', 100], ['chain', 'yd', 22], ['mi', 'chain', 80], ['km', 'm', 1000], ['m', 'cm', 100]]
+      .forEach(([a, b, n]) => near(convert(1, a, b), n));
+    units.forEach(a => units.forEach(b => near(convert(convert(7, a, b), b, a), 7)));
+  });
+  test('small numbers keep 5 figures with no stray digits', () => {
+    const { text, convert } = makeCalc().raw.len;
+    assert.equal(text(convert(1, 'mm', 'mi')), '0.00000062137');
+    assert.equal(text(convert(125.5, 'ft', 'mi')), '0.023769'); assert.equal(text(0), '0'); assert.equal(text(100), '100'); assert.equal(text(-2.5), '-2.5');
+  });
+  test('feet and inches carry into the next foot, and keep a minus', () => {
+    const { feetInches } = makeCalc().raw.len;
+    assert.equal(feetInches(25.4 * 23.999), '2 ft 0 in'); assert.equal(feetInches(1828.8), '6 ft 0 in'); assert.equal(feetInches(0), '0 ft 0 in'); assert.equal(feetInches(-457.2), '−1 ft 6 in');
+  });
+  test('the drop-downs hold every unit once; change, swap, add, remove', () => {
+    const c = open(), list = () => c.raw.len.state().list.join();
+    const all = at(c, 'ft').children[0].children[2].children.flatMap(g => g.children.map(o => o.value));
+    assert.deepEqual([...all].sort(), [...c.raw.len.units].sort());
+    send(c.el('lenAdd'), 'chain'); assert.equal(list(), 'ft,m,in,cm,yd,chain'); assert.match(c.el('lenStatus').textContent, /can differ by place$/);
+    send(at(c, 'm').children[0].children[2], 'hath'); assert.equal(list(), 'ft,hath,in,cm,yd,chain');
+    send(at(c, 'ft').children[0].children[2], 'in'); assert.equal(list(), 'in,hath,ft,cm,yd,chain');
+    at(c, 'ft').children[2].click(); assert.equal(c.raw.len.state().active, 'in');
+  });
+  test('kept between visits, apart from Currency and the calculator, and nothing is sent', () => {
+    let asked = 0;
+    const c = makeCalc({ fetch: async () => { asked++; throw new Error('no'); } }); c.type('7+8'); c.raw.setMode('len'); c.type('42');
+    assert.equal(asked, 0);
+    c.raw.setMode('cur'); assert.equal(c.display, '1'); c.raw.setMode('basic'); assert.equal(c.display, '7 + 8');
+    const d = makeCalc({ saved: Object.fromEntries(c.storage) }); d.raw.setMode('len');
+    assert.equal(d.display, '42'); assert.equal(amt(d, 'in'), '504');
+  });
+  test('a damaged saved list falls back', () => {
+    for (const v of ['{', '{"list":["x","ft"]}', '{"list":"ft"}']) assert.equal(open({ 'calculator-length': v }).raw.len.state().list.join(), 'ft,m,in,cm,yd');
   });
 });

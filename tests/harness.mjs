@@ -57,7 +57,7 @@ export function makeCalc({ saved = {}, languages = ['en-US'], frames = false, fe
   const timers = new Map(), queue = [];
   let timerId = 0, clock = 0;
   // The mode dropdown's choices, so tests can read their labels
-  const modeOptions = ['basic', 'sci', 'grf', 'cur', 'fin', 'land', 'apr'].map(m => Object.assign(new FakeEl(), { value: m }));
+  const modeOptions = ['basic', 'sci', 'grf', 'cur', 'len', 'fin', 'land', 'apr'].map(m => Object.assign(new FakeEl(), { value: m }));
   const document = {
     documentElement: new FakeEl('html'), body: new FakeEl('body'), activeElement: null,
     getElementById: getEl, createElement: () => new FakeEl(),
