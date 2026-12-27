@@ -1727,6 +1727,14 @@ describe('graph: the maths behind the curves', () => {
 
 describe('graph mode', () => {
   const X = 'const:x';
+  test('sideways on a phone, the graph has a column to itself', () => {
+    // The fake page has no layout, so this only guards the rules; the look is checked in a browser
+    const page = readFileSync(new URL('../public/index.html', import.meta.url), 'utf8');
+    const css = page.slice(page.indexOf('@media (orientation: landscape) and (max-height: 540px) {\n    [data-mode="grf"] .face {'));
+    assert.match(css.slice(0, 600), /grid-template-areas: "bar display display" "tape display display" "tape sci keys"/);
+    assert.match(page, /\[data-mode="grf"\] \.keys \.key \{ aspect-ratio: auto; height: clamp\(34px, 6vh, 56px\)/); // upright: all nine rows fit
+    assert.match(page, /@media \(orientation: landscape\) \{ \[data-mode="grf"\] \.graph \{ min-height: 0; \} \}/);
+  });
   test('Graph comes after Scientific, and M moves on to Currency', () => {
     const c = makeCalc(); c.raw.setMode('sci');
     c.keydown('m'); assert.equal(c.state.mode, 'grf');
