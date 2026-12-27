@@ -12,6 +12,11 @@ Add each change under **Unreleased** as you make it. When you release, rename th
 
 ## [Unreleased]
 
+## [3.5.0] - 2026-12-27
+
+### Added
+- **Convert mode**, after Currency. A drop-down chooses what to convert: length, area, weight, temperature, volume, speed, time, data, fuel, power, energy, pressure, angle or force. Each shows up to 8 units at once, each with its own drop-down: type an amount or a sum into any of them and the others follow each key. It has gaj, hath, chain, decimal, bigha, quintal and tola beside the usual units, says lengths in feet and inches, and works offline.
+
 ## [3.4.1] - 2026-12-27
 
 ### Changed

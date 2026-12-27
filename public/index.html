@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <!-- Content Security Policy: only this page's own scripts and styles may run. Written by tools/csp.mjs (npm run csp) -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-vMlaR1unrHRQiQfudCuILhQG91S7Vl5ToJ3aXBbq7tY=' 'sha256-YqwjiK+AvpRxWln2VbBSecF7V3QwSpLrHk2NV8vsav8='; style-src 'sha256-n9MVjvhnIIf6XfmkIS2MsJ4V7mBljoCJhKBLiiFHf3Y='; img-src 'self' data:; font-src 'self'; connect-src 'self' https://open.er-api.com https://cdn.jsdelivr.net https://api.frankfurter.dev; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-Yc99JagmFP5r+ktDWrYvDq5rgbq1x3Mqi1durwrPSHw=' 'sha256-TBGXUaG/NwjdRnu6PH43pBtG7G3axotIYhk9egXMjVE='; style-src 'sha256-5eH2pgNZprKK+fWpr4QbdnQPD1RVvgo+SbvWbTOq+es='; img-src 'self' data:; font-src 'self'; connect-src 'self' https://open.er-api.com https://cdn.jsdelivr.net https://api.frankfurter.dev; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
 <title>ringcalc</title>
 <!--
 THESIS: A tactile, native-feeling calculator that makes precise work feel effortless.
@@ -43,7 +43,7 @@ FORM: Restore the established rounded calculator surface while keeping the recen
 <script>
   // Apply the saved theme and mode before the page paints, so neither flashes the default
   try { const t = localStorage.getItem('calculator-theme'); if (t) document.documentElement.dataset.theme = t; } catch (e) {}
-  try { const m = JSON.parse(localStorage.getItem('calculator-mode')); const d = document.documentElement; d.dataset.mode = m && ['sci', 'grf', 'cur', 'fin', 'land', 'apr'].includes(m.mode) ? m.mode : 'basic'; d.toggleAttribute('data-sci', d.dataset.mode === 'sci' || d.dataset.mode === 'grf'); } catch (e) {}
+  try { const m = JSON.parse(localStorage.getItem('calculator-mode')); const d = document.documentElement; d.dataset.mode = m && ['sci', 'grf', 'cur', 'con', 'fin', 'land', 'apr'].includes(m.mode) ? m.mode : 'basic'; d.toggleAttribute('data-sci', d.dataset.mode === 'sci' || d.dataset.mode === 'grf'); } catch (e) {}
 </script>
 <link rel="preload" href="fonts/inter-latin.woff2" as="font" type="font/woff2" crossorigin>
 <style>
@@ -553,11 +553,11 @@ FORM: Restore the established rounded calculator surface while keeping the recen
   /* ================= Currency mode ================= */
   /* A list of currencies where the tape goes; the display and keypad type into the chosen one */
   .cur { display: none; min-height: 0; }
-  [data-mode="cur"] .cur { display: flex; flex-direction: column; gap: 6px; flex: 1 1 0; min-height: 150px; margin: 4px 0 6px; font-family: var(--sys); }
-  [data-mode="cur"] .tape { display: none !important; }
-  [data-mode="cur"] .display { flex: 0 0 auto; min-height: 0; padding-bottom: 8px; }
-  [data-mode="cur"] #prev { font-size: 16px; min-height: 20px; }
-  [data-mode="cur"] #preview { font-size: 16px; min-height: 22px; margin-top: 2px; }
+  [data-mode="cur"] #cur, [data-mode="con"] #con { display: flex; flex-direction: column; gap: 6px; flex: 1 1 0; min-height: 150px; margin: 4px 0 6px; font-family: var(--sys); }
+  :is([data-mode="cur"], [data-mode="con"]) .tape { display: none !important; }
+  :is([data-mode="cur"], [data-mode="con"]) .display { flex: 0 0 auto; min-height: 0; padding-bottom: 8px; }
+  :is([data-mode="cur"], [data-mode="con"]) #prev { font-size: 16px; min-height: 20px; }
+  :is([data-mode="cur"], [data-mode="con"]) #preview { font-size: 16px; min-height: 22px; margin-top: 2px; }
   .cur-list { flex: 0 1 auto; min-height: 0; overflow-y: auto; overscroll-behavior: contain; display: grid; gap: 6px; padding: 3px; }
   .cur-row { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.35fr) auto; align-items: stretch; min-height: 50px; border-radius: 16px; background: var(--fill); }
   .cur-row.on { box-shadow: 0 0 0 2px var(--accent); }
@@ -581,18 +581,20 @@ FORM: Restore the established rounded calculator surface while keeping the recen
   .cur-foot a { color: inherit; }
   .cur-tool { position: relative; height: 40px; min-width: 40px; padding: 0 12px; display: inline-flex; align-items: center; border: 0; border-radius: 20px; background: var(--fill); color: var(--accent); font: 600 13px var(--sys); cursor: pointer; }
   .cur-tool[hidden] { display: none; }
+  .con-kind { flex-shrink: 0; color: var(--ink); font-size: 15px; }
+  .con-kind span::after { content: ""; display: inline-block; width: 7px; height: 7px; margin: 0 2px 3px 9px; border: solid var(--accent); border-width: 0 2px 2px 0; transform: rotate(45deg); }
   .cur-tool:focus-within { outline: 2px solid var(--op); }
   .cur-tool:disabled { opacity: .5; }
   .cur-tool svg { width: 18px; height: 18px; }
   .cur-tool select { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; font-size: 16px; }
   @media (max-width: 520px) and (orientation: portrait) {
-    [data-mode="cur"] .keys { gap: 10px; }
-    [data-mode="cur"] .keys .key { aspect-ratio: auto; height: clamp(40px, 7vh, 62px); font-size: 28px; }
-    [data-mode="cur"] .keys .key.fn { font-size: 22px; }
-    [data-mode="cur"] .keys .key.op, [data-mode="cur"] .keys .key.eq { font-size: 32px; }
-    [data-mode="cur"] .keys .key.zero { padding-left: calc((100% - 10px) / 4 - .3em); }
+    :is([data-mode="cur"], [data-mode="con"]) .keys { gap: 10px; }
+    :is([data-mode="cur"], [data-mode="con"]) .keys .key { aspect-ratio: auto; height: clamp(40px, 7vh, 62px); font-size: 28px; }
+    :is([data-mode="cur"], [data-mode="con"]) .keys .key.fn { font-size: 22px; }
+    :is([data-mode="cur"], [data-mode="con"]) .keys .key.op, :is([data-mode="cur"], [data-mode="con"]) .keys .key.eq { font-size: 32px; }
+    :is([data-mode="cur"], [data-mode="con"]) .keys .key.zero { padding-left: calc((100% - 10px) / 4 - .3em); }
   }
-  @media (orientation: landscape) { [data-mode="cur"] .cur { grid-area: tape; min-height: 0; } }
+  @media (orientation: landscape) { [data-mode="cur"] #cur, [data-mode="con"] #con { grid-area: tape; min-height: 0; } }
   /* The trend, in its sheet */
   .cur-plot { position: relative; margin: 10px 0 4px; touch-action: pan-y; cursor: crosshair; border-radius: 10px; }
   .cur-plot:focus-visible { outline: 2px solid var(--op); outline-offset: 2px; }
@@ -1129,6 +1131,7 @@ FORM: Restore the established rounded calculator surface while keeping the recen
               <option value="sci">Scientific</option>
               <option value="grf">Graph</option>
               <option value="cur">Currency</option>
+              <option value="con">Convert</option>
               <option value="fin">Finance</option>
               <option value="land">Agri</option>
               <option value="apr" lang="en">Appraise</option>
@@ -1172,6 +1175,14 @@ FORM: Restore the established rounded calculator surface while keeping the recen
           <button type="button" class="cur-tool" id="curTrendBtn" aria-label="Trend: how the rate has moved" title="Trend"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 17l5-6 4 3 7-8M15 6h5v5"/></svg></button>
           <button type="button" class="cur-tool" id="curRefresh" aria-label="Get the latest rates" title="Get the latest rates"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.4-5.7L20 8.5M20 4v4.5h-4.5"/></svg></button>
         </div>
+      </section>
+      <section class="cur" id="con" aria-label="Convert units" lang="en" dir="ltr" inert>
+        <div class="cur-foot">
+          <label class="cur-tool con-kind"><span id="conKindName" aria-hidden="true">Length</span><select id="conKind" aria-label="What to convert"></select></label>
+          <p id="conStatus"></p>
+          <label class="cur-tool" id="conAddBox"><span aria-hidden="true">+ Add</span><select id="conAdd" aria-label="Add a unit"></select></label>
+        </div>
+        <div class="cur-list" id="conList" role="radiogroup" aria-label="Unit to type into"></div>
       </section>
       <div class="display" id="display" title="Swipe sideways to delete · click to copy">
         <div class="tags" aria-hidden="true">
@@ -1723,8 +1734,8 @@ FORM: Restore the established rounded calculator surface while keeping the recen
 (() => {
   // Shown at the foot of Settings. VERSION follows package.json; BUILD goes up with every
   // deploy and must match CACHE in offline.js (calculator-v + BUILD): npm test checks both.
-  const VERSION = '3.4.1';
-  const BUILD = 61;
+  const VERSION = '3.5.0';
+  const BUILD = 62;
   const MAX_DIGITS = 15;
   const MAX_TOKENS = 120;
   const HIST_KEY = 'calculator-history';
@@ -1815,18 +1826,18 @@ FORM: Restore the established rounded calculator surface while keeping the recen
   const SCRIPT_LANG = { deva: 'hi', beng: 'bn', gujr: 'gu', telu: 'te', guru: 'pa', knda: 'kn', orya: 'or', mlym: 'ml', taml: 'ta', arabext: 'ur' };
   // The mode names (Basic, Scientific, Finance, Agri) in each language
   const MODE_NAMES = {
-    hi: ['सामान्य', 'वैज्ञानिक', 'ग्राफ़', 'मुद्रा', 'वित्तीय', 'कृषि', 'मूल्यांकन'],
-    bn: ['সাধারণ', 'বৈজ্ঞানিক', 'গ্রাফ', 'মুদ্রা', 'আর্থিক', 'কৃষি', 'মূল্যায়ন'],
-    mr: ['साधा', 'शास्त्रीय', 'आलेख', 'चलन', 'आर्थिक', 'कृषी', 'मूल्यमापन'],
-    te: ['సాధారణ', 'శాస్త్రీయ', 'గ్రాఫ్', 'కరెన్సీ', 'ఆర్థిక', 'వ్యవసాయం', 'మూల్యాంకనం'],
-    ta: ['அடிப்படை', 'அறிவியல்', 'வரைபடம்', 'நாணயம்', 'நிதி', 'வேளாண்மை', 'மதிப்பீடு'],
-    gu: ['સામાન્ય', 'વૈજ્ઞાનિક', 'આલેખ', 'ચલણ', 'નાણાકીય', 'કૃષિ', 'મૂલ્યાંકન'],
-    ur: ['بنیادی', 'سائنسی', 'گراف', 'کرنسی', 'مالیاتی', 'زراعت', 'تشخیص'],
-    kn: ['ಸಾಮಾನ್ಯ', 'ವೈಜ್ಞಾನಿಕ', 'ಗ್ರಾಫ್', 'ಕರೆನ್ಸಿ', 'ಆರ್ಥಿಕ', 'ಕೃಷಿ', 'ಮೌಲ್ಯಮಾಪನ'],
-    or: ['ସାଧାରଣ', 'ବୈଜ୍ଞାନିକ', 'ଗ୍ରାଫ୍', 'ମୁଦ୍ରା', 'ଆର୍ଥିକ', 'କୃଷି', 'ମୂଲ୍ୟାଙ୍କନ'],
-    ml: ['സാധారణ', 'ശാസ്ത്രീയ', 'ഗ്രാഫ്', 'കറൻസി', 'സാമ്പത്തിക', 'കൃഷി', 'വിലയിരുത്തൽ'],
-    pa: ['ਸਧਾਰਨ', 'ਵਿਗਿਆਨਕ', 'ਗ੍ਰਾਫ਼', 'ਮੁਦਰਾ', 'ਵਿੱਤੀ', 'ਖੇਤੀ', 'ਮੁਲਾਂਕਣ'],
-    as: ['সাধাৰণ', 'বৈজ্ঞানিক', 'গ্ৰাফ', 'মুদ্ৰা', 'বিত্তীয়', 'কৃষি', 'মূল্যায়ন'],
+    hi: ['सामान्य', 'वैज्ञानिक', 'ग्राफ़', 'मुद्रा', 'रूपांतरण', 'वित्तीय', 'कृषि', 'मूल्यांकन'],
+    bn: ['সাধারণ', 'বৈজ্ঞানিক', 'গ্রাফ', 'মুদ্রা', 'রূপান্তর', 'আর্থিক', 'কৃষি', 'মূল্যায়ন'],
+    mr: ['साधा', 'शास्त्रीय', 'आलेख', 'चलन', 'रूपांतर', 'आर्थिक', 'कृषी', 'मूल्यमापन'],
+    te: ['సాధారణ', 'శాస్త్రీయ', 'గ్రాఫ్', 'కరెన్సీ', 'మార్పిడి', 'ఆర్థిక', 'వ్యవసాయం', 'మూల్యాంకనం'],
+    ta: ['அடிப்படை', 'அறிவியல்', 'வரைபடம்', 'நாணயம்', 'மாற்றி', 'நிதி', 'வேளாண்மை', 'மதிப்பீடு'],
+    gu: ['સામાન્ય', 'વૈજ્ઞાનિક', 'આલેખ', 'ચલણ', 'રૂપાંતર', 'નાણાકીય', 'કૃષિ', 'મૂલ્યાંકન'],
+    ur: ['بنیادی', 'سائنسی', 'گراف', 'کرنسی', 'تبدیلی', 'مالیاتی', 'زراعت', 'تشخیص'],
+    kn: ['ಸಾಮಾನ್ಯ', 'ವೈಜ್ಞಾನಿಕ', 'ಗ್ರಾಫ್', 'ಕರೆನ್ಸಿ', 'ಪರಿವರ್ತನೆ', 'ಆರ್ಥಿಕ', 'ಕೃಷಿ', 'ಮೌಲ್ಯಮಾಪನ'],
+    or: ['ସାଧାରଣ', 'ବୈଜ୍ଞାନିକ', 'ଗ୍ରାଫ୍', 'ମୁଦ୍ରା', 'ରୂପାନ୍ତର', 'ଆର୍ଥିକ', 'କୃଷି', 'ମୂଲ୍ୟାଙ୍କନ'],
+    ml: ['സാധారణ', 'ശാസ്ത്രീയ', 'ഗ്രാഫ്', 'കറൻസി', 'പരിവർത്തനം', 'സാമ്പത്തിക', 'കൃഷി', 'വിലയിരുത്തൽ'],
+    pa: ['ਸਧਾਰਨ', 'ਵਿਗਿਆਨਕ', 'ਗ੍ਰਾਫ਼', 'ਮੁਦਰਾ', 'ਤਬਦੀਲੀ', 'ਵਿੱਤੀ', 'ਖੇਤੀ', 'ਮੁਲਾਂਕਣ'],
+    as: ['সাধাৰণ', 'বৈজ্ঞানিক', 'গ্ৰাফ', 'মুদ্ৰা', 'ৰূপান্তৰ', 'বিত্তীয়', 'কৃষি', 'মূল্যায়ন'],
   };
   NUMERALS.forEach(n => {
     n.digits = n.digits ? [...n.digits] : Array.from({ length: 10 }, (_, d) => String.fromCodePoint(n.zero + d));
@@ -1875,6 +1886,8 @@ FORM: Restore the established rounded calculator surface while keeping the recen
   let tokensOwner = 'calc', calcSaved = null;
   // Currency mode's list, the one typed into and what's typed. fresh: the next digit starts again
   let cur = { list: ['USD', 'INR', 'EUR', 'GBP', 'AED'], active: 'USD', tokens: [{ t: 'num', v: '1' }], fresh: true };
+  let con = { list: [], active: '', tokens: [], fresh: false }; // the kind of unit being converted; filled in below
+  const LISTS = { cur, con }; // the modes that are a list of amounts, one of them typed into
 
   const BASIC_OPS = ['+', '-', '×', '÷'];
   const num = v => ({ t: 'num', v });
@@ -2275,7 +2288,7 @@ FORM: Restore the established rounded calculator surface while keeping the recen
   const tooTall = () => prevBox.getBoundingClientRect().top < limitTop(prevEl.getBoundingClientRect());
 
   function fit() {
-    const max = mode === 'grf' ? (TABLET.matches ? 52 : 34) : mode === 'cur' ? (TABLET.matches ? 64 : 38) : TABLET.matches ? (mode === 'sci' ? 96 : 120) : mode === 'sci' ? 60 : window.innerHeight < 700 ? 60 : 76;
+    const max = mode === 'grf' ? (TABLET.matches ? 52 : 34) : LISTS[mode] ? (TABLET.matches ? 64 : 38) : TABLET.matches ? (mode === 'sci' ? 96 : 120) : mode === 'sci' ? 60 : window.innerHeight < 700 ? 60 : 76;
     exprEl.classList.remove('wrap', 'cut');
     const fits = size => { exprEl.style.fontSize = size + 'px'; return !tooWide() && !tooTall(); };
     // The largest even size from 30px up that fits, found by halving the range: a handful of
@@ -2300,7 +2313,7 @@ FORM: Restore the established rounded calculator surface while keeping the recen
 
   function render() {
     if (tokensOwner === 'graph') graph.fns[graph.active] = tokens;
-    if (tokensOwner === 'cur') { cur.tokens = tokens; cur.fresh = justEvaluated; }
+    if (LISTS[tokensOwner]) { LISTS[tokensOwner].tokens = tokens; LISTS[tokensOwner].fresh = justEvaluated; }
     let html = tokens.length ? listHTML(tokens) : '0';
     const open = openCount(tokens);
     if (open > 0) html += `<span class="ghost" aria-hidden="true">${')'.repeat(open)}</span>`; // brackets = will close for you
@@ -2343,7 +2356,7 @@ FORM: Restore the established rounded calculator surface while keeping the recen
       : previewEl.classList.contains('amount') ? (amountLang() === 'en' ? 'en-IN' : amountLang()) : wordsLang();
     }
 
-    if (mode === 'cur') renderCur();
+    if (LISTS[mode]) (mode === 'cur' ? renderCur : renderCon)();
 
     // M on the display while memory holds a number
     const memTag = $('memTag');
@@ -2651,7 +2664,7 @@ FORM: Restore the established rounded calculator surface while keeping the recen
   }
 
   // ---------- Mode: Basic, Scientific, Finance or Land (kept in this browser) ----------
-  const MODES = ['basic', 'sci', 'grf', 'cur', 'fin', 'land', 'apr'];
+  const MODES = ['basic', 'sci', 'grf', 'cur', 'con', 'fin', 'land', 'apr'];
   try {
     const s = JSON.parse(localStorage.getItem(MODE_KEY));
     if (s) { mode = MODES.includes(s.mode) ? s.mode : 'basic'; angle = s.angle === 'rad' ? 'rad' : 'deg'; }
@@ -2673,14 +2686,14 @@ FORM: Restore the established rounded calculator surface while keeping the recen
 
   function setMode(m) {
     mode = MODES.includes(m) ? m : 'basic';
-    // Graph and Currency type into their own lists: the calculator's sum is put aside meanwhile
-    const owner = mode === 'grf' ? 'graph' : mode === 'cur' ? 'cur' : 'calc';
+    // Graph, Currency and Convert type into their own lists: the calculator's sum is put aside meanwhile
+    const owner = mode === 'grf' ? 'graph' : LISTS[mode] ? mode : 'calc';
     if (owner !== tokensOwner) {
       if (tokensOwner === 'graph') { stopPlay(); graph.fns[graph.active] = tokens; } // a sweep ends here, so its button is ready to press again
-      else if (tokensOwner === 'cur') { cur.tokens = tokens; cur.fresh = justEvaluated; }
+      else if (LISTS[tokensOwner]) { LISTS[tokensOwner].tokens = tokens; LISTS[tokensOwner].fresh = justEvaluated; }
       else calcSaved = { tokens, justEvaluated, prevTokens, prevLegacy };
       if (owner === 'calc') ({ tokens, justEvaluated, prevTokens, prevLegacy } = calcSaved || { tokens: [], justEvaluated: false, prevTokens: null, prevLegacy: '' });
-      else { tokens = owner === 'graph' ? graph.fns[graph.active] : cur.tokens; justEvaluated = owner === 'cur' && cur.fresh; prevTokens = null; prevLegacy = ''; }
+      else { tokens = owner === 'graph' ? graph.fns[graph.active] : LISTS[owner].tokens; justEvaluated = !!LISTS[owner] && LISTS[owner].fresh; prevTokens = null; prevLegacy = ''; }
       tokensOwner = owner;
     }
     const sci = mode === 'sci' || mode === 'grf'; // Graph mode uses the scientific keys too
@@ -2690,6 +2703,7 @@ FORM: Restore the established rounded calculator surface while keeping the recen
     $('sciWrap').inert = !sci;
     $('graph').inert = mode !== 'grf';
     $('cur').inert = mode !== 'cur';
+    $('con').inert = mode !== 'con';
     renderSci();
     render();
     $('finance').inert = mode !== 'fin';
@@ -3013,7 +3027,7 @@ FORM: Restore the established rounded calculator surface while keeping the recen
     const own = NUMERALS.find(n => n.id === language.script) || NUMERALS[0];
     $('nativeSub').textContent = `Shows ${own.digits.slice(1, 4).join('')} instead of 123`;
     // The mode names in the language
-    const names = MODE_NAMES[language.id] || ['Basic', 'Scientific', 'Graph', 'Currency', 'Finance', 'Agri'];
+    const names = MODE_NAMES[language.id] || ['Basic', 'Scientific', 'Graph', 'Currency', 'Convert', 'Finance', 'Agri'];
     const lang = MODE_NAMES[language.id] ? language.id : '';
     document.querySelectorAll('#modeSelect option').forEach(o => { const own = names[MODES.indexOf(o.value)]; o.textContent = own || 'Appraise'; o.lang = own ? lang : 'en'; });
     $('modeSelect').lang = lang;
@@ -6298,68 +6312,103 @@ FORM: Restore the established rounded calculator surface while keeping the recen
   const dayText = t => new Date(t).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' });
 
   // ---------- The list ----------
-  try {
-    const s = JSON.parse(localStorage.getItem(CUR_KEY));
-    if (s && Array.isArray(s.list)) {
-      const list = [...new Set(s.list.filter(c => CUR_CODES.includes(c)))].slice(0, CUR_MAX);
-      if (list.length >= 2) {
-        cur.list = list; cur.active = list.includes(s.active) ? s.active : list[0];
-        if (Array.isArray(s.tokens) && s.tokens.length <= MAX_TOKENS && s.tokens.every(goodToken)) { cur.tokens = s.tokens; cur.fresh = !!s.fresh; }
-      }
+  // Used by Currency and Convert. Each row is a unit (a drop-down to change it), its amount (tap to
+  // type into it) and ×. What's typed is in the row chosen, and the others follow it.
+  // o: { id, max, state, all(), offered(), groups(codes), name(c), badge(c), what, convert(v, a, b),
+  //      text(v, c), rate(a, c), status(v), save() }
+  const listOption = (c, text) => { const e = mk('option', '', text); e.value = c; return e; };
+  // A list saved earlier, put into st if it's sound
+  function restoreList(st, s, all, max) {
+    if (!s || !Array.isArray(s.list)) return;
+    const list = [...new Set(s.list.filter(c => all.includes(c)))].slice(0, max);
+    if (list.length < 2) return;
+    st.list = list; st.active = list.includes(s.active) ? s.active : list[0];
+    if (Array.isArray(s.tokens) && s.tokens.length <= MAX_TOKENS && s.tokens.every(goodToken)) { st.tokens = s.tokens; st.fresh = !!s.fresh; }
+  }
+  function makeList(o) {
+    const st = o.state, box = $(o.id + 'List'), add = $(o.id + 'Add');
+    let drawn = '';
+    function build() {
+      const codes = o.offered();
+      box.replaceChildren(...st.list.map((c, i) => {
+        const row = mk('div', 'cur-row'), sel = mk('select'), label = mk('label', 'cur-pick'), amt = mk('button', 'cur-amt'), x = mk('button', 'cur-x', '×');
+        sel.append(...o.groups([c, ...codes]));
+        sel.value = c; sel.setAttribute('aria-label', `${o.what} ${i + 1}`);
+        sel.addEventListener('change', () => { change(i, sel.value); box.children[i].children[0].children[2].focus(); });
+        label.append(mk('b', '', o.badge(c)), mk('small', '', o.name(c)), sel);
+        amt.type = 'button'; amt.setAttribute('role', 'radio'); amt.append(mk('span'), mk('small'));
+        amt.addEventListener('click', () => pick(c));
+        x.type = 'button'; x.setAttribute('aria-label', `Remove ${o.badge(c)}`); x.hidden = st.list.length <= 2;
+        x.addEventListener('click', () => remove(c));
+        row.append(label, amt, x);
+        return row;
+      }));
+      add.replaceChildren(listOption('', `Add a ${o.what.toLowerCase()}`), ...o.groups(codes.filter(c => !st.list.includes(c))));
+      add.value = '';
+      $(o.id + 'AddBox').hidden = st.list.length >= o.max;
     }
-  } catch (e) {}
-  try { const s = JSON.parse(localStorage.getItem(RATES_KEY)); if (s && Number.isFinite(s.next) && RATE_SOURCES.some(x => x.id === s.src)) rates = goodRates(s.t, s.next, s.src, s.r); } catch (e) {}
-  const saveCur = () => { try { localStorage.setItem(CUR_KEY, JSON.stringify(cur)); } catch (e) {} };
+    // What's typed, as a number; NaN when it can't be worked out (÷ 0)
+    const amount = () => { const e = evaluate(tokensOwner === o.id ? tokens : st.tokens); return e.error ? NaN : e.value; };
+    function draw() {
+      const key = [st.list.join(), language.id, o.offered().join()].join('|');
+      if (key !== drawn) { drawn = key; build(); }
+      const v = amount();
+      if (!prevTokens && !prevLegacy) prevEl.textContent = [...new Set([o.badge(st.active), o.name(st.active)])].join(' · ');
+      [...box.children].forEach((row, i) => {
+        const c = st.list[i], on = c === st.active, amt = row.children[1], out = o.convert(v, st.active, c);
+        const text = Number.isFinite(out) ? fmtRaw(on ? String(out) : o.text(out, c)) : '—';
+        row.classList.toggle('on', on);
+        checkRadio(amt, on);
+        amt.children[0].textContent = text;
+        amt.children[1].textContent = on ? 'Typing here' : o.rate(st.active, c);
+        amt.setAttribute('aria-label', `${o.name(c)}, ${text === '—' ? 'no amount' : text}`);
+      });
+      o.status(v);
+      o.save();
+    }
+    // Typing moves to another row, starting from the amount it already shows
+    function pick(c) {
+      if (c === st.active) return;
+      const v = o.convert(amount(), st.active, c);
+      st.active = c;
+      tokens = Number.isFinite(v) && Math.abs(v) < 1e15 ? [num(o.text(v, c))] : [];
+      if (tokens.length && /^-?\d+\.\d+$/.test(tokens[0].v)) tokens[0].v = tokens[0].v.replace(/\.?0+$/, '');
+      justEvaluated = tokens.length > 0; prevTokens = null; prevLegacy = '';
+      render();
+    }
+    // Another unit in this row. One already in the list changes places with it
+    function change(i, c) {
+      const was = st.list[i], j = st.list.indexOf(c);
+      if (!o.all().includes(c) || c === was) return;
+      st.list[i] = c;
+      if (j >= 0) st.list[j] = was; else if (st.active === was) st.active = c; // what's typed is now in the new one
+      prevTokens = null; prevLegacy = ''; render();
+    }
+    function remove(c) {
+      if (st.list.length <= 2) return;
+      const i = st.list.indexOf(c);
+      if (c === st.active) pick(st.list[i ? 0 : 1]);
+      st.list.splice(i, 1);
+      render();
+      box.children[Math.min(i, st.list.length - 1)].children[1].focus();
+    }
+    arrowRadios(box);
+    add.addEventListener('change', () => {
+      const c = add.value;
+      if (o.all().includes(c) && !st.list.includes(c) && st.list.length < o.max) { st.list.push(c); render(); box.scrollTop = 1e6; }
+      add.blur();
+    });
+    return draw;
+  }
 
-  const curOption = (c, text) => { const o = mk('option', '', text); o.value = c; return o; };
+  try { const s = JSON.parse(localStorage.getItem(RATES_KEY)); if (s && Number.isFinite(s.next) && RATE_SOURCES.some(x => x.id === s.src)) rates = goodRates(s.t, s.next, s.src, s.r); } catch (e) {}
   // The drop-down's groups, with only the currencies in codes
   const curGroups = codes => CUR_GROUPS.map(([label, list]) => {
     const g = mk('optgroup'); g.label = label;
-    g.append(...list.filter(c => codes.includes(c)).map(c => curOption(c, `${c} · ${curName(c)}`)));
+    g.append(...list.filter(c => codes.includes(c)).map(c => listOption(c, `${c} · ${curName(c)}`)));
     return g;
   }).filter(g => g.children.length);
   const offered = () => CUR_CODES.filter(c => !rates || rates.r[c]);
-  let curDrawn = '';
-  // Each row: the currency (a list to change it), its amount (tap to type into it) and ×
-  function buildCurRows() {
-    const codes = offered();
-    $('curList').replaceChildren(...cur.list.map((c, i) => {
-      const row = mk('div', 'cur-row'), pick = mk('label', 'cur-pick'), sel = mk('select'), amt = mk('button', 'cur-amt'), x = mk('button', 'cur-x', '×');
-      sel.append(...curGroups([c, ...codes]));
-      sel.value = c; sel.setAttribute('aria-label', `Currency ${i + 1}`);
-      sel.addEventListener('change', () => { changeCur(i, sel.value); $('curList').children[i].children[0].children[2].focus(); });
-      pick.append(mk('b', '', c), mk('small', '', curName(c)), sel);
-      amt.type = 'button'; amt.setAttribute('role', 'radio'); amt.append(mk('span'), mk('small'));
-      amt.addEventListener('click', () => pickCur(c));
-      x.type = 'button'; x.setAttribute('aria-label', `Remove ${c}`); x.hidden = cur.list.length <= 2;
-      x.addEventListener('click', () => removeCur(c));
-      row.append(pick, amt, x);
-      return row;
-    }));
-    const add = $('curAdd'), first = curOption('', 'Add a currency');
-    add.replaceChildren(first, ...curGroups(codes.filter(c => !cur.list.includes(c))));
-    add.value = '';
-    $('curAddBox').hidden = cur.list.length >= CUR_MAX;
-  }
-  // What's typed, as a number; NaN when it can't be worked out (÷ 0)
-  const curAmount = () => { const e = evaluate(tokensOwner === 'cur' ? tokens : cur.tokens); return e.error ? NaN : e.value; };
-  function renderCur() {
-    const key = [cur.list.join(), language.id, offered().length].join('|');
-    if (key !== curDrawn) { curDrawn = key; buildCurRows(); }
-    const v = curAmount();
-    if (!prevTokens && !prevLegacy) prevEl.textContent = `${cur.active} · ${curName(cur.active)}`;
-    [...$('curList').children].forEach((row, i) => {
-      const c = cur.list[i], on = c === cur.active, amt = row.children[1], out = convert(v, cur.active, c), one = convert(1, cur.active, c);
-      const text = Number.isFinite(out) ? fmtRaw(on ? String(out) : curText(out, c)) : '—';
-      row.classList.toggle('on', on);
-      checkRadio(amt, on);
-      amt.children[0].textContent = text;
-      amt.children[1].textContent = on ? 'Typing here' : Number.isFinite(one) ? (([x, , v]) => `1 ${x} = ${rateText(v)}`)(wayRound(cur.active, c, one)) : 'No rate';
-      amt.setAttribute('aria-label', `${curName(c)}, ${text === '—' ? 'no amount' : text}`);
-    });
-    renderCurStatus();
-    saveCur();
-  }
   function renderCurStatus() {
     const p = $('curStatus'), src = rates && RATE_SOURCES.find(s => s.id === rates.src);
     const days = rates ? Math.floor((Date.now() - rates.t) / (24 * HOUR)) : 0, old = !!rates && days >= 3;
@@ -6373,37 +6422,10 @@ FORM: Restore the established rounded calculator surface while keeping the recen
     p.replaceChildren(text);
     if (src) { const a = mk('a', '', src.name); a.href = src.link; a.target = '_blank'; a.rel = 'noopener noreferrer'; p.append(a); }
   }
-  // Typing moves to another currency, starting from the amount it already shows
-  function pickCur(c) {
-    if (c === cur.active) return;
-    const v = convert(curAmount(), cur.active, c);
-    cur.active = c;
-    tokens = Number.isFinite(v) && Math.abs(v) < 1e15 ? [num(curText(v, c))] : [];
-    if (tokens.length && tokens[0].v.includes('.')) tokens[0].v = tokens[0].v.replace(/\.?0+$/, '');
-    justEvaluated = tokens.length > 0; prevTokens = null; prevLegacy = '';
-    render();
-  }
-  // Another currency in this row. One already in the list changes places with it
-  function changeCur(i, c) {
-    const was = cur.list[i], j = cur.list.indexOf(c);
-    if (!CUR_CODES.includes(c) || c === was) return;
-    cur.list[i] = c;
-    if (j >= 0) cur.list[j] = was; else if (cur.active === was) cur.active = c; // what's typed is now in the new one
-    prevTokens = null; prevLegacy = ''; render();
-  }
-  function removeCur(c) {
-    if (cur.list.length <= 2) return;
-    const i = cur.list.indexOf(c);
-    if (c === cur.active) pickCur(cur.list[i ? 0 : 1]);
-    cur.list.splice(i, 1);
-    render();
-    $('curList').children[Math.min(i, cur.list.length - 1)].children[1].focus();
-  }
-  arrowRadios($('curList'));
-  $('curAdd').addEventListener('change', () => {
-    const c = $('curAdd').value;
-    if (CUR_CODES.includes(c) && !cur.list.includes(c) && cur.list.length < CUR_MAX) { cur.list.push(c); render(); $('curList').scrollTop = 1e6; }
-    $('curAdd').blur();
+  try { restoreList(cur, JSON.parse(localStorage.getItem(CUR_KEY)), CUR_CODES, CUR_MAX); } catch (e) {}
+  const renderCur = makeList({
+    id: 'cur', max: CUR_MAX, state: cur, all: () => CUR_CODES, save: () => { try { localStorage.setItem(CUR_KEY, JSON.stringify(cur)); } catch (e) {} }, what: 'Currency', offered, groups: curGroups, name: curName, badge: c => c, convert, text: curText, status: renderCurStatus,
+    rate: (a, c) => { const one = convert(1, a, c); if (!Number.isFinite(one)) return 'No rate'; const [x, , v] = wayRound(a, c, one); return `1 ${x} = ${rateText(v)}`; },
   });
   $('curRefresh').addEventListener('click', () => loadRates(true));
   window.addEventListener('online', () => { if (mode === 'cur') { ratesTried = 0; loadRates(); } });
@@ -6487,6 +6509,142 @@ FORM: Restore the established rounded calculator surface while keeping the recen
   $('curTrendBtn').addEventListener('click', openTrend);
   $('curTrendClose').addEventListener('click', () => closeSheet());
 
+  // ================= Convert: Currency's list, with units that never change =================
+  // Each kind has groups of units, id: [short name, name, how many of the kind's base unit in one].
+  // Sizes are the exact legal ones where there is one: inch 25.4 mm, pound 0.45359237 kg, US gallon
+  // 231 cubic inches. A pair of functions, to and from the base, stands in for a size where one
+  // isn't enough: temperature, and fuel, where L/100 km goes down as km/L goes up.
+  const under = k => [x => k / x, x => k / x];
+  const kelvin = x => Math.round(x * 1e9) / 1e9; // −459.67 °F is 0 K, not 0.00000000000006
+  const KINDS = {
+    length: { name: 'Length', start: 'ft m in cm yd', groups: [
+      ['Feet and miles', { ft: ['ft', 'foot', 304.8], in: ['in', 'inch', 25.4], yd: ['gaj', 'gaj (yard)', 914.4], mi: ['mi', 'mile', 1609344], nmi: ['nmi', 'nautical mile', 1852000] }],
+      ['Metric', { m: ['m', 'metre', 1000], cm: ['cm', 'centimetre', 10], mm: ['mm', 'millimetre', 1], km: ['km', 'kilometre', 1e6] }],
+      ['Land measuring', { hath: ['hath', 'hath (18 inches)', 457.2], link: ['link', 'link (100 to a chain)', 201.168], chain: ['chain', 'chain (66 feet)', 20116.8] }]] },
+    area: { name: 'Area', start: 'acre dec bigha sqft ha', groups: [
+      ['Land', { acre: ['acre', 'acre', 43560], dec: ['decimal', 'decimal (cent)', 435.6], ha: ['ha', 'hectare', LAND.hectare], guntha: ['guntha', 'guntha', 1089] }],
+      ['West Bengal', { bigha: ['bigha', 'bigha', 14400], katha: ['katha', 'katha', 720], chatak: ['chatak', 'chatak', 45] }],
+      ['Square units', { sqft: ['sq ft', 'square foot', 1], sqm: ['sq m', 'square metre', LAND.sqm], sqyd: ['sq gaj', 'square gaj (yard)', 9], sqin: ['sq in', 'square inch', 1 / 144], sqcm: ['sq cm', 'square centimetre', LAND.sqm / 1e4], sqkm: ['sq km', 'square kilometre', LAND.sqm * 1e6], sqmi: ['sq mi', 'square mile', 27878400] }]] },
+    weight: { name: 'Weight', start: 'kg q t lb g', groups: [
+      ['Metric', { kg: ['kg', 'kilogram', 1000], g: ['g', 'gram', 1], mg: ['mg', 'milligram', 0.001], q: ['quintal', 'quintal (100 kg)', 1e5], t: ['tonne', 'tonne (1,000 kg)', 1e6] }],
+      ['Gold and gems', { tola: ['tola', 'tola or bhori', 11.6638038], ozt: ['oz t', 'troy ounce', 31.1034768], ct: ['carat', 'carat', 0.2] }],
+      ['Pounds', { lb: ['lb', 'pound', 453.59237], oz: ['oz', 'ounce', 28.349523125], st: ['st', 'stone', 6350.29318], ust: ['US ton', 'US ton (2,000 lb)', 907184.74], ukt: ['UK ton', 'UK ton (2,240 lb)', 1016046.9088] }]] },
+    temp: { name: 'Temperature', start: 'c f k', first: '25', groups: [
+      ['Temperature', { c: ['°C', 'Celsius', [x => kelvin(x + 273.15), x => kelvin(x - 273.15)]], f: ['°F', 'Fahrenheit', [x => kelvin((x + 459.67) / 1.8), x => kelvin(x * 1.8 - 459.67)]], k: ['K', 'kelvin', 1] }]] },
+    volume: { name: 'Volume', start: 'l ml m3 cuft usgal', groups: [
+      ['Metric', { l: ['L', 'litre', 1000], ml: ['ml', 'millilitre (cc)', 1], m3: ['m³', 'cubic metre', 1e6] }],
+      ['Cubic feet', { cuft: ['cu ft', 'cubic foot', 28316.846592], cuin: ['cu in', 'cubic inch', 16.387064] }],
+      ['Gallons and cups', { usgal: ['US gal', 'US gallon', 3785.411784], ukgal: ['UK gal', 'UK gallon', 4546.09], bbl: ['barrel', 'barrel of oil (42 US gal)', 158987.294928], uspt: ['US pt', 'US pint', 473.176473], ukpt: ['UK pt', 'UK pint', 568.26125], cup: ['cup', 'US cup', 236.5882365], tbsp: ['tbsp', 'US tablespoon', 14.78676478125], tsp: ['tsp', 'US teaspoon', 4.92892159375], floz: ['fl oz', 'US fluid ounce', 29.5735295625] }]] },
+    speed: { name: 'Speed', start: 'kmh ms mph knot', groups: [
+      ['Speed', { kmh: ['km/h', 'kilometres per hour', 1 / 3.6], ms: ['m/s', 'metres per second', 1], mph: ['mph', 'miles per hour', 0.44704], knot: ['knot', 'knot', 1852 / 3600], fts: ['ft/s', 'feet per second', 0.3048] }]] },
+    time: { name: 'Time', start: 'h min s day wk', groups: [
+      ['Time', { s: ['s', 'second', 1], min: ['min', 'minute', 60], h: ['h', 'hour', 3600], day: ['day', 'day', 86400], wk: ['week', 'week', 604800], mon: ['month', 'month (1/12 of a year)', 2628000], yr: ['year', 'year (365 days)', 31536000], ms: ['ms', 'millisecond', 0.001] }]] },
+    data: { name: 'Data', start: 'gb mb tb gib mbit', groups: [
+      ['Bytes, in thousands', { kb: ['KB', 'kilobyte', 8e3], mb: ['MB', 'megabyte', 8e6], gb: ['GB', 'gigabyte', 8e9], tb: ['TB', 'terabyte', 8e12], pb: ['PB', 'petabyte', 8e15], byte: ['byte', 'byte', 8] }],
+      ['Bytes, in 1,024s', { kib: ['KiB', 'kibibyte', 8 * 2 ** 10], mib: ['MiB', 'mebibyte', 8 * 2 ** 20], gib: ['GiB', 'gibibyte', 8 * 2 ** 30], tib: ['TiB', 'tebibyte', 8 * 2 ** 40] }],
+      ['Bits', { bit: ['bit', 'bit', 1], kbit: ['kbit', 'kilobit', 1e3], mbit: ['Mbit', 'megabit', 1e6], gbit: ['Gbit', 'gigabit', 1e9] }]] },
+    fuel: { name: 'Fuel', start: 'kml l100 usmpg ukmpg', first: '15', groups: [
+      ['Fuel use', { kml: ['km/L', 'kilometres per litre', under(100)], l100: ['L/100 km', 'litres per 100 km', 1], usmpg: ['US mpg', 'miles per US gallon', under(378.5411784 / 1.609344)], ukmpg: ['UK mpg', 'miles per UK gallon', under(454.609 / 1.609344)], mil: ['mi/L', 'miles per litre', under(100 / 1.609344)] }]] },
+    power: { name: 'Power', start: 'hp ps kw w', groups: [
+      ['Power', { hp: ['hp', 'horsepower (British)', 745.6998715822702], ps: ['PS', 'metric horsepower', 735.49875], kw: ['kW', 'kilowatt', 1000], w: ['W', 'watt', 1], mw: ['MW', 'megawatt', 1e6], btuh: ['BTU/h', 'BTU per hour', 1055.05585262 / 3600], tr: ['TR', 'ton of cooling', 12000 * 1055.05585262 / 3600] }]] },
+    energy: { name: 'Energy', start: 'kwh kj kcal btu', groups: [
+      ['Energy', { kwh: ['kWh', 'kilowatt hour (1 unit)', 3.6e6], wh: ['Wh', 'watt hour', 3600], j: ['J', 'joule', 1], kj: ['kJ', 'kilojoule', 1000], mj: ['MJ', 'megajoule', 1e6], cal: ['cal', 'calorie', 4.184], kcal: ['kcal', 'kilocalorie (food)', 4184], btu: ['BTU', 'British thermal unit', 1055.05585262] }]] },
+    pressure: { name: 'Pressure', start: 'psi bar kpa atm', groups: [
+      ['Pressure', { psi: ['psi', 'pound per square inch', 6894.757293168361], bar: ['bar', 'bar', 1e5], kpa: ['kPa', 'kilopascal', 1000], pa: ['Pa', 'pascal', 1], mbar: ['mbar', 'millibar (hPa)', 100], atm: ['atm', 'atmosphere', 101325], kgcm: ['kg/cm²', 'kilogram per sq cm', 98066.5], mmhg: ['mmHg', 'millimetre of mercury', 133.322387415] }]] },
+    angle: { name: 'Angle', start: 'deg rad grad turn', groups: [
+      ['Angle', { deg: ['°', 'degree', 1], rad: ['rad', 'radian', 180 / Math.PI], grad: ['grad', 'gradian', 0.9], turn: ['turn', 'full turn', 360], amin: ['′', 'minute of arc', 1 / 60], asec: ['″', 'second of arc', 1 / 3600] }]] },
+    force: { name: 'Force', start: 'n kn kgf lbf', groups: [
+      ['Force', { n: ['N', 'newton', 1], kn: ['kN', 'kilonewton', 1000], kgf: ['kgf', 'kilogram-force', 9.80665], tf: ['tf', 'tonne-force', 9806.65], lbf: ['lbf', 'pound-force', 4.4482216152605], dyn: ['dyn', 'dyne', 1e-5] }]] },
+  };
+  const CON_KEY = 'calculator-convert', CON_MAX = 8;
+  let conKind = 'length';
+  const conKinds = {}; // each kind's own list and amount, kept while another is shown
+  for (const id in KINDS) {
+    const k = KINDS[id];
+    k.units = Object.assign({}, ...k.groups.map(g => g[1]));
+    const list = k.start.split(' ');
+    conKinds[id] = { list, active: list[0], tokens: [num(k.first || '1')], fresh: true };
+  }
+  try {
+    const s = JSON.parse(localStorage.getItem(CON_KEY));
+    if (s && typeof s === 'object') {
+      for (const id in KINDS) restoreList(conKinds[id], s.kinds && s.kinds[id], Object.keys(KINDS[id].units), CON_MAX);
+      if (Object.prototype.hasOwnProperty.call(KINDS, s.kind)) conKind = s.kind;
+    }
+  } catch (e) {}
+  Object.assign(con, conKinds[conKind]);
+  function conConvert(v, a, b, kind = conKind) {
+    if (a === b) return v;
+    const A = KINDS[kind].units[a][2], B = KINDS[kind].units[b][2], base = typeof A === 'number' ? v * A : A[0](v);
+    return typeof B === 'number' ? base / B : B[1](base);
+  }
+  // 4 decimals, or 5 figures when it's under 1: 1 mm is 0.00000062137 mile, not 0
+  function conText(v) {
+    const a = Math.abs(v);
+    if (a >= 1e15 || (a && a < 1e-12)) return String(Number(v.toPrecision(5)));
+    const s = !a || a >= 1 ? v.toFixed(4) : v.toFixed(4 - Math.floor(Math.log10(a)));
+    return s.includes('.') ? s.replace(/\.?0+$/, '') : s;
+  }
+  // An amount in mixed units, as people say it: 1.75 m is 5 ft 8.9 in. sizes: [name, how many of the
+  // last in one], largest first. Rounded first, so 11.999 inches is the next foot, not 12 inches.
+  // zero: say every part, even those that are 0
+  function mixed(v, sizes, zero) {
+    let left = Math.round(Math.abs(v) * 100) / 100;
+    const parts = sizes.map(([name, size], i) => {
+      const n = i === sizes.length - 1 ? Math.round(left * 100) / 100 : Math.floor(left / size);
+      left -= i === sizes.length - 1 ? 0 : n * size;
+      return [n, name];
+    });
+    const said = parts.filter(([n]) => zero || n);
+    return (v < 0 && said.some(([n]) => n) ? '−' : '') + (said.length ? said : parts.slice(-1)).map(([n, name]) => fmtRaw(String(n)) + name).join(' ');
+  }
+  // The line beside the drop-down: the amount in mixed units, or what's worth knowing about these units
+  const CON_NOTE = {
+    length: (v, has) => [`= ${mixed(v / 25.4, [[' ft', 12], [' in', 1]], true)}`, has('hath', 'link', 'chain') && 'Hath and chain vary by place'],
+    area: (v, has) => [has('bigha', 'katha', 'chatak') && 'Bigha as in West Bengal. For other states, use Agri'],
+    temp: v => [v < 0 && 'Colder than anything can be'],
+    time: (v, has) => [Math.abs(v) >= 60 && `= ${mixed(v, [[' d', 86400], [' h', 3600], [' min', 60], [' s', 1]])}`, has('mon', 'yr') && 'A year is taken as 365 days'],
+    data: () => ['1 KB = 1,000 bytes, 1 KiB = 1,024'],
+    fuel: (v, has) => [has('l100') && 'For L/100 km, lower is better'],
+    power: (v, has) => [has('hp') && has('ps') && 'Check which hp a brochure means'],
+    angle: v => [`= ${mixed(v * 3600, [['°', 3600], ['′', 60], ['″', 1]], true)}`],
+  };
+  const TEMP_RATE = { cf: '°C × 1.8 + 32', fc: '(°F − 32) ÷ 1.8', ck: '°C + 273.15', kc: 'K − 273.15', fk: '(°F + 459.67) ÷ 1.8', kf: 'K × 1.8 − 459.67' };
+  const conUnit = c => KINDS[conKind].units[c];
+  const renderCon = makeList({
+    id: 'con', max: CON_MAX, state: con, what: 'Unit', all: () => Object.keys(KINDS[conKind].units), offered: () => Object.keys(KINDS[conKind].units),
+    name: c => conUnit(c)[1], badge: c => conUnit(c)[0], convert: conConvert, text: conText,
+    groups: codes => KINDS[conKind].groups.map(([label, units]) => {
+      const g = mk('optgroup'); g.label = label;
+      g.append(...Object.keys(units).filter(c => codes.includes(c)).map(c => listOption(c, [...new Set([units[c][0], units[c][1]])].join(' · '))));
+      return g;
+    }).filter(g => g.children.length),
+    rate: (a, c) => {
+      if (conKind === 'temp') return TEMP_RATE[a + c].replace(/[\d.]+/g, n => fmtRaw(n));
+      const one = conConvert(1, a, c), [x, y, v] = conKind === 'fuel' ? [a, c, one] : wayRound(a, c, one);
+      return `1 ${conUnit(x)[0]} = ${fmtRaw(conText(v))} ${conUnit(y)[0]}`;
+    },
+    status: v => {
+      const size = conUnit(con.active)[2], base = typeof size === 'number' ? v * size : size[0](v), note = CON_NOTE[conKind];
+      const has = (...ids) => ids.some(c => con.list.includes(c));
+      $('conStatus').textContent = note && Number.isFinite(base) && Math.abs(base) < 1e15 ? note(base, has).filter(Boolean).join(' · ') : '';
+      $('conKindName').textContent = KINDS[conKind].name; $('conKind').value = conKind;
+    },
+    save: () => { conKinds[conKind] = { ...con }; try { localStorage.setItem(CON_KEY, JSON.stringify({ kind: conKind, kinds: conKinds })); } catch (e) {} },
+  });
+  $('conKind').append(...Object.keys(KINDS).map(id => listOption(id, KINDS[id].name)));
+  function setKind(id) {
+    if (!Object.prototype.hasOwnProperty.call(KINDS, id) || id === conKind) return;
+    if (tokensOwner === 'con') { con.tokens = tokens; con.fresh = justEvaluated; }
+    conKinds[conKind] = { ...con };
+    conKind = id;
+    Object.assign(con, conKinds[id]);
+    if (tokensOwner === 'con') { tokens = con.tokens; justEvaluated = con.fresh; prevTokens = null; prevLegacy = ''; }
+    $('conList').scrollTop = 0;
+    render();
+  }
+  $('conKind').addEventListener('change', e => { setKind(e.target.value); e.target.blur(); });
+
   $('version').textContent = `ringcalc ${VERSION} · build ${BUILD}`;
   applyLanguage();
   applyTheme(theme, false);
@@ -6510,6 +6668,7 @@ FORM: Restore the established rounded calculator surface while keeping the recen
     graph: { fn: graphFn, plot: plotCurve, features: graphFeatures, crossings: graphCrossings, ticks: graphTicks, num: graphNum, piText,
       kind: graphKind, implicit: plotImplicit, implicitAxes, polar: plotPolar, polarFeatures, polarTurns, env: GENV,
       state: () => JSON.parse(JSON.stringify(graph)), marks: () => graphMarks(), summary: () => { graphMarks(); return graphSummary(); }, fit: graphFit, home: graphHome },
+    con: { kinds: KINDS, set: setKind, convert: (kind, v, a, b) => conConvert(v, a, b, kind), text: conText, mixed, state: () => JSON.parse(JSON.stringify({ ...con, kind: conKind })) },
     cur: { load: loadRates, sources: RATE_SOURCES, text: curText, convert, readTrend, trendOf, trendSummary, openTrend, codes: CUR_CODES, state: () => JSON.parse(JSON.stringify({ ...cur, rates })) },
     state: () => ({ tokens: JSON.parse(JSON.stringify(tokens)), justEvaluated, mode, angle, second, memory }),
   };

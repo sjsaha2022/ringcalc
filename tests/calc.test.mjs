@@ -572,33 +572,33 @@ describe('fixes from the December code review', () => {
 });
 
 describe('Basic / Scientific switch in the chosen script\'s language', () => {
-  test('English with Western digits', () => assert.deepEqual(makeCalc().modeLabels, ['Basic', 'Scientific', 'Graph', 'Currency', 'Finance', 'Agri', 'Appraise']));
+  test('English with Western digits', () => assert.deepEqual(makeCalc().modeLabels, ['Basic', 'Scientific', 'Graph', 'Currency', 'Convert', 'Finance', 'Agri', 'Appraise']));
   test('Bengali digits: Bengali words, marked as Bengali', () => {
     const c = makeCalc(); c.raw.applyNumerals('beng');
-    assert.deepEqual(c.modeLabels, ['সাধারণ', 'বৈজ্ঞানিক', 'গ্রাফ', 'মুদ্রা', 'আর্থিক', 'কৃষি', 'মূল্যায়ন']);
+    assert.deepEqual(c.modeLabels, ['সাধারণ', 'বৈজ্ঞানিক', 'গ্রাফ', 'মুদ্রা', 'রূপান্তর', 'আর্থিক', 'কৃষি', 'মূল্যায়ন']);
     assert.equal(c.modeLang, 'bn');
   });
   test('Devanagari digits: Hindi words', () => {
     const c = makeCalc(); c.raw.applyNumerals('deva');
-    assert.deepEqual(c.modeLabels, ['सामान्य', 'वैज्ञानिक', 'ग्राफ़', 'मुद्रा', 'वित्तीय', 'कृषि', 'मूल्यांकन']);
+    assert.deepEqual(c.modeLabels, ['सामान्य', 'वैज्ञानिक', 'ग्राफ़', 'मुद्रा', 'रूपांतरण', 'वित्तीय', 'कृषि', 'मूल्यांकन']);
   });
   test('back to English when Western digits are chosen again', () => {
     const c = makeCalc(); c.raw.applyNumerals('taml'); c.raw.applyNumerals('latn');
-    assert.deepEqual(c.modeLabels, ['Basic', 'Scientific', 'Graph', 'Currency', 'Finance', 'Agri', 'Appraise']);
+    assert.deepEqual(c.modeLabels, ['Basic', 'Scientific', 'Graph', 'Currency', 'Convert', 'Finance', 'Agri', 'Appraise']);
     assert.equal(c.modeLang, '');
   });
   test('a saved script shows its words from the start', () => {
     const saved = { 'calculator-numerals': JSON.stringify({ id: 'gujr' }) };
-    assert.deepEqual(makeCalc({ saved }).modeLabels, ['સામાન્ય', 'વૈજ્ઞાનિક', 'આલેખ', 'ચલણ', 'નાણાકીય', 'કૃષિ', 'મૂલ્યાંકન']);
+    assert.deepEqual(makeCalc({ saved }).modeLabels, ['સામાન્ય', 'વૈજ્ઞાનિક', 'આલેખ', 'ચલણ', 'રૂપાંતર', 'નાણાકીય', 'કૃષિ', 'મૂલ્યાંકન']);
   });
   test('Hindi words with Western digits', () => {
     const c = makeCalc(); c.raw.setLanguage('hi', false);
-    assert.deepEqual(c.modeLabels.join(), 'सामान्य,वैज्ञानिक,ग्राफ़,मुद्रा,वित्तीय,कृषि,मूल्यांकन');
+    assert.deepEqual(c.modeLabels.join(), 'सामान्य,वैज्ञानिक,ग्राफ़,मुद्रा,रूपांतरण,वित्तीय,कृषि,मूल्यांकन');
     assert.equal(c.modeLang, 'hi');
   });
   test('Urdu mode names include vernacular Appraise', () => {
     const c = makeCalc(); c.raw.setLanguage('ur');
-    assert.deepEqual(c.modeLabels.join(), 'بنیادی,سائنسی,گراف,کرنسی,مالیاتی,زراعت,تشخیص');
+    assert.deepEqual(c.modeLabels.join(), 'بنیادی,سائنسی,گراف,کرنسی,تبدیلی,مالیاتی,زراعت,تشخیص');
   });
 });
 
@@ -613,7 +613,7 @@ describe('version in Settings', () => {
   });
   test('VERSION matches package.json', () => assert.equal(version, JSON.parse(read('../package.json')).version));
   test('a saved Graph, Finance, Agri or Appraise mode is applied before the page paints', () => {
-    assert.match(page, /\['sci', 'grf', 'cur', 'fin', 'land', 'apr'\]\.includes\(m\.mode\)/);
+    assert.match(page, /\['sci', 'grf', 'cur', 'con', 'fin', 'land', 'apr'\]\.includes\(m\.mode\)/);
   });
   test('the share card and the install manifest describe the app as it is now', () => {
     const og = page.match(/property="og:description" content="([^"]+)"/)[1];
@@ -2343,5 +2343,115 @@ describe('currency mode', () => {
     const c = await open(net({ 'open.er-api.com': er(), 'api.frankfurter.dev': past }));
     row(c, 'AED').children[1].click(); await c.raw.cur.openTrend();
     assert.ok(c.el('curTrendBody').children.some(x => /has no rates for AED\.$/.test(x.textContent)));
+  });
+});
+
+describe('convert mode', () => {
+  const open = (kind, saved = {}) => { const c = makeCalc({ saved }); c.raw.setMode('con'); if (kind) c.raw.con.set(kind); return c; };
+  const at = (c, u) => c.el('conList').children[c.raw.con.state().list.indexOf(u)];
+  const amt = (c, u) => at(c, u).children[1].children[0].textContent.replace(/[\u200e\u200f]/g, '');
+  const rate = (c, u) => at(c, u).children[1].children[1].textContent;
+  const note = c => c.el('conStatus').textContent;
+  const send = (el, v) => { el.value = v; el.listeners.change.forEach(f => f({ target: el })); };
+  const { kinds: K, convert } = makeCalc().raw.con;
+  const near = (a, b, m) => assert.ok(Math.abs(a - b) <= 1e-9 * Math.max(Math.abs(b), 1e-12), `${m}: ${a}, not ${b}`);
+
+  test('all 14 kinds, each opening on a sound list of its own units', () => {
+    assert.equal(Object.values(K).map(k => k.name).join(), 'Length,Area,Weight,Temperature,Volume,Speed,Time,Data,Fuel,Power,Energy,Pressure,Angle,Force');
+    for (const id in K) {
+      const c = open(id), s = c.raw.con.state();
+      assert.ok(s.list.length >= 3 && s.list.every(u => K[id].units[u]), id);
+      s.list.forEach(u => assert.match(amt(c, u), /^−?[\d,.]+$/, `${id} ${u}`));
+      const n = K[id].groups.reduce((a, g) => a + Object.keys(g[1]).length, 0);
+      assert.equal(n, Object.keys(K[id].units).length, `${id}: a unit is in two groups`);
+      assert.equal(new Set(Object.values(K[id].units).map(u => u[0])).size, n, `${id}: two units share a short name`);
+    }
+  });
+  test('known values, from outside the app', () => {
+    [['length', 1, 'in', 'mm', 25.4], ['length', 1, 'mi', 'ft', 5280], ['length', 1, 'chain', 'yd', 22], ['length', 1, 'chain', 'link', 100], ['length', 1, 'nmi', 'm', 1852], ['length', 1, 'hath', 'in', 18],
+      ['area', 1, 'acre', 'sqft', 43560], ['area', 1, 'acre', 'dec', 100], ['area', 1, 'ha', 'sqm', 10000], ['area', 1, 'acre', 'sqm', 4046.8564224], ['area', 1, 'acre', 'guntha', 40], ['area', 1, 'bigha', 'katha', 20], ['area', 1, 'katha', 'chatak', 16], ['area', 1, 'sqmi', 'acre', 640], ['area', 1, 'sqkm', 'ha', 100], ['area', 1, 'sqm', 'sqcm', 10000], ['area', 1, 'sqft', 'sqin', 144],
+      ['weight', 1, 'q', 'kg', 100], ['weight', 1, 'lb', 'oz', 16], ['weight', 1, 'st', 'lb', 14], ['weight', 1, 'ust', 'lb', 2000], ['weight', 1, 'ukt', 'lb', 2240], ['weight', 1, 'lb', 'g', 453.59237], ['weight', 8, 'tola', 'ozt', 3], ['weight', 1, 'g', 'ct', 5],
+      ['temp', 100, 'c', 'f', 212], ['temp', 0, 'c', 'k', 273.15], ['temp', -40, 'f', 'c', -40], ['temp', 98.6, 'f', 'c', 37], ['temp', -459.67, 'f', 'k', 0],
+      ['volume', 1, 'm3', 'l', 1000], ['volume', 1, 'usgal', 'cuin', 231], ['volume', 1, 'cuft', 'cuin', 1728], ['volume', 1, 'usgal', 'floz', 128], ['volume', 1, 'bbl', 'usgal', 42], ['volume', 1, 'ukgal', 'ukpt', 8], ['volume', 1, 'usgal', 'uspt', 8], ['volume', 1, 'cup', 'tbsp', 16], ['volume', 1, 'tbsp', 'tsp', 3],
+      ['speed', 36, 'kmh', 'ms', 10], ['speed', 1, 'mph', 'kmh', 1.609344], ['speed', 1, 'knot', 'kmh', 1.852], ['speed', 60, 'mph', 'fts', 88],
+      ['time', 1, 'wk', 'h', 168], ['time', 1, 'yr', 'day', 365], ['time', 1, 'yr', 'mon', 12], ['time', 1, 's', 'ms', 1000],
+      ['data', 1, 'gib', 'mib', 1024], ['data', 1, 'gb', 'mb', 1000], ['data', 1, 'gib', 'byte', 1073741824], ['data', 1, 'mb', 'mbit', 8], ['data', 1, 'tib', 'gib', 1024], ['data', 1, 'pb', 'tb', 1000],
+      ['fuel', 20, 'kml', 'l100', 5], ['fuel', 5, 'l100', 'kml', 20], ['fuel', 1, 'kml', 'usmpg', 2.352145833], ['fuel', 1, 'kml', 'ukmpg', 2.824809363], ['fuel', 1, 'mil', 'kml', 1.609344],
+      ['power', 1, 'hp', 'w', 745.6998715822702], ['power', 1, 'ps', 'w', 735.49875], ['power', 1, 'tr', 'btuh', 12000], ['power', 1, 'tr', 'w', 3516.8528420667],
+      ['energy', 1, 'kwh', 'mj', 3.6], ['energy', 1, 'kcal', 'kj', 4.184], ['energy', 1, 'btu', 'j', 1055.05585262], ['energy', 1, 'kwh', 'wh', 1000],
+      ['pressure', 1, 'atm', 'mbar', 1013.25], ['pressure', 1, 'bar', 'psi', 14.503773773], ['pressure', 1, 'kgcm', 'bar', 0.980665], ['pressure', 1, 'atm', 'mmhg', 759.99989],
+      ['angle', 180, 'deg', 'rad', Math.PI], ['angle', 1, 'turn', 'grad', 400], ['angle', 1, 'deg', 'asec', 3600], ['angle', 1, 'deg', 'amin', 60],
+      ['force', 1, 'kgf', 'n', 9.80665], ['force', 1, 'n', 'dyn', 1e5], ['force', 1, 'lbf', 'n', 4.4482216152605], ['force', 1, 'tf', 'kgf', 1000]]
+      .forEach(([k, v, a, b, want]) => assert.ok(Math.abs(convert(k, v, a, b) - want) <= 2e-8 * Math.max(1, Math.abs(want)), `${v} ${a} is ${convert(k, v, a, b)} ${b}, not ${want}`));
+  });
+  test('every pair of units converts there and back', () => {
+    for (const k in K) for (const a in K[k].units) for (const b in K[k].units) near(convert(k, convert(k, 7, a, b), b, a), 7, `${k} ${a} ${b}`);
+  });
+  test('area agrees with Agri', () => {
+    const c = makeCalc();
+    assert.equal(c.raw.land.compute('wb', 'toLocal', { A: '1' }).main, '3 bigha 0 katha 8 chatak');
+    near(convert('area', 1, 'acre', 'chatak'), 3 * 320 + 8, 'acre');
+  });
+
+  test('every unit follows each key and sum, and any can be typed into', () => {
+    const c = open('length');
+    assert.deepEqual(['ft', 'm', 'in', 'cm', 'yd'].map(u => amt(c, u)), ['1', '0.3048', '12', '30.48', '0.33333']);
+    c.type('10+5'); assert.equal(amt(c, 'in'), '180'); assert.equal(note(c), '= 15 ft 0 in');
+    at(c, 'm').children[1].click(); assert.equal(c.display, '4.572');
+    c.type('1.75'); assert.equal(amt(c, 'cm'), '175'); assert.equal(note(c), '= 5 ft 8.9 in');
+    c.keys('clear'); c.type('5÷0'); assert.equal(amt(c, 'cm'), '—');
+  });
+  test('temperature: its formula beneath, below zero with ±, and colder than possible', () => {
+    const c = open('temp');
+    assert.equal(amt(c, 'f'), '77'); assert.equal(rate(c, 'f'), '°C × 1.8 + 32');
+    c.type('40'); c.keys('neg'); assert.equal(amt(c, 'f'), '−40'); assert.equal(note(c), '');
+    c.type('0'); assert.match(note(c), /Colder/);
+  });
+  test('fuel: L/100 km goes the other way, and 0 km/L has none', () => {
+    const c = open('fuel'); c.type('20');
+    assert.equal(amt(c, 'l100'), '5'); assert.equal(rate(c, 'l100'), '1 km/L = 100 L/100 km');
+    c.type('+0'); c.keys('clear'); c.type('0'); assert.equal(amt(c, 'l100'), '—');
+  });
+  test('mixed units: time and angle, carrying over', () => {
+    const { mixed } = makeCalc().raw.con, c = open('time');
+    at(c, 'min').children[1].click(); c.type('1590'); assert.equal(note(c), '= 1 d 2 h 30 min');
+    const a = open('angle'); a.type('12.5'); assert.equal(note(a), '= 12° 30′ 0″');
+    const fi = v => mixed(v, [[' ft', 12], [' in', 1]], true);
+    assert.equal(fi(23.999), '2 ft 0 in'); assert.equal(fi(0), '0 ft 0 in'); assert.equal(fi(-18), '−1 ft 6 in'); assert.equal(fi(5.29), '0 ft 5.29 in');
+  });
+  test('very small and very large amounts', () => {
+    const { text } = makeCalc().raw.con;
+    assert.equal(text(convert('length', 1, 'mm', 'mi')), '0.00000062137'); assert.equal(text(convert('length', 125.5, 'ft', 'mi')), '0.023769');
+    assert.equal(text(0), '0'); assert.equal(text(100), '100'); assert.equal(text(-2.5), '-2.5'); assert.equal(text(0.99999999), '1');
+    const c = open('data'); send(c.el('conAdd'), 'bit'); send(c.el('conAdd'), 'pb'); c.type('999999999');
+    assert.equal(amt(c, 'bit'), '7.9999e18'.replace('7.9999', '8')); at(c, 'bit').children[1].click(); assert.equal(c.display, '0');
+    const d = open('data'); at(d, 'tb').children[1].click(); assert.equal(d.display, '0.001'); assert.equal(amt(d, 'gb'), '1');
+  });
+
+  test('the kind drop-down: each keeps its own units and amount, also between visits', () => {
+    const c = open(); assert.equal(c.el('conKind').children.length, 14);
+    c.type('42'); send(c.el('conKind'), 'weight'); assert.equal(c.el('conKindName').textContent, 'Weight'); assert.equal(c.display, '1');
+    c.type('50'); assert.equal(amt(c, 'q'), '0.5');
+    send(c.el('conAdd'), 'tola'); send(c.el('conKind'), 'length'); assert.equal(c.display, '42');
+    c.raw.setMode('cur'); assert.equal(c.display, '1'); c.raw.setMode('basic'); assert.equal(c.display, '0');
+    const d = makeCalc({ saved: Object.fromEntries(c.storage) }); d.raw.setMode('con');
+    assert.equal(d.display, '42'); send(d.el('conKind'), 'weight'); assert.equal(d.display, '50'); assert.ok(d.raw.con.state().list.includes('tola'));
+  });
+  test('unit drop-downs: change, swap, add and remove', () => {
+    const c = open('length'), list = () => c.raw.con.state().list.join();
+    const all = at(c, 'ft').children[0].children[2].children.flatMap(g => g.children.map(o => o.value));
+    assert.deepEqual([...all].sort(), Object.keys(K.length.units).sort());
+    send(at(c, 'm').children[0].children[2], 'hath'); assert.equal(list(), 'ft,hath,in,cm,yd'); assert.match(note(c), /vary by place$/);
+    send(at(c, 'ft').children[0].children[2], 'in'); assert.equal(list(), 'in,hath,ft,cm,yd');
+    at(c, 'ft').children[2].click(); assert.equal(list(), 'in,hath,cm,yd');
+    send(c.el('conAdd'), 'chain'); assert.equal(list(), 'in,hath,cm,yd,chain');
+  });
+  test('nothing is sent, and damaged saved lists fall back', () => {
+    let asked = 0;
+    const c = makeCalc({ fetch: async () => { asked++; throw new Error('no'); } }); c.raw.setMode('con'); c.type('5'); assert.equal(asked, 0);
+    for (const v of ['{', 'null', '5', '{"kind":"x"}', '{"kind":"__proto__"}', '{"kind":"constructor"}', '{"kinds":{"length":{"list":["x","ft"]}}}', '{"kinds":{"length":{"list":"ft"}}}']) {
+      const s = open(null, { 'calculator-convert': v }).raw.con.state();
+      assert.equal(`${s.kind} ${s.list}`, 'length ft,m,in,cm,yd', v);
+    }
   });
 });
