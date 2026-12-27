@@ -13,7 +13,7 @@ body:
     attributes:
       label: What would you like to do?
       description: The task or problem, rather than the solution.
-      placeholder: "I often convert between currencies while shopping abroad, and switch apps to do it."
+      placeholder: "I often compare two loan offers, and have to write the first answer down before I type the second."
     validations:
       required: true
 
@@ -32,7 +32,13 @@ body:
       options:
         - Basic
         - Scientific
-        - Both
+        - Graph
+        - Currency
+        - Convert
+        - Finance
+        - Agri
+        - Appraise
+        - More than one
         - Not about a mode (themes, history, settings and so on)
     validations:
       required: true

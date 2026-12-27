@@ -116,6 +116,8 @@ Choose **Currency** from the Mode menu. Type an amount, or a sum such as 250 × 
 
 **How new the rates are.** They change once a day, not minute by minute, and their date is always shown. Without internet the last ones are used, and the line says so when they're 3 days old or more. **↻** checks for newer ones.
 
+If a major currency jumps by more than a tenth, the jump is believed only when a second service says the same. When nothing newer can be trusted, the last good rates stay in use, and the line says that newer ones look wrong.
+
 **They are mid-market rates.** A bank, card or money changer adds its own margin and charges, so you'll pay more or get less. Don't quote them to a customer or use them to book a deal.
 
 ## Convert units
@@ -139,7 +141,7 @@ A hath is taken as 18 inches and a chain as 66 feet, or 100 links. Some places u
 
 ## Work out a loan
 
-Choose **Finance** from the Mode menu. Five calculators sit along the top: **EMI**, **Flat**, **Interest**, **GST** and **Age**.
+Choose **Finance** from the Mode menu. Six calculators sit along the top: **EMI**, **Flat**, **Interest**, **GST**, **Age** and **DSCR**. If a narrow phone can't show all six, swipe the bar sideways.
 
 ### Find your EMI
 
@@ -179,6 +181,8 @@ Under **Interest**, enter the amount, the rate and the number of days. You can p
 ### Add or take out GST
 
 Under **GST**, choose **Add GST** or **Remove GST**, then enter the amount and the rate.
+
+**CGST + SGST** shows the two equal halves charged within a state. When the GST is an odd number of paise, each half ends in half a paisa: 49.95 is 24.975 + 24.975. Bills usually round each half up to 24.98, so the GST on a bill can be a paisa more.
 
 ### Check your age at the last instalment
 
@@ -244,7 +248,7 @@ DSCR = (profit after tax + depreciation + interest) ÷ (interest + principal), f
 
 ## Appraise an agri case: financial eligibility
 
-**Appraise** in the Mode menu works out an agri case's financial eligibility the way a credit note sets it out, so a credit manager can check their own sheet line by line. It is not a sanction or an in-principle approval.
+**Appraise** in the Mode menu works out an agri case's financial eligibility the way a credit note sets it out, so you can check your own arithmetic line by line. It is for personal reference: not an official figure, a sanction or an in-principle approval.
 
 **Bank norms** (set once, kept on this phone): the FOIR, the LTV for each kind of property (urban, rural Gram Panchayat, agricultural land), and the share of an FD your bank counts, if FDs are taken as security. No bank's norms are built in.
 
@@ -291,7 +295,9 @@ ringcalc speaks English, Hindi, Bengali, Marathi, Telugu, Tamil, Gujarati, Urdu,
 - **Quickest:** tap **१२३** (or your language's digits) beside Mode. From English, this switches to your phone's Indian language with its own digits. Tap **123** to go back.
 - **Choose any language:** open **Settings** and pick it from **Language**.
 
-Hindi and Bengali are complete. In the other languages, which a native speaker hasn't checked yet, the English appears in small type beneath each word.
+The language covers the mode names, Finance, Agri and the messages in Basic. Hindi and Bengali stand on their own there; in the other languages, which a native speaker hasn't checked yet, the English appears in small type beneath each word.
+
+Some parts are in English whatever the language: Settings, History, Graph, Currency, Convert, Appraise, DSCR, the loan charts and a few buttons under **Age**.
 
 ---
 
@@ -310,7 +316,7 @@ Open **Settings** with the gear.
 | **Native digits** | Shows your language's own digits, such as १२,३४,५६७. |
 | **Lakhs and crores** | Groups as 12,34,567 instead of 1,234,567. |
 | **Big numbers in words** | Shows 12.75 crore under 12,75,00,000. |
-| **Amount in words** | Writes answers out as on a cheque: Rupees Twelve Lakh Seventy-Five Thousand Only. |
+| **Amount in words** | Writes answers out as on a cheque: Rupees Twelve Lakh Seventy-Five Thousand Only. In Hindi and Bengali when chosen as the language, in English otherwise. |
 | **Decimal comma** | Shows 1.234,5 instead of 1,234.5. |
 | **Roman answers** | Shows whole answers as Roman numerals too, such as 2026 = MMXXVI. |
 
@@ -347,7 +353,7 @@ On a computer you can type your sums.
 
 Nothing you type leaves your phone. Your sums, history and settings stay in your own browser, and ringcalc has no account, no tracking and no ads.
 
-Only Currency mode uses the internet. When you open it, it downloads a whole table of rates from Exchange Rate API (or jsDelivr, if that fails), and from Frankfurter when you open a trend. They see your internet address, as any website does, but never your amounts or which currencies you chose.
+Only Currency mode uses the internet. When you open it, it downloads a whole table of rates from Exchange Rate API (or jsDelivr, if that fails or looks wrong), and from Frankfurter when you open a trend. They see your internet address, as any website does, but never your amounts or which currencies you chose.
 
 ---
 
