@@ -2145,8 +2145,19 @@ describe('graph mode, with time passing between keys and fingers on the glass', 
   });
   test('coming close to 0 is not touching it, and a break is still not drawn', () => {
     assert.equal(eq(['(', X, '-', Y, ')', 'post:²', '+', '.', '0', '1', 'rel', '0']).pts.length, 0);
+    const near = eq([X, 'post:²', '+', ...'.000000001', 'rel', '0']); // x² + 0.000000001 = 0 has no points
+    assert.equal(near.pts.length, 0); assert.equal(near.c.preview, 'no points in view');
     const { pts } = eq([Y, 'rel', '1', '÷', X]);
     pts.forEach(([x, y]) => assert.ok(Math.abs(x * y - 1) < 0.05, `${x}, ${y}`));
+  });
+  test('touching without crossing is found however it is written', () => {
+    const forms = [[X, 'post:²', '-', '2', X, Y, '+', Y, 'post:²', 'rel', '0'], ['fn:sqrt', '(', X, '-', Y, ')', 'post:²', ')', 'rel', '0']];
+    for (const ks of forms) { const { pts } = eq(ks); assert.ok(pts.length > 100); pts.forEach(([x, y]) => assert.ok(Math.abs(x - y) < 1e-3, `${x}, ${y}`)); }
+  });
+  test('a curve that is level along the grid is not searched all the way across', () => {
+    const c = slowly(graph(), [X, 'post:²', 'rel', '0']), g = c.raw.graph;
+    const { evals } = g.implicit(g.fn(g.state().fns[0]), { x0: -10, x1: 10, y0: -6.7, y1: 6.63 }, 600, 400);
+    assert.ok(evals < 20000, String(evals));
   });
   test('xy = 0 runs along both axes, x² = 0 along one', () => {
     assert.equal(eq([X, Y, 'rel', '0']).c.preview, 'runs along the x-axis and the y-axis');

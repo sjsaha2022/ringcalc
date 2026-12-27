@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <!-- Content Security Policy: only this page's own scripts and styles may run. Written by tools/csp.mjs (npm run csp) -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-jK9mXy2DdAWU4G4olSyYiTKquwHAq8jVUdx1eCT5niM=' 'sha256-kEvwBORN0+gjswCnHsjtHvcHF41w8PHpAyYtLnBq1v4='; style-src 'sha256-JA8tk9Lowsucf3vS2wYnynHEsmFmorphfIY6d3E5wzI='; img-src 'self' data:; font-src 'self'; connect-src 'self'; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-jK9mXy2DdAWU4G4olSyYiTKquwHAq8jVUdx1eCT5niM=' 'sha256-mnTrDVnCgMGVIMjPzBqLueq9DaTeORSjMrNH6/7pbU4='; style-src 'sha256-JA8tk9Lowsucf3vS2wYnynHEsmFmorphfIY6d3E5wzI='; img-src 'self' data:; font-src 'self'; connect-src 'self'; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
 <title>ringcalc</title>
 <!--
 THESIS: A tactile, native-feeling calculator that makes precise work feel effortless.
@@ -4628,6 +4628,9 @@ FORM: Restore the established rounded calculator surface while keeping the recen
   // there the crossing on each edge is found by halving. A sign change where the values grow
   // rather than shrink (y = 1 ÷ x across x = 0) is a break, not the curve. Returns line pieces
   // [x1, y1, x2, y2, …] in the graph's units.
+  // A lowest value counts as 0 when it's this small beside those near it: about the computer's own
+  // rounding, so x² + 0.000000001 = 0, which has no points, isn't drawn
+  const TOUCH = 1e-11;
   function plotImplicit(F, v, W, H) {
     const C = 8, nx = Math.ceil(W / C), ny = Math.ceil(H / C);
     const ux = (v.x1 - v.x0) / W, uy = (v.y1 - v.y0) / H;
@@ -4711,10 +4714,10 @@ FORM: Restore the established rounded calculator surface while keeping the recen
         if (!Number.isFinite(m) || !Number.isFinite(a) || !Number.isFinite(b)) return;
         if (am > Math.abs(a) || am > Math.abs(b) || (a < 0) !== (b < 0) || (m && (m < 0) !== (a < 0))) return;
         const near = Math.min(Math.abs(a), Math.abs(b));
-        if (!near) return; // 0 all along: found by the lines across it
+        if (!near || (am === Math.abs(a) && am === Math.abs(b))) return; // the same all along: any 0 is found by the lines across it
         const g = t => Math.abs(ev(gx(i + di * t), gy(j + dj * t)));
-        const t = m ? graphGolden(g, -1, 1, 45) : 0;
-        if (m && !(g(t) <= 1e-7 * near)) return;
+        const t = m ? graphGolden(g, -1, 1, 70) : 0;
+        if (m && !(g(t) <= TOUCH * near)) return;
         add(i + di * t, j + dj * t);
       };
       for (let j = 0; j <= ny; j++) for (let i = 0; i <= nx; i++) { look(i, j, 1, 0); look(i, j, 0, 1); }
@@ -5565,7 +5568,7 @@ FORM: Restore the established rounded calculator surface while keeping the recen
     }
     if (best === null) { // no change of sign: it may touch 0, as (x − y)² does
       const a = Math.abs(g(y - span)), b = Math.abs(g(y + span)), t = graphGolden(q => Math.abs(g(q)), y - span, y + span);
-      if (Math.abs(g(t)) <= 1e-7 * Math.min(a, b)) best = t;
+      if (Math.abs(g(t)) <= TOUCH * Math.min(a, b)) best = t;
     }
     return best;
   }
