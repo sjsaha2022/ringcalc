@@ -8,11 +8,11 @@ web
 
 ## Users
 
-The primary audience is not formally established. Inferred from the documented workflows: people in India doing crop, loan, and land calculations on a phone or tablet; Appraise also serves credit teams preparing an indicative range to discuss with sales.
+The primary audience is not formally established. Inferred from the documented workflows: people in India doing crop, loan, and land calculations on a phone or tablet, for their own reference. That goes for Appraise too: its figures are not official, and it is not meant for a team or for quoting to customers.
 
 ## Product Purpose
 
-ringcalc provides practical arithmetic for Indian agri lending and land, including loan instalments, crop and land conversions, and indicative property-loan calculations. Success means getting a useful, understandable calculation on the user's own device, including when offline.
+ringcalc provides practical arithmetic for Indian agri lending and land, including loan instalments, crop and land conversions, and an indicative check of an agri loan's eligibility. Success means getting a useful, understandable calculation on the user's own device, including when offline.
 
 ## Positioning
 

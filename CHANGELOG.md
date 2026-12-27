@@ -12,6 +12,28 @@ Add each change under **Unreleased** as you make it. When you release, rename th
 
 ## [Unreleased]
 
+## [3.5.4] - 2026-12-27
+
+### Fixed
+- Appraise: switching the decimal comma on or off no longer changes what the figures already typed mean. An EMI of 60,000 could be read as 60, and turn "Not eligible" into an eligible limit.
+- Appraise: an exported case holds its figures as numbers, so it opens with the same figures on a phone that uses the other decimal sign. In older files, a figure that could be read two ways, such as 5000,000, is refused instead of guessed.
+- Appraise: when the limit comes to less than ₹ 1,000, the reason given is the right one.
+- Amounts in words: in Marathi, Telugu, Tamil, Gujarati, Urdu, Kannada, Odia, Malayalam, Punjabi and Assamese the number words were wrong, so amounts are written in English there. Hindi and Bengali are as before.
+- Currency: a wrong table of rates is no longer used. If a major currency jumps by more than a tenth, a second service has to say the same. Otherwise the last good rates stay, and the note says why.
+- GST: the amount, the GST and the total always add up, and so do CGST and SGST. For an odd number of paise each half is shown to half a paisa: 24.975 + 24.975.
+- EMI: on an extreme loan, such as 372 months at 34.54%, the schedule ends with the instalment that clears it, instead of a last EMI below zero.
+- Age: "1 month" and "1 day" instead of "1 months" and "1 days", and the days are in the chosen language.
+- Share, Export to Excel and Appraise's answer bar are in each theme's own colours, and easy to read in all seven.
+- Finance in Tamil and Malayalam: on a narrow phone, DSCR is no longer cut off. All six calculators fit on most phones, and the bar scrolls sideways where they don't.
+- Finance: on a narrow phone, an amount in crores stays on one line instead of breaking inside the number.
+- A message that something failed no longer has a green tick beside it.
+- Malayalam: the name of Basic had letters from another script in it.
+- Currency: on the smallest phones, the note about the rates takes less room, so more of the list shows, and the drop-down arrow stays beside the currency when the phone is sideways.
+- Currency and Convert: a long amount shrinks to fit its row, and one in the billions drops its decimals if it still doesn't fit, instead of being cut off.
+
+### Changed
+- The README, the Guide and the other documents match the app again: what Appraise is for, which modes and calculators there are, what is stored, that Currency uses the internet, and what is still in English in Hindi and Bengali.
+
 ## [3.5.3] - 2026-12-27
 
 ### Fixed

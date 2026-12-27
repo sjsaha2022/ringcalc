@@ -188,6 +188,13 @@ describe('decimal comma', () => {
     c.raw.setComma(true);
     assert.equal(JSON.parse(c.storage.get('calculator-numerals')).comma, true);
   });
+  test("in a box, Urdu's own decimal sign is never taken for grouping", () => {
+    const c = makeCalc(), read = c.raw.fin.parseIn;
+    for (const on of [false, true]) {
+      c.raw.setComma(on);
+      assert.equal(read('۸٫۱۲۵'), 8.125); assert.equal(read('۱٬۲۳۴٫۵'), 1234.5); assert.equal(read('۶۰٬۰۰۰'), 60000);
+    }
+  });
 });
 
 describe('memory', () => {
@@ -654,20 +661,14 @@ describe('amount in words, as on a cheque', () => {
     assert.equal(words('1999=', 'beng').preview, 'এক হাজার নয়শত নিরানব্বই টাকা মাত্র');
     assert.equal(words('0.75=', 'beng').preview, 'পঁচাত্তর পয়সা মাত্র');
   });
-  test('amount words are localized in every Indian language', () => {
-    const cases = [
-      ['mr', 'deva', 'रुपये'], ['te', 'telu', 'రూపాయలు'], ['ta', 'taml', 'ரூபாய்'],
-      ['gu', 'gujr', 'રૂપિયા'], ['ur', 'arabext', 'روپے'], ['kn', 'knda', 'ರೂಪಾಯಿಗಳು'],
-      ['or', 'orya', 'ଟଙ୍କା'], ['ml', 'mlym', 'രൂപ'], ['pa', 'guru', 'ਰੁਪਏ'], ['as', 'beng', 'টকা'],
-    ];
-    for (const [lang, script, currency] of cases) {
+  test('in the other ten languages, in English: their number words have not been checked', () => {
+    for (const lang of ['mr', 'te', 'ta', 'gu', 'ur', 'kn', 'or', 'ml', 'pa', 'as']) {
       const c = makeCalc();
-      c.raw.setLanguage(lang, true);
-      c.raw.applyNumerals(script);
-      c.raw.setAmount(true);
-      c.type('1999=');
-      assert.ok(c.preview.includes(currency), `${lang}: ${c.preview}`);
-      assert.equal(c.el('preview').lang, lang);
+      c.raw.setLanguage(lang, true); c.raw.setAmount(true); c.type('45621=');
+      assert.equal(c.preview, 'Rupees Forty-Five Thousand Six Hundred Twenty-One Only', lang);
+      assert.equal(c.el('preview').lang, 'en-IN', lang);
+      // and so in what Share sends
+      assert.equal(c.raw.fin.compute('emi', { P: '100000', R: '12', N: '12' }, { find: 'emi' }).words, 'Rupees Eight Thousand Eight Hundred Eighty-Four and Eighty-Eight Paise Only', lang);
     }
   });
   test('marked with its language for screen readers', () => {
@@ -815,6 +816,32 @@ describe('finance mode', () => {
   test('GST shows the CGST and SGST halves', () => {
     assert.equal(rows(compute('gst', { A: '1000', G: '18' }, { how: 'add' }))['CGST + SGST'], '₹ 90.00 + ₹ 90.00');
     assert.equal(rows(compute('gst', { A: '1180', G: '18' }, { how: 'remove' }))['CGST + SGST'], '₹ 90.00 + ₹ 90.00');
+  });
+  test('GST: the halves are equal and make up the GST, even when it is an odd number of paise', () => {
+    const r = rows(compute('gst', { A: '999', G: '5' }, { how: 'add' }));
+    assert.equal(r.GST, '₹ 49.95'); assert.equal(r['CGST + SGST'], '₹ 24.975 + ₹ 24.975');
+  });
+  test('GST: what is shown always adds up, to the paisa', () => {
+    const mils = s => [...s.matchAll(/\d[\d,.]*/g)].map(m => Math.round(Number(m[0].replace(/,/g, '')) * 1000)); // tenths of a paisa
+    for (const how of ['add', 'remove']) for (const G of ['0.25', '1.5', '3', '5', '7.5', '12', '18', '28', '40']) for (let p = 1; p < 40000; p += 83) {
+      const A = (p / 100).toFixed(2), r = compute('gst', { A, G }, { how }), x = rows(r), what = `${how} ${G}% ${A}`;
+      const [gst] = mils(x.GST ?? x['GST included']), [half, other] = mils(x['CGST + SGST']);
+      const [base] = mils(how === 'add' ? x['Amount before GST'] : r.main), [total] = mils(how === 'add' ? r.main : x['Amount with GST']);
+      assert.equal(base + gst, total, what); assert.equal(half, other, what); assert.equal(half * 2, gst, what);
+    }
+  });
+  test('an EMI rounded up to the paisa can clear a very long loan early: it ends there, and never owes money back', () => {
+    const r = compute('emi', { P: '75346', R: '34.54', N: '372' }, { find: 'emi' }), last = r.schedule.at(-1);
+    assert.ok(r.schedule.length < 372 && r.schedule.length > 360, String(r.schedule.length));
+    assert.ok(r.schedule.every(x => x.pay > 0 && x.balance >= 0)); assert.equal(last.balance, 0);
+    assert.equal(rows(r).Instalments, `${r.schedule.length}, monthly`);
+    assert.ok(!/−/.test(JSON.stringify(r.rows)), JSON.stringify(r.rows));
+    near(r.schedule.reduce((a, x) => a + x.principal, 0), 75346);
+    // the charts draw the loan as it is repaid
+    assert.equal(r.chart.k, r.schedule.length);
+    // with no interest too, and a loan that isn't cleared early keeps all its instalments
+    assert.equal(compute('emi', { P: '0.10', R: '0', N: '12' }, { find: 'emi' }).schedule.length, 10);
+    for (const [P, R, N] of [['500000', '8.5', '240'], ['100', '0', '3'], ['2500000', '9', '240'], ['1200000', '14', '60']]) assert.equal(compute('emi', { P, R, N }, { find: 'emi' }).schedule.length, Number(N));
   });
   test('a one-month tenure says 1 month', () => {
     const r = compute('age', { Dob: '1990-01-01', Start: '2026-01-01', N: '1' });
@@ -970,6 +997,24 @@ describe('age as of a date', () => {
     assert.equal(asOf('2000-01-31', '2026-02-28').main, '26 years 1 month');
   });
   test('the same date is zero days', () => assert.equal(asOf('2000-03-15', '2000-03-15').main, '0 days'));
+  test('one year, month or day is singular', () => {
+    const basis = (...d) => Object.fromEntries(asOf(...d).rows).Basis;
+    assert.equal(basis('2000-01-31', '2026-02-28'), '26 years, 1 month, 0 days');
+    assert.equal(basis('2025-12-26', '2026-12-27'), '1 year, 0 months, 1 day');
+  });
+  test('days are in the language, as the years and months are', () => {
+    const c = makeCalc();
+    c.raw.setLanguage('bn', true);
+    assert.equal(c.raw.fin.compute('age', { Dob: '1985-05-08', At: '2026-12-27' }, { ageFind: 'asof' }).main, '৪১ বছর ৭ মাস ১৯ দিন');
+    for (const l of ['hi', 'bn', 'mr', 'te', 'ta', 'gu', 'ur', 'kn', 'or', 'ml', 'pa', 'as']) {
+      c.raw.setLanguage(l, false);
+      for (const at of ['2026-12-27', '1986-06-09', '1985-05-08']) {
+        const r = c.raw.fin.compute('age', { Dob: '1985-05-08', At: at }, { ageFind: 'asof' });
+        assert.doesNotMatch(r.main, /[a-z]/i, `${l}: ${r.main}`);
+        r.rows.filter(([k]) => k === c.raw.fin.compute('age', { Dob: '1985-05-08', At: '2026-12-27' }, { ageFind: 'asof' }).rows[2][0]).forEach(([, v]) => assert.doesNotMatch(v, /[a-z]/i, `${l}: ${v}`));
+      }
+    }
+  });
   test('waits for both dates and rejects a later birth date', () => {
     assert.ok(asOf('', '2026-12-11').wait);
     assert.match(asOf('2030-01-01', '2026-12-11').error, /before the as-of date/);
@@ -1328,6 +1373,42 @@ describe('sharing a result', () => {
   });
 });
 
+describe('the bar of tabs on a narrow phone', () => {
+  // DSCR, last of six, starts where the bar's right edge cuts it off
+  const setup = (bar, tab) => {
+    const c = makeCalc(), b = c.el('tab-dscr'), box = Object.assign(c.el('bar'), { scrollLeft: 0, getBoundingClientRect: () => bar });
+    Object.assign(b, { parentElement: box, closest: () => b, getBoundingClientRect: () => ({ left: tab.left - box.scrollLeft, right: tab.right - box.scrollLeft }) });
+    b.dataset.tab = 'dscr';
+    return { c, box, tap: () => c.el('finance').listeners.click.forEach(fn => fn({ target: b })) };
+  };
+  const inside = (bar, tab, box) => tab.left - box.scrollLeft >= bar.left && tab.right - box.scrollLeft <= bar.right;
+  test('the chosen tab comes into sight, whichever side it is on', () => {
+    const bar = { left: 16, right: 344 };
+    for (const tab of [{ left: 316, right: 363 }, { left: -20, right: 27 }]) {
+      const { box, tap } = setup(bar, tab); tap();
+      assert.ok(box.scrollLeft !== 0 && inside(bar, tab, box), String(box.scrollLeft));
+    }
+  });
+  test('one that is already in sight stays put, and typing in a box moves nothing', () => {
+    const bar = { left: 16, right: 344 }, a = setup(bar, { left: 290, right: 340 });
+    a.tap(); assert.equal(a.box.scrollLeft, 0);
+    const b = setup(bar, { left: 316, right: 363 }); b.tap(); b.box.scrollLeft = 0; // swiped back to look at the first tabs
+    b.c.el('xL').value = '100'; b.c.el('finance').listeners.input.forEach(fn => fn({ target: b.c.el('xL') }));
+    assert.equal(b.box.scrollLeft, 0);
+  });
+  test('the bars scroll sideways instead of running off the screen, and a long form does not squeeze them flat', () => {
+    const page = readFileSync(new URL('../public/index.html', import.meta.url), 'utf8');
+    const rule = page.match(/\n  \.fin-tabs, \.chips \{([^}]*)\}/)[1];
+    assert.match(rule, /overflow-x: auto/); assert.match(rule, /flex-shrink: 0/);
+  });
+  test('large amounts are set smaller on a narrow phone, upright or sideways, so they stay on one line', () => {
+    const page = readFileSync(new URL('../public/index.html', import.meta.url), 'utf8');
+    // ₹ 99,99,99,999.99 is 9.03 times as wide as its type size, and the card leaves 68px less than the screen
+    assert.ok(Number(page.match(/\n  \.fin-out \.big \{[^}]*font-size: min\(34px, calc\(\(100vw - 68px\) \/ ([\d.]+)\)\);/)[1]) >= 9.03);
+    assert.match(page, /@media \(orientation: landscape\) and \(max-width: 700px\) \{[^\n]*\.fin-out \.big \{ font-size: 27px; \}/);
+  });
+});
+
 describe('the scroll wheels for Finance and Agri boxes', () => {
   const { KINDS, FOR } = makeCalc().raw.wheel;
   const round = (kind, v) => KINDS[kind].join(KINDS[kind].split(v), v);
@@ -1541,6 +1622,12 @@ describe('Appraise: agri financial eligibility, as a credit note sets it out', (
     assert.equal(r.main, 'Not eligible');
     assert.equal(r.sub, 'Existing obligations use up the FOIR');
   });
+  test('Not eligible says what is short: the FOIR, the charges or the security', () => {
+    const why = over => { const r = run(over); assert.equal(r.main, 'Not eligible'); return r.sub.replace(/\s/g, ' '); };
+    assert.equal(why({ Oa3: '379450' }), 'The FOIR leaves room for less than ₹ 1,000'); // 50 a year is left
+    assert.equal(why({ Vc1: '3400000' }), 'The existing charges use up the security');
+    assert.equal(why({ Vv1: '2000' }), 'The security supports less than ₹ 1,000');
+  });
   test('shared: the facility, A to D, the loans, the caution and the date', () => {
     const t = shareText(run(), [['Proposed facility', 'Cash credit']], 'lap');
     assert.match(t, /^Proposed facility: Cash credit/);
@@ -1594,7 +1681,7 @@ describe('Appraise: agri financial eligibility, as a credit note sets it out', (
     const sum = back.Summary.map(r => r.join(' | ')).join('\n');
     for (const re of [/FOIR 60% --- A \| 504000/, /Existing obligation --- B \| 139500/, /Proposed obligations --- C \| 363000/, /Total obligation --- D \| 502500/,
       /A - B \(Eligible FOIR Amt\) \| 364500/, /Eligible limit \| 3313000/, /FOIR assessment \(in %\) \| 59.82/, /Overdraft \(Closure\) \| OD \/ CC \| 800000 \| 790000 \|  \| 14 \| 0/,
-      /Considering 40% LTV \| 3400000/, /For bank use only/]) assert.match(sum, re);
+      /Considering 40% LTV \| 3400000/, /personal reference, not official figures/]) assert.match(sum, re);
     assert.ok(!/WB-07|840000/.test(c.storage.get('calculator-appraise')));
     // New case, change a norm, then open the file: the case comes back; asked about the norm
     apr.listeners.click.forEach(fn => fn({ target: Object.assign(c.el('qClear'), { closest: () => c.el('qClear') }) }));
@@ -1616,6 +1703,53 @@ describe('Appraise: agri financial eligibility, as a credit note sets it out', (
     assert.match(refProblem('5010 0123 4567'), /not a proposal, account/);
     assert.match(refProblem('1234/5678'), /not a proposal/);
     assert.equal(refProblem('WB-07'), '');
+  });
+
+  // The form as a person fills it in. 60,000 a month of EMIs on 12,00,000 a year: over a FOIR of 50%
+  const over = { Foir: '50', Ltown: '62.5', I1: '1200000', Ask: '1000000', R: '10.25', Vv1: '6000000', On1: '2,5 t truck', Oe1: '60,000' };
+  const fill = fields => { const c = makeCalc(), apr = c.el('appraise'); for (const [k, v] of Object.entries(fields)) { c.el('q' + k).value = v; apr.listeners.input.forEach(fn => fn({ target: c.el('q' + k) })); } return c; };
+  const answer = c => c.el('out-lap').children.find(x => x.className === 'big').textContent;
+  const box = c => ['qOe1', 'qR', 'qLtown', 'qOn1'].map(id => c.el(id).value);
+  test('turning the decimal comma on or off keeps every figure: an EMI of 60,000 does not become 60', () => {
+    const c = fill(over);
+    assert.equal(answer(c), 'Not eligible');
+    c.raw.setLanguage('bn', true); // Appraise stays in 1-2-3 digits
+    c.raw.setComma(true);
+    assert.equal(answer(c), 'Not eligible');
+    assert.deepEqual(box(c), ['60000', '10,25', '62,5', '2,5 t truck']);
+    // the norms are kept in the new style too, so they read the same at the next visit
+    assert.equal(makeCalc({ saved: Object.fromEntries(c.storage) }).el('qLtown').value, '62,5');
+    c.raw.setComma(false);
+    assert.equal(answer(c), 'Not eligible');
+    assert.deepEqual(box(c), ['60000', '10.25', '62.5', '2,5 t truck']);
+  });
+  test('Excel: a case opens the same whichever decimal sign either phone uses, and a serial keeps its zeros', async () => {
+    for (const [from, to] of [[false, true], [true, false], [true, true], [false, false]]) {
+      const a = fill({ ...over, Ref: '007' }), b = makeCalc(), what = `${from} to ${to}`;
+      a.raw.setComma(from); b.raw.setComma(to);
+      const { book, xlsx } = a.raw.apr, file = await xlsx.read(xlsx.write(book({ y: 2026, m: 12, d: 27 }).sheets));
+      assert.equal(file.Case.find(r => r[0] === 'qOe1')[2], '60000', what);
+      assert.match(b.raw.apr.load(file, () => true).ok, /^Case 007 reopened/);
+      assert.equal(answer(b), 'Not eligible', what);
+      assert.deepEqual(box(b), to ? ['60000', '10,25', '62,5', '2,5 t truck'] : ['60000', '10.25', '62.5', '2,5 t truck'], what);
+    }
+  });
+  test('Excel: figures typed with commas, as an older file has them, are read as they were meant', () => {
+    const head = [['ringcalc Appraise: agri appraisal, financial eligibility'], ['Key', 'Field', 'Value']];
+    const open = (x, comma) => { const c = makeCalc(); c.raw.setComma(comma); const r = c.raw.apr.load({ Case: [...head, ['qOe1', '', x]] }, () => false); return r.error ? 'refused' : c.raw.fin.parseIn(c.el('qOe1').value); };
+    for (const comma of [false, true]) {
+      for (const [x, want] of [['60,000', 60000], ['12,00,000', 1200000], ['1,200,000.50', 1200000.5], ['62,5', 62.5], ['1.234,5', 1234.5], ['12.00.000', 1200000],
+        ['62.125', 62.125], ['৬০,০০০', 60000], ['1,23,4567', 1234567], ['5000,000', 'refused'], ['sixty', 'refused']]) assert.equal(open(x, comma), want, `${x}, decimal comma ${comma}`);
+    }
+  });
+  test("Excel: the file's norms are compared as numbers, and a word for a norm is refused", () => {
+    const head = [['ringcalc Appraise: agri appraisal, financial eligibility'], ['Key', 'Field', 'Value']];
+    const c = fill({ Ltown: '62.5' }); c.raw.setComma(true);
+    let asked = 0;
+    const load = x => c.raw.apr.load({ Case: [...head, ['qI1', '', '1200000']], Norms: [...head, ['qLtown', '', x]] }, () => { asked++; return true; });
+    assert.ok(load('62.5').ok); assert.equal(asked, 0);
+    assert.ok(load('55.5').ok); assert.equal(asked, 1); assert.equal(c.el('qLtown').value, '55,5');
+    assert.match(load('sixty').error, /LTV: urban \(%\): "sixty"/); assert.equal(c.el('qLtown').value, '55,5');
   });
   test('Appraise shows 1-2-3 digits with Bengali digits on, and keeps lakh grouping', () => {
     const c = makeCalc(); c.raw.setLanguage('bn', true); c.raw.setLakh(true);
@@ -1740,6 +1874,10 @@ describe('graph mode', () => {
     assert.match(page, /\[data-mode="grf"\] \.display \{ padding-bottom: 6px; max-height: 126px; \}/);
     assert.match(page, /\[data-mode="grf"\] \.g-stage \{ min-height: 68px; container-type: size; \}/);
     assert.match(page, /@container \(max-height: 146px\)/);
+  });
+  test('the note about the rates can leave out its opening words on a small phone', () => {
+    const page = readFileSync(new URL('../public/index.html', import.meta.url), 'utf8');
+    assert.match(page, /\.cur-foot p:not\(\.old\) \.cur-mid \{ display: none; \}/); // never when the rates are old
   });
   test('on a small phone, a long sum in Currency or Convert keeps to its height', () => {
     const page = readFileSync(new URL('../public/index.html', import.meta.url), 'utf8');
@@ -2345,6 +2483,62 @@ describe('currency mode', () => {
     const d = await open(net({}), { 'calculator-rates': '{"t":1', 'calculator-currency': JSON.stringify({ list: ['<b>', 'INR', 'INR'], tokens: [{ t: 'x' }] }) });
     assert.equal(d.raw.cur.state().list.join(), 'USD,INR,EUR,GBP,AED');
   });
+  const lastGood = (days = 1.25, r = table) => ({ 'calculator-rates': JSON.stringify({ t: NOW - days * 24 * HOUR, next: NOW - HOUR, src: 'er', r }) });
+  test('a rate that jumps by more than a tenth is used only if the other source says the same', async () => {
+    // the other source has it right: its rates are used
+    const a = net({ 'open.er-api.com': er(NOW - HOUR, { ...table, INR: 75 }), 'cdn.jsdelivr.net': ca() }), c = await open(a, lastGood());
+    assert.equal(a.asked.length, 2); assert.equal(amt(c, 'INR'), '90.00'); assert.match(status(c), /Rates by currency-api$/);
+    // both say so: the rupee did fall
+    const d = await open(net({ 'open.er-api.com': er(NOW - HOUR, { ...table, INR: 120 }), 'cdn.jsdelivr.net': ca(NOW, { ...table, INR: 121 }) }), lastGood());
+    assert.equal(amt(d, 'INR'), d.raw.cur.state().rates.src === 'er' ? '120.00' : '121.00');
+    // any major currency counts, not only the rupee
+    const e = net({ 'open.er-api.com': er(NOW - HOUR, { ...table, EUR: 1.1 }), 'cdn.jsdelivr.net': ca() }), f = await open(e, lastGood());
+    assert.equal(amt(f, 'EUR'), '0.90');
+    // an ordinary day needs one source
+    const g = net({ 'open.er-api.com': er(NOW - HOUR, { ...table, INR: 91.2, JPY: 146 }) }), h = await open(g, lastGood());
+    assert.equal(g.asked.length, 1); assert.equal(amt(h, 'INR'), '91.20');
+  });
+  test('two sources that disagree, or no second one: the last good rates stay, and it says why', async () => {
+    for (const second of [{ 'cdn.jsdelivr.net': ca(NOW, { ...table, INR: 200 }) }, {}]) {
+      const n = net({ 'open.er-api.com': er(NOW - HOUR, { ...table, INR: 75 }), ...second }), c = await open(n, lastGood());
+      assert.equal(n.asked.length, 2); assert.equal(amt(c, 'INR'), '90.00');
+      assert.match(status(c), /^Mid-market rates of \d+ \w+ \d{4}, kept: newer ones look wrong · Rates by Exchange Rate API$/);
+      assert.equal(JSON.parse(c.storage.get('calculator-rates')).r.INR, 90);
+      await c.raw.cur.load(true); assert.match(c.el('hudText').textContent, /new rates look wrong/i);
+      // and when they come right, they are used
+      n.answers['open.er-api.com'] = er(NOW - HOUR, { ...table, INR: 90.4 }); await c.raw.cur.load(true);
+      assert.equal(amt(c, 'INR'), '90.40'); assert.doesNotMatch(status(c), /kept/);
+    }
+  });
+  test('newer rates that look wrong are mentioned even when the other source has only older ones', async () => {
+    const n = net({ 'open.er-api.com': er(NOW - HOUR, { ...table, INR: 75 }), 'cdn.jsdelivr.net': ca(NOW - 72 * HOUR) }), c = await open(n, lastGood());
+    assert.equal(amt(c, 'INR'), '90.00'); assert.match(status(c), /, kept: newer ones look wrong · /);
+    await c.raw.cur.load(true); assert.match(c.el('hudText').textContent, /new rates look wrong/i);
+    // older ones from both are simply not newer
+    const d = await open(net({ 'open.er-api.com': er(NOW - 60 * HOUR), 'cdn.jsdelivr.net': ca(NOW - 72 * HOUR) }), lastGood());
+    assert.doesNotMatch(status(d), /kept|couldn't/); await d.raw.cur.load(true); assert.match(d.el('hudText').textContent, /^These are the latest/);
+  });
+  test('a pop-up that says something failed has no tick beside it', async () => {
+    const n = net({ 'open.er-api.com': er(NOW - HOUR, { ...table, INR: 75 }) }), c = await open(n, lastGood()), ticked = () => !c.el('hud').classList.contains('failed');
+    await c.raw.cur.load(true); assert.equal(ticked(), false); // they look wrong
+    n.answers['open.er-api.com'] = null; await c.raw.cur.load(true);
+    assert.equal(c.el('hudText').textContent, "Couldn't get new rates"); assert.equal(ticked(), false);
+    n.answers['open.er-api.com'] = er(NOW - HOUR, { ...table, INR: 90.4 }); await c.raw.cur.load(true);
+    assert.equal(c.el('hudText').textContent, 'Rates updated'); assert.equal(ticked(), true);
+    const page = readFileSync(new URL('../public/index.html', import.meta.url), 'utf8');
+    assert.match(page, /\.hud\.failed svg \{ display: none; \}/);
+    for (const m of page.matchAll(/hud\(("Couldn't [^"]*")([^;]*)/g)) assert.match(m[2], /^, true\)/, `${m[1]} is shown with a tick`);
+  });
+  test('after months away a larger move is no surprise', async () => {
+    const n = net({ 'open.er-api.com': er(NOW - HOUR, { ...table, INR: 104 }) }), c = await open(n, lastGood(60));
+    assert.equal(n.asked.length, 1); assert.equal(amt(c, 'INR'), '104.00');
+  });
+  test('on the first visit, and in saved rates, a slipped decimal is refused', async () => {
+    const slipped = { ...table, INR: 9.29 };
+    assert.equal(amt(await open(net({ 'open.er-api.com': er(NOW - HOUR, slipped) })), 'INR'), '—');
+    assert.equal(amt(await open(net({ 'open.er-api.com': er(NOW - HOUR, slipped), 'cdn.jsdelivr.net': ca() })), 'INR'), '90.00');
+    assert.equal(amt(await open(net({}), lastGood(1.25, slipped)), 'INR'), '—');
+  });
 
   const past = { base: 'USD', rates: { '2026-12-24': { INR: 92, EUR: 0.8 }, '2026-10-01': { INR: 80, EUR: 0.8 }, '2026-12-01': { INR: 90, EUR: 0.9 }, '2026-12-10': { INR: 94, EUR: 0.8 } } };
   test('trend: days in order, a pair worked out, and a month counted from the last day', () => {
@@ -2471,5 +2665,74 @@ describe('convert mode', () => {
       const s = open(null, { 'calculator-convert': v }).raw.con.state();
       assert.equal(`${s.kind} ${s.list}`, 'length ft,m,in,cm,yd', v);
     }
+  });
+});
+
+describe('colours, theme by theme', () => {
+  const page = readFileSync(new URL('../public/index.html', import.meta.url), 'utf8');
+  const css = page.match(/<style>([\s\S]*?)<\/style>/)[1].replace(/\/\*[\s\S]*?\*\//g, '');
+  // A theme's colours as the browser works them out: each rule for the page or that theme, later ones winning
+  const coloursOf = theme => {
+    const vars = {}, mine = [':root', '[data-theme]', `[data-theme="${theme}"]`];
+    for (const [, sel, body] of css.matchAll(/([^{}]+)\{([^{}]*)\}/g)) {
+      if (sel.split(',').some(x => mine.includes(x.trim()))) for (const [, k, v] of body.matchAll(/(--[\w-]+)\s*:\s*([^;]+)/g)) vars[k] = v.trim();
+    }
+    const get = k => { const m = /^var\((--[\w-]+)\)$/.exec(vars[k]); return m ? get(m[1]) : vars[k]; };
+    return get;
+  };
+  const light = hex => { const [r, g, b] = [1, 3, 5].map(i => parseInt(hex.slice(i, i + 2), 16) / 255).map(v => (v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4)); return 0.2126 * r + 0.7152 * g + 0.0722 * b; };
+  const contrast = (a, b) => { const [x, y] = [light(a), light(b)].sort((p, q) => q - p); return (x + 0.05) / (y + 0.05); };
+  for (const theme of makeCalc().raw.themes) {
+    test(`${theme}: buttons, small coloured text and errors can be read`, () => {
+      const c = coloursOf(theme);
+      for (const [ink, on] of [['--btn-ink', '--btn'], ['--accent', '--shell'], ['--err', '--shell'], ['--muted', '--shell'], ['--ink', '--shell'], ['--k-fn-ink', '--k-fn']]) {
+        const r = contrast(c(ink), c(on));
+        assert.ok(r >= 4.5, `${ink} ${c(ink)} on ${on} ${c(on)}: ${r.toFixed(2)}`);
+      }
+    });
+  }
+  test("Midnight's indigo and violet stay in Midnight", () => {
+    const [btn, accent] = ['--btn', '--accent'].map(k => coloursOf('midnight')(k));
+    for (const t of makeCalc().raw.themes.filter(x => x !== 'midnight')) { assert.notEqual(coloursOf(t)('--btn'), btn, t); assert.notEqual(coloursOf(t)('--accent'), accent, t); }
+  });
+});
+
+describe('every translation is written in its own script', () => {
+  const page = readFileSync(new URL('../public/index.html', import.meta.url), 'utf8');
+  const SCRIPT = { hi: 'Devanagari', mr: 'Devanagari', bn: 'Bengali', as: 'Bengali', te: 'Telugu', ta: 'Tamil', gu: 'Gujarati', ur: 'Arabic', kn: 'Kannada', or: 'Oriya', ml: 'Malayalam', pa: 'Gurmukhi' };
+  for (const [lang, script] of Object.entries(SCRIPT)) {
+    test(`${lang}: ${script}`, () => {
+      const own = new RegExp(`\\p{Script=${script}}|\\p{Script=Latin}|\\p{Script=Greek}|\\p{Script=Common}|\\p{Script=Inherited}`, 'u');
+      // Its line in each table of words (hi: [...] or hi: {...}), and its entry in the list of languages
+      const lines = page.split('\n').filter(l => new RegExp(`^\\s+${lang}: [\\[{]|\\{ id: '${lang}',`).test(l));
+      assert.ok(lines.length >= 4, String(lines.length));
+      const stray = lines.flatMap(l => [...l].filter(ch => !own.test(ch)).map(ch => `${ch} (U+${ch.codePointAt(0).toString(16).toUpperCase().padStart(4, '0')})`));
+      assert.deepEqual(stray, []);
+    });
+  }
+});
+
+describe('the documents keep up with the app', () => {
+  const read = f => readFileSync(new URL('../' + f, import.meta.url), 'utf8');
+  const page = read('public/index.html');
+  const modes = [...page.match(/<select id="modeSelect"[\s\S]*?<\/select>/)[0].matchAll(/<option[^>]*>([^<]+)</g)].map(m => m[1]);
+  for (const f of ['README.md', 'PRODUCT.md', 'CONTRIBUTING.md', '.github/ISSUE_TEMPLATE/bug_report.yml', '.github/ISSUE_TEMPLATE/feature_request.yml']) {
+    test(`${f} names every mode`, () => { assert.equal(modes.length, 8); assert.deepEqual(modes.filter(m => !read(f).includes(m)), []); });
+  }
+  test('the Guide names every Finance calculator, and counts them', () => {
+    const tabs = [...page.matchAll(/id="tab-\w+" data-tab="\w+"[^>]*>([^<]+)</g)].map(m => m[1]).filter((x, i, a) => a.indexOf(x) === i);
+    const line = read('docs/GUIDE.md').match(/^Choose \*\*Finance\*\* from the Mode menu\..*$/m)[0];
+    const fin = [...page.match(/aria-label="Finance calculator">([\s\S]*?)<\/div>/)[1].matchAll(/role="tab"[^>]*>([^<]+)</g)].map(m => m[1]);
+    assert.ok(fin.every(t => tabs.includes(t)));
+    assert.deepEqual(fin.filter(t => !line.includes(`**${t}**`)), []);
+    assert.match(line, new RegExp(`\\b${['', 'One', 'Two', 'Three', 'Four', 'Five', 'Six', 'Seven', 'Eight'][fin.length]} calculators`));
+  });
+  test('every document that promises privacy says that Currency goes online', () => {
+    for (const f of ['README.md', 'PRODUCT.md', 'SECURITY.md', 'docs/GUIDE.md']) assert.match(read(f), /Currency mode( alone)? (uses|downloads)|Only Currency mode uses the internet/, f);
+    assert.doesNotMatch(read('README.md'), /Nothing leaves your device/);
+  });
+  test('Appraise is for personal reference, in the documents and in the file it exports', () => {
+    for (const f of ['README.md', 'PRODUCT.md', 'public/index.html']) assert.doesNotMatch(read(f), /for bank use|credit teams|discuss with sales/i, f);
+    assert.match(page, /APR_CAUTION = 'For personal reference, not official figures\./);
   });
 });

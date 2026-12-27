@@ -10,7 +10,7 @@ Everyone taking part is expected to follow the [code of conduct](CODE_OF_CONDUCT
 
 - **The keys you pressed**, in order, for example `5 0 + 1 0 % =`.
 - **What you expected**, and **what it showed instead**.
-- **Your setup:** browser and device, the mode (Basic or Scientific), and the angle unit (Deg or Rad) if it's a trig sum.
+- **Your setup:** browser and device, the mode (Basic, Scientific, Graph, Currency, Convert, Finance, Agri or Appraise), and the angle unit (Deg or Rad) if it's a trig sum.
 - A screenshot, if the problem is about how the app looks.
 
 A wrong answer is the most serious kind of bug, so please report any you find, however small.
