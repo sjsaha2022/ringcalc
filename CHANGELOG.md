@@ -12,6 +12,8 @@ Add each change under **Unreleased** as you make it. When you release, rename th
 
 ## [Unreleased]
 
+## [3.5.3] - 2026-12-27
+
 ### Fixed
 - Currency and Convert: on small phones, a long sum no longer pushes the bottom rows of keys off the screen. The start of the sum fades out instead.
 - Currency, Convert and Scientific: every key shows on the smallest phones, and long amounts show whole on narrow screens instead of being cut off.
