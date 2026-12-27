@@ -12,6 +12,9 @@ Add each change under **Unreleased** as you make it. When you release, rename th
 
 ## [Unreleased]
 
+### Changed
+- Currency: each currency now looks like the drop-down it is, and the lists start with 16 major currencies, then the Gulf and India's neighbours, then all others. Before, they ran from A to Z.
+
 ## [3.4.0] - 2026-12-27
 
 ### Added

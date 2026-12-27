@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <!-- Content Security Policy: only this page's own scripts and styles may run. Written by tools/csp.mjs (npm run csp) -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-vMlaR1unrHRQiQfudCuILhQG91S7Vl5ToJ3aXBbq7tY=' 'sha256-GdNNxeMxZXfB0c4F4orwa5Hlx2Olk1icpZWAs7K6vAM='; style-src 'sha256-4FxecDEnpfyPCrsJ1op+XZPI0W4gmVxnwm4XrAzS0UM='; img-src 'self' data:; font-src 'self'; connect-src 'self' https://open.er-api.com https://cdn.jsdelivr.net https://api.frankfurter.dev; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-vMlaR1unrHRQiQfudCuILhQG91S7Vl5ToJ3aXBbq7tY=' 'sha256-JEvhD6V98HCzrNY//QnDBLbdUENan1DtZvSWoYHNFCc='; style-src 'sha256-n9MVjvhnIIf6XfmkIS2MsJ4V7mBljoCJhKBLiiFHf3Y='; img-src 'self' data:; font-src 'self'; connect-src 'self' https://open.er-api.com https://cdn.jsdelivr.net https://api.frankfurter.dev; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
 <title>ringcalc</title>
 <!--
 THESIS: A tactile, native-feeling calculator that makes precise work feel effortless.
@@ -562,12 +562,12 @@ FORM: Restore the established rounded calculator surface while keeping the recen
   .cur-row { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.35fr) auto; align-items: stretch; min-height: 50px; border-radius: 16px; background: var(--fill); }
   .cur-row.on { box-shadow: 0 0 0 2px var(--accent); }
   /* The code and name, with the real list of currencies lying invisibly on top */
-  .cur-pick { position: relative; display: grid; align-content: center; padding: 6px 4px 6px 14px; min-width: 0; border-radius: 16px; }
+  .cur-pick { position: relative; display: grid; align-content: center; justify-items: start; gap: 2px; padding: 4px 4px 4px 8px; min-width: 0; border-radius: 16px; }
   .cur-pick select { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; font-size: 16px; }
   .cur-pick:focus-within { outline: 2px solid var(--op); outline-offset: -2px; }
-  .cur-pick b { font-size: 16px; font-weight: 600; color: var(--ink); }
-  .cur-pick b::after { content: ""; display: inline-block; width: 6px; height: 6px; margin: 0 0 3px 7px; border: solid var(--muted); border-width: 0 1.5px 1.5px 0; transform: rotate(45deg); }
-  .cur-pick small { font-size: 12px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .cur-pick b { padding: 1px 11px 1px 10px; border: 1px solid var(--hair); border-radius: 13px; background: var(--fill); font-size: 15px; line-height: 22px; font-weight: 600; color: var(--ink); }
+  .cur-pick b::after { content: ""; display: inline-block; width: 7px; height: 7px; margin: 0 0 3px 9px; border: solid var(--accent); border-width: 0 2px 2px 0; transform: rotate(45deg); }
+  .cur-pick small { max-width: 100%; padding-left: 4px; font-size: 12px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .cur-amt { display: grid; align-content: center; justify-items: end; padding: 6px 12px 6px 4px; min-width: 0; border: 0; border-radius: 16px; background: none; color: var(--ink); cursor: pointer; font-family: var(--sys); font-variant-numeric: tabular-nums; }
   .cur-amt span, .cur-amt small { max-width: 100%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .cur-amt span { font-size: 20px; font-weight: 500; }
@@ -1724,7 +1724,7 @@ FORM: Restore the established rounded calculator surface while keeping the recen
   // Shown at the foot of Settings. VERSION follows package.json; BUILD goes up with every
   // deploy and must match CACHE in offline.js (calculator-v + BUILD): npm test checks both.
   const VERSION = '3.4.0';
-  const BUILD = 60;
+  const BUILD = 61;
   const MAX_DIGITS = 15;
   const MAX_TOKENS = 120;
   const HIST_KEY = 'calculator-history';
@@ -6214,6 +6214,12 @@ FORM: Restore the established rounded calculator surface while keeping the recen
     + 'DJF DKK DOP DZD EGP ERN ETB EUR FJD FKP GBP GEL GHS GIP GMD GNF GTQ GYD HKD HNL HTG HUF IDR ILS INR IQD IRR ISK JMD JOD JPY KES KGS KHR KMF KRW KWD KYD KZT '
     + 'LAK LBP LKR LRD LSL LYD MAD MDL MGA MKD MMK MNT MOP MRU MUR MVR MWK MXN MYR MZN NAD NGN NIO NOK NPR NZD OMR PAB PEN PGK PHP PKR PLN PYG QAR RON RSD RUB RWF '
     + 'SAR SBD SCR SDG SEK SGD SHP SLE SOS SRD SSP STN SYP SZL THB TJS TMT TND TOP TRY TTD TWD TZS UAH UGX USD UYU UZS VES VND VUV WST XAF XCD XCG XOF XPF YER ZAR ZMW ZWG').split(' ');
+  // What the drop-downs list first, so nobody scrolls through 150 names to reach the euro
+  const CUR_GROUPS = [
+    ['Major currencies', 'USD EUR GBP INR JPY CNY AUD CAD CHF NZD SGD HKD KRW SEK NOK ZAR'.split(' ')],
+    ['Gulf and neighbours', 'AED SAR QAR KWD OMR BHD BDT NPR BTN LKR PKR MMK'.split(' ')],
+  ];
+  CUR_GROUPS.push(['All others', CUR_CODES.filter(c => !CUR_GROUPS.some(g => g[1].includes(c)))]);
   const CUR_MAX = 8;
   let rates = null; // { t: when they're from, next: when newer ones are due, src, r: { INR: 88.1, … } per US dollar }
   let ratesBusy = null, ratesTried = 0, ratesFailed = false;
@@ -6306,6 +6312,12 @@ FORM: Restore the established rounded calculator surface while keeping the recen
   const saveCur = () => { try { localStorage.setItem(CUR_KEY, JSON.stringify(cur)); } catch (e) {} };
 
   const curOption = (c, text) => { const o = mk('option', '', text); o.value = c; return o; };
+  // The drop-down's groups, with only the currencies in codes
+  const curGroups = codes => CUR_GROUPS.map(([label, list]) => {
+    const g = mk('optgroup'); g.label = label;
+    g.append(...list.filter(c => codes.includes(c)).map(c => curOption(c, `${c} · ${curName(c)}`)));
+    return g;
+  }).filter(g => g.children.length);
   const offered = () => CUR_CODES.filter(c => !rates || rates.r[c]);
   let curDrawn = '';
   // Each row: the currency (a list to change it), its amount (tap to type into it) and ×
@@ -6313,7 +6325,7 @@ FORM: Restore the established rounded calculator surface while keeping the recen
     const codes = offered();
     $('curList').replaceChildren(...cur.list.map((c, i) => {
       const row = mk('div', 'cur-row'), pick = mk('label', 'cur-pick'), sel = mk('select'), amt = mk('button', 'cur-amt'), x = mk('button', 'cur-x', '×');
-      sel.append(...(codes.includes(c) ? codes : [c, ...codes]).map(k => curOption(k, `${k} · ${curName(k)}`)));
+      sel.append(...curGroups([c, ...codes]));
       sel.value = c; sel.setAttribute('aria-label', `Currency ${i + 1}`);
       sel.addEventListener('change', () => { changeCur(i, sel.value); $('curList').children[i].children[0].children[2].focus(); });
       pick.append(mk('b', '', c), mk('small', '', curName(c)), sel);
@@ -6325,7 +6337,7 @@ FORM: Restore the established rounded calculator surface while keeping the recen
       return row;
     }));
     const add = $('curAdd'), first = curOption('', 'Add a currency');
-    add.replaceChildren(first, ...codes.filter(c => !cur.list.includes(c)).map(c => curOption(c, `${c} · ${curName(c)}`)));
+    add.replaceChildren(first, ...curGroups(codes.filter(c => !cur.list.includes(c))));
     add.value = '';
     $('curAddBox').hidden = cur.list.length >= CUR_MAX;
   }
