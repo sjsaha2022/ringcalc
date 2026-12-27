@@ -1735,6 +1735,12 @@ describe('graph mode', () => {
     assert.match(page, /\[data-mode="grf"\] \.keys \.key \{ aspect-ratio: auto; height: clamp\(34px, 6vh, 56px\)/); // upright: all nine rows fit
     assert.match(page, /@media \(orientation: landscape\) \{ \[data-mode="grf"\] \.graph \{ min-height: 0; \} \}/);
   });
+  test('upright on a small phone, the sum and the sliders are held to a height', () => {
+    const page = readFileSync(new URL('../public/index.html', import.meta.url), 'utf8');
+    assert.match(page, /\[data-mode="grf"\] \.display \{ padding-bottom: 6px; max-height: 126px; \}/);
+    assert.match(page, /\[data-mode="grf"\] \.g-stage \{ min-height: 68px; container-type: size; \}/);
+    assert.match(page, /@container \(max-height: 146px\)/);
+  });
   test('Graph comes after Scientific, and M moves on to Currency', () => {
     const c = makeCalc(); c.raw.setMode('sci');
     c.keydown('m'); assert.equal(c.state.mode, 'grf');
