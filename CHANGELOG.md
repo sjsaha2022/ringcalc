@@ -12,6 +12,9 @@ Add each change under **Unreleased** as you make it. When you release, rename th
 
 ## [Unreleased]
 
+### Added
+- **Currency mode**, after Graph. Up to 8 currencies in a list; type an amount or a sum into any of them and the others follow each key. Rates are mid-market, change once a day, and always show their date; the last ones are kept for when there's no internet. A trend shows how a pair has moved over 1 or 3 months. It's the only part of ringcalc that uses outside services: it downloads whole rate tables, so your amounts and currencies are never sent. The words are in English for now; currency names follow your language where the browser has them.
+
 ## [3.3.1] - 2026-12-27
 
 ### Fixed

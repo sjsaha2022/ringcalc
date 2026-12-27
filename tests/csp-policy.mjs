@@ -13,7 +13,8 @@ export function buildPolicy(html) {
     `style-src ${blocks(html, 'style').map(sha256).join(' ')}`,   // only the page's own styles
     "img-src 'self' data:",                                // icons, and the favicon drawn inline
     "font-src 'self'",                                     // the bundled Inter font
-    "connect-src 'self'",
+    // The site itself, and Currency mode's rates: two sources of today's, one of past ones
+    "connect-src 'self' https://open.er-api.com https://cdn.jsdelivr.net https://api.frankfurter.dev",
     "manifest-src 'self'",
     "worker-src 'self'",                                   // the offline service worker
     "base-uri 'none'",

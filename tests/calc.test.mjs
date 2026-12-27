@@ -572,33 +572,33 @@ describe('fixes from the December code review', () => {
 });
 
 describe('Basic / Scientific switch in the chosen script\'s language', () => {
-  test('English with Western digits', () => assert.deepEqual(makeCalc().modeLabels, ['Basic', 'Scientific', 'Graph', 'Finance', 'Agri', 'Appraise']));
+  test('English with Western digits', () => assert.deepEqual(makeCalc().modeLabels, ['Basic', 'Scientific', 'Graph', 'Currency', 'Finance', 'Agri', 'Appraise']));
   test('Bengali digits: Bengali words, marked as Bengali', () => {
     const c = makeCalc(); c.raw.applyNumerals('beng');
-    assert.deepEqual(c.modeLabels, ['সাধারণ', 'বৈজ্ঞানিক', 'গ্রাফ', 'আর্থিক', 'কৃষি', 'মূল্যায়ন']);
+    assert.deepEqual(c.modeLabels, ['সাধারণ', 'বৈজ্ঞানিক', 'গ্রাফ', 'মুদ্রা', 'আর্থিক', 'কৃষি', 'মূল্যায়ন']);
     assert.equal(c.modeLang, 'bn');
   });
   test('Devanagari digits: Hindi words', () => {
     const c = makeCalc(); c.raw.applyNumerals('deva');
-    assert.deepEqual(c.modeLabels, ['सामान्य', 'वैज्ञानिक', 'ग्राफ़', 'वित्तीय', 'कृषि', 'मूल्यांकन']);
+    assert.deepEqual(c.modeLabels, ['सामान्य', 'वैज्ञानिक', 'ग्राफ़', 'मुद्रा', 'वित्तीय', 'कृषि', 'मूल्यांकन']);
   });
   test('back to English when Western digits are chosen again', () => {
     const c = makeCalc(); c.raw.applyNumerals('taml'); c.raw.applyNumerals('latn');
-    assert.deepEqual(c.modeLabels, ['Basic', 'Scientific', 'Graph', 'Finance', 'Agri', 'Appraise']);
+    assert.deepEqual(c.modeLabels, ['Basic', 'Scientific', 'Graph', 'Currency', 'Finance', 'Agri', 'Appraise']);
     assert.equal(c.modeLang, '');
   });
   test('a saved script shows its words from the start', () => {
     const saved = { 'calculator-numerals': JSON.stringify({ id: 'gujr' }) };
-    assert.deepEqual(makeCalc({ saved }).modeLabels, ['સામાન્ય', 'વૈજ્ઞાનિક', 'આલેખ', 'નાણાકીય', 'કૃષિ', 'મૂલ્યાંકન']);
+    assert.deepEqual(makeCalc({ saved }).modeLabels, ['સામાન્ય', 'વૈજ્ઞાનિક', 'આલેખ', 'ચલણ', 'નાણાકીય', 'કૃષિ', 'મૂલ્યાંકન']);
   });
   test('Hindi words with Western digits', () => {
     const c = makeCalc(); c.raw.setLanguage('hi', false);
-    assert.deepEqual(c.modeLabels.join(), 'सामान्य,वैज्ञानिक,ग्राफ़,वित्तीय,कृषि,मूल्यांकन');
+    assert.deepEqual(c.modeLabels.join(), 'सामान्य,वैज्ञानिक,ग्राफ़,मुद्रा,वित्तीय,कृषि,मूल्यांकन');
     assert.equal(c.modeLang, 'hi');
   });
   test('Urdu mode names include vernacular Appraise', () => {
     const c = makeCalc(); c.raw.setLanguage('ur');
-    assert.deepEqual(c.modeLabels.join(), 'بنیادی,سائنسی,گراف,مالیاتی,زراعت,تشخیص');
+    assert.deepEqual(c.modeLabels.join(), 'بنیادی,سائنسی,گراف,کرنسی,مالیاتی,زراعت,تشخیص');
   });
 });
 
@@ -613,7 +613,7 @@ describe('version in Settings', () => {
   });
   test('VERSION matches package.json', () => assert.equal(version, JSON.parse(read('../package.json')).version));
   test('a saved Graph, Finance, Agri or Appraise mode is applied before the page paints', () => {
-    assert.match(page, /\['sci', 'grf', 'fin', 'land', 'apr'\]\.includes\(m\.mode\)/);
+    assert.match(page, /\['sci', 'grf', 'cur', 'fin', 'land', 'apr'\]\.includes\(m\.mode\)/);
   });
   test('the share card and the install manifest describe the app as it is now', () => {
     const og = page.match(/property="og:description" content="([^"]+)"/)[1];
@@ -1727,10 +1727,10 @@ describe('graph: the maths behind the curves', () => {
 
 describe('graph mode', () => {
   const X = 'const:x';
-  test('Graph comes after Scientific, and M moves on to Finance', () => {
+  test('Graph comes after Scientific, and M moves on to Currency', () => {
     const c = makeCalc(); c.raw.setMode('sci');
     c.keydown('m'); assert.equal(c.state.mode, 'grf');
-    c.keydown('m'); assert.equal(c.state.mode, 'fin');
+    c.keydown('m'); assert.equal(c.state.mode, 'cur');
   });
   test('the sum on the calculator is put aside while drawing, and is back after', () => {
     const c = makeCalc(); c.type('12+3');
@@ -2189,5 +2189,146 @@ describe('loan charts after finding a tenure', () => {
       t.xs.forEach((x, j) => { if (j) { assert.ok(x > t.xs[j - 1]); assert.ok(t.series[0].ys[j] < t.series[0].ys[j - 1]); } });
       q.xs.forEach((x, j) => { if (j) assert.ok(q.series[0].ys[j] > q.series[0].ys[j - 1]); });
     }
+  });
+});
+
+describe('currency mode', () => {
+  const HOUR = 3600e3, NOW = Date.now();
+  // 25 currencies, as a source gives them: how many for 1 US dollar
+  const table = { USD: 1, INR: 90, EUR: 0.9, GBP: 0.75, AED: 3.6725, JPY: 150, KWD: 0.3, IDR: 18000, BDT: 120, AUD: 1.5, CAD: 1.4, CHF: 0.8, CNY: 7, SGD: 1.3, THB: 34,
+    MYR: 4, NPR: 144, LKR: 300, PKR: 280, SAR: 3.75, QAR: 3.64, OMR: 0.385, BHD: 0.376, ZAR: 18, SEK: 10 };
+  const er = (t = NOW - HOUR, rates = table) => ({ result: 'success', base_code: 'USD', time_last_update_unix: t / 1000, time_next_update_unix: t / 1000 + 86400, rates });
+  const ca = (t = NOW, rates = table) => ({ date: new Date(t).toISOString().slice(0, 10), usd: { btc: 0.00001, xau: 0.0004, ...Object.fromEntries(Object.entries(rates).map(([k, v]) => [k.toLowerCase(), v])) } });
+  // A network whose answers are by host; one that isn't given fails. asked lists what was sent
+  const net = (answers = { 'open.er-api.com': er() }) => {
+    const asked = [];
+    const fetch = async (url, opt) => { asked.push({ url, opt }); const a = answers[new URL(url).host]; if (!a) throw new TypeError('Failed to fetch'); return { ok: true, json: async () => JSON.parse(JSON.stringify(a)) }; };
+    return { fetch, asked, answers };
+  };
+  const open = async (n = net(), saved = {}) => { const c = makeCalc({ fetch: n.fetch, saved }); c.raw.setMode('cur'); await c.raw.cur.load(); return c; };
+  const row = (c, code) => c.el('curList').children[c.raw.cur.state().list.indexOf(code)];
+  const amt = (c, code) => row(c, code).children[1].children[0].textContent.replace(/[\u200e\u200f]/g, '');
+  const status = c => c.el('curStatus').children.map(x => (typeof x === 'string' ? x : x.textContent)).join('');
+
+  test('opens on 1 US dollar in four others, at the latest rates', async () => {
+    const c = await open();
+    assert.deepEqual(['USD', 'INR', 'EUR', 'GBP', 'AED'].map(k => amt(c, k)), ['1', '90.00', '0.90', '0.75', '3.67']);
+    assert.match(row(c, 'INR').children[1].children[1].textContent, /^1 USD = 90$/);
+  });
+  test('every currency follows each key, and sums work', async () => {
+    const c = await open();
+    c.type('100'); assert.equal(amt(c, 'INR'), '9,000.00');
+    c.type('×3'); assert.equal(amt(c, 'INR'), '27,000.00'); assert.equal(amt(c, 'USD'), '300');
+    c.type('+50%'); assert.equal(amt(c, 'EUR'), '405.00');
+    c.keys('clear'); assert.equal(amt(c, 'INR'), '0.00');
+    c.type('5÷0'); assert.equal(amt(c, 'INR'), '—');
+    c.keys('clear'); c.type('5'); c.keys('neg'); assert.equal(amt(c, 'INR'), '−450.00');
+  });
+  test('tap another currency: it starts from its amount, and the next digit starts afresh', async () => {
+    const c = await open(); c.type('100');
+    row(c, 'INR').children[1].click();
+    assert.equal(c.display, '9,000'); assert.equal(amt(c, 'USD'), '100.00');
+    assert.equal(row(c, 'USD').children[1].children[1].textContent, '1 USD = 90'); // not 1 INR = 0.0111
+    c.type('45'); assert.equal(c.display, '45'); assert.equal(amt(c, 'USD'), '0.50');
+  });
+  test('rates between two currencies that are not the dollar go through it', async () => {
+    const c = await open(); row(c, 'GBP').children[1].click(); c.type('3');
+    assert.equal(amt(c, 'INR'), '360.00'); // 3 ÷ 0.75 × 90
+  });
+  test('decimals: none for yen, three for Kuwaiti dinar, four figures under 1', () => {
+    const { text } = makeCalc().raw.cur;
+    assert.equal(text(1234.5, 'JPY'), '1235'); assert.equal(text(1.23456, 'KWD'), '1.235');
+    assert.equal(text(1 / 18000, 'USD'), '0.00005556'); assert.equal(text(0.5, 'USD'), '0.50'); assert.equal(text(0, 'USD'), '0.00');
+    assert.equal(text(1e-30, 'USD'), '0.00');
+  });
+  test('lakh grouping and Indian digits', async () => {
+    const c = await open(); c.type('10000');
+    c.raw.setLakh(true); assert.equal(amt(c, 'INR'), '9,00,000.00');
+    c.raw.applyNumerals('deva'); assert.equal(amt(c, 'INR'), '९,००,०००.००');
+  });
+
+  test('add, change, swap and remove currencies; two always stay', async () => {
+    const c = await open(), list = () => c.raw.cur.state().list.join();
+    const send = (el, v) => { el.value = v; (el.listeners.change || []).forEach(f => f({ target: el })); };
+    send(c.el('curAdd'), 'BDT'); assert.equal(list(), 'USD,INR,EUR,GBP,AED,BDT'); assert.equal(amt(c, 'BDT'), '120.00');
+    send(row(c, 'EUR').children[0].children[2], 'JPY'); assert.equal(list(), 'USD,INR,JPY,GBP,AED,BDT');
+    send(row(c, 'JPY').children[0].children[2], 'INR'); assert.equal(list(), 'USD,JPY,INR,GBP,AED,BDT');
+    row(c, 'USD').children[2].click(); // the one being typed into
+    assert.equal(c.raw.cur.state().active, 'JPY'); assert.equal(c.display, '150');
+    ['JPY', 'GBP', 'AED', 'BDT'].forEach(k => { const r = row(c, k); if (r) r.children[2].click(); });
+    assert.equal(c.raw.cur.state().list.length, 2);
+  });
+  test("the calculator's sum waits, and the amount is kept between visits", async () => {
+    const n = net(), c = makeCalc({ fetch: n.fetch }); c.type('7+8');
+    c.raw.setMode('cur'); await c.raw.cur.load(); c.type('250');
+    c.raw.setMode('grf'); assert.equal(c.display, '0'); c.raw.setMode('basic'); assert.equal(c.display, '7 + 8');
+    c.raw.setMode('cur'); assert.equal(c.display, '250');
+    const d = makeCalc({ saved: Object.fromEntries(c.storage) });
+    assert.equal(d.display, '250'); assert.equal(amt(d, 'INR'), '22,500.00'); // no network needed
+  });
+
+  test('privacy: the requests never say how much, or which currencies', async () => {
+    const n = net({ 'api.frankfurter.dev': { base: 'USD', rates: {} } }), c = await open(n);
+    c.type('98765'); row(c, 'GBP').children[1].click(); await c.raw.cur.load(true); await c.raw.cur.openTrend();
+    assert.equal(n.asked.length, 5);
+    n.asked.forEach(({ url, opt }) => {
+      assert.doesNotMatch(url, /98765|INR|GBP|EUR|AED/i);
+      assert.equal(opt.credentials, 'omit'); assert.equal(opt.referrerPolicy, 'no-referrer'); assert.equal(opt.body, undefined);
+    });
+  });
+  test('nothing is asked for until the mode is opened, and only when newer rates are due', async () => {
+    const n = net(), c = makeCalc({ fetch: n.fetch });
+    assert.equal(n.asked.length, 0);
+    c.raw.setMode('cur'); await c.raw.cur.load(); c.raw.setMode('basic'); c.raw.setMode('cur');
+    assert.equal(n.asked.length, 1);
+    const due = { t: NOW - 30 * HOUR, next: NOW - 6 * HOUR, src: 'er', r: table }, m = net();
+    await open(m, { 'calculator-rates': JSON.stringify(due) });
+    assert.equal(m.asked.length, 1);
+  });
+  test('the second source is used when the first fails, and its crypto and metals are left out', async () => {
+    const n = net({ 'cdn.jsdelivr.net': ca() }), c = await open(n);
+    assert.equal(n.asked.length, 2); assert.equal(amt(c, 'INR'), '90.00');
+    assert.match(status(c), /Rates by currency-api$/);
+    assert.equal(c.raw.cur.state().rates.r.BTC, undefined); assert.equal(c.raw.cur.state().rates.r.XAU, undefined);
+  });
+  test('a stale first source gives way to a newer second one', async () => {
+    const c = await open(net({ 'open.er-api.com': er(NOW - 100 * HOUR, { ...table, INR: 80 }), 'cdn.jsdelivr.net': ca() }));
+    assert.equal(amt(c, 'INR'), '90.00');
+  });
+  test('no network: the last rates stay, with their date and how old they are', async () => {
+    const c = await open(net({}), { 'calculator-rates': JSON.stringify({ t: NOW - 5 * 24 * HOUR, next: NOW - 4 * 24 * HOUR, src: 'er', r: table }) });
+    assert.equal(amt(c, 'INR'), '90.00');
+    assert.match(status(c), /^5 days old: mid-market rates of \d+ \w+ \d{4}, couldn't update · Rates by Exchange Rate API$/);
+  });
+  test('no network and no rates: no amounts are made up', async () => {
+    const c = await open(net({}));
+    assert.equal(amt(c, 'INR'), '—'); assert.match(status(c), /^No rates yet\. Connect to the internet/);
+    row(c, 'INR').children[1].click(); c.type('12'); assert.equal(c.display, '12');
+  });
+  test('damaged or wrong tables are refused, and so are damaged saved ones', async () => {
+    for (const bad of [{}, null, er(NOW, { USD: 1 }), er(NOW, { ...table, INR: '90' }), er(NOW, { ...table, USD: 2 }), er(NOW + 90 * HOUR), { ...er(), base_code: 'EUR' }, { ...er(), result: 'error' }]) {
+      assert.equal(amt(await open(net({ 'open.er-api.com': bad })), 'INR'), '—');
+    }
+    const c = await open(net({ 'open.er-api.com': er(NOW, { ...table, EUR: -1 }) }));
+    assert.equal(amt(c, 'EUR'), '—'); assert.equal(amt(c, 'INR'), '90.00');
+    const d = await open(net({}), { 'calculator-rates': '{"t":1', 'calculator-currency': JSON.stringify({ list: ['<b>', 'INR', 'INR'], tokens: [{ t: 'x' }] }) });
+    assert.equal(d.raw.cur.state().list.join(), 'USD,INR,EUR,GBP,AED');
+  });
+
+  const past = { base: 'USD', rates: { '2026-12-24': { INR: 92, EUR: 0.8 }, '2026-10-01': { INR: 80, EUR: 0.8 }, '2026-12-01': { INR: 90, EUR: 0.9 }, '2026-12-10': { INR: 94, EUR: 0.8 } } };
+  test('trend: days in order, a pair worked out, and a month counted from the last day', () => {
+    const { readTrend, trendOf, trendSummary } = makeCalc().raw.cur, days = readTrend(past);
+    assert.deepEqual([...trendOf(days, 'USD', 'INR', 30).map(p => p.v)], [90, 94, 92]);
+    assert.equal(trendOf(days, 'USD', 'INR', 92).length, 4);
+    assert.equal(trendOf(days, 'EUR', 'INR', 30)[0].v, 100);
+    assert.equal(trendOf(days, 'USD', 'AED', 92).length, 0);
+    assert.equal(trendSummary(trendOf(days, 'USD', 'INR', 30), 'USD', 'INR'), 'USD is up 2.22% against INR since 1 Dec 2026. Highest 94 on 10 Dec 2026, lowest 90 on 1 Dec 2026.');
+    assert.match(trendSummary(trendOf(days, 'INR', 'USD', 30), 'INR', 'USD'), /^INR is down 2\.17% against USD/);
+    [null, {}, { base: 'EUR', rates: past.rates }, { base: 'USD', rates: {} }].forEach(j => assert.equal(readTrend(j), null));
+  });
+  test('trend: a currency the bank has no rates for is named', async () => {
+    const c = await open(net({ 'open.er-api.com': er(), 'api.frankfurter.dev': past }));
+    row(c, 'AED').children[1].click(); await c.raw.cur.openTrend();
+    assert.ok(c.el('curTrendBody').children.some(x => /has no rates for AED\.$/.test(x.textContent)));
   });
 });

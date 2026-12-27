@@ -48,8 +48,8 @@ class FakeEl {
 // A fresh calculator. saved is what this browser kept from earlier visits, by storage key;
 // languages is the phone's language list, as navigator.languages gives it.
 // Timers wait until a test calls wait(), as they do between a person's key presses. With frames,
-// animation frames wait for frame() too; without, they run at once.
-export function makeCalc({ saved = {}, languages = ['en-US'], frames = false } = {}) {
+// animation frames wait for frame() too; without, they run at once. fetch stands in for the network.
+export function makeCalc({ saved = {}, languages = ['en-US'], frames = false, fetch } = {}) {
   const byId = new Map();
   const getEl = id => { if (!byId.has(id)) byId.set(id, new FakeEl(id)); return byId.get(id); };
   const store = new Map(Object.entries(saved));
@@ -57,7 +57,7 @@ export function makeCalc({ saved = {}, languages = ['en-US'], frames = false } =
   const timers = new Map(), queue = [];
   let timerId = 0, clock = 0;
   // The mode dropdown's choices, so tests can read their labels
-  const modeOptions = ['basic', 'sci', 'grf', 'fin', 'land', 'apr'].map(m => Object.assign(new FakeEl(), { value: m }));
+  const modeOptions = ['basic', 'sci', 'grf', 'cur', 'fin', 'land', 'apr'].map(m => Object.assign(new FakeEl(), { value: m }));
   const document = {
     documentElement: new FakeEl('html'), body: new FakeEl('body'), activeElement: null,
     getElementById: getEl, createElement: () => new FakeEl(),
@@ -83,7 +83,7 @@ export function makeCalc({ saved = {}, languages = ['en-US'], frames = false } =
     setTimeout: fn => { timers.set(++timerId, fn); return timerId; }, clearTimeout: id => { timers.delete(id); },
     CSS: { escape: s => s },
     Math, JSON, Number, String, Object, Array, Set, Map, Intl, Date, Error, RegExp, console,
-    TextEncoder, TextDecoder, Blob, Response, DecompressionStream,
+    fetch, TextEncoder, TextDecoder, Blob, Response, DecompressionStream,
   });
   vm.runInContext(appScript, vm.createContext(window), { filename: 'public/index.html (app script)' });
 
