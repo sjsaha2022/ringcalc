@@ -12,6 +12,10 @@ Add each change under **Unreleased** as you make it. When you release, rename th
 
 ## [Unreleased]
 
+### Fixed
+- Currency: on the smallest phones, the note about the rates takes less room, so more of the list shows, and the drop-down arrow stays beside the currency when the phone is sideways.
+- Currency and Convert: a long amount shrinks to fit its row, and one in the billions drops its decimals if it still doesn't fit, instead of being cut off.
+
 ## [3.5.3] - 2026-12-27
 
 ### Fixed

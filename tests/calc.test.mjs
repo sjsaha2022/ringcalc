@@ -1741,6 +1741,10 @@ describe('graph mode', () => {
     assert.match(page, /\[data-mode="grf"\] \.g-stage \{ min-height: 68px; container-type: size; \}/);
     assert.match(page, /@container \(max-height: 146px\)/);
   });
+  test('the note about the rates can leave out its opening words on a small phone', () => {
+    const page = readFileSync(new URL('../public/index.html', import.meta.url), 'utf8');
+    assert.match(page, /\.cur-foot p:not\(\.old\) \.cur-mid \{ display: none; \}/); // never when the rates are old
+  });
   test('on a small phone, a long sum in Currency or Convert keeps to its height', () => {
     const page = readFileSync(new URL('../public/index.html', import.meta.url), 'utf8');
     for (const h of [130, 96, 76]) assert.ok(page.includes(`:is([data-mode="cur"], [data-mode="con"]) .display { max-height: ${h}px;`), String(h));
