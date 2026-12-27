@@ -1741,6 +1741,10 @@ describe('graph mode', () => {
     assert.match(page, /\[data-mode="grf"\] \.g-stage \{ min-height: 68px; container-type: size; \}/);
     assert.match(page, /@container \(max-height: 146px\)/);
   });
+  test('on a small phone, a long sum in Currency or Convert keeps to its height', () => {
+    const page = readFileSync(new URL('../public/index.html', import.meta.url), 'utf8');
+    for (const h of [130, 96, 76]) assert.ok(page.includes(`:is([data-mode="cur"], [data-mode="con"]) .display { max-height: ${h}px;`), String(h));
+  });
   test('Graph comes after Scientific, and M moves on to Currency', () => {
     const c = makeCalc(); c.raw.setMode('sci');
     c.keydown('m'); assert.equal(c.state.mode, 'grf');

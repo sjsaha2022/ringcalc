@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <!-- Content Security Policy: only this page's own scripts and styles may run. Written by tools/csp.mjs (npm run csp) -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-Yc99JagmFP5r+ktDWrYvDq5rgbq1x3Mqi1durwrPSHw=' 'sha256-ztOSCCfw++EeIfihWsKnMKgLNCM5eA61Lrbd3hbTEnQ='; style-src 'sha256-kfa9l7hAfeDUcRvi64HAqVPY/H/hAjXjKEj5Tp2Z5BA='; img-src 'self' data:; font-src 'self'; connect-src 'self' https://open.er-api.com https://cdn.jsdelivr.net https://api.frankfurter.dev; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-Yc99JagmFP5r+ktDWrYvDq5rgbq1x3Mqi1durwrPSHw=' 'sha256-SsXlATMR2Kb2x9uKeh2woy5bxzSgWRnV5SgMeskkVzY='; style-src 'sha256-izoIT+eOq1w7Sw4SE1jEWy4eJr5+lRY+1VtzN6x9B7w='; img-src 'self' data:; font-src 'self'; connect-src 'self' https://open.er-api.com https://cdn.jsdelivr.net https://api.frankfurter.dev; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
 <title>ringcalc</title>
 <!--
 THESIS: A tactile, native-feeling calculator that makes precise work feel effortless.
@@ -571,6 +571,12 @@ FORM: Restore the established rounded calculator surface while keeping the recen
   .cur-amt { display: grid; align-content: center; justify-items: end; padding: 6px 12px 6px 4px; min-width: 0; border: 0; border-radius: 16px; background: none; color: var(--ink); cursor: pointer; font-family: var(--sys); font-variant-numeric: tabular-nums; }
   .cur-amt span, .cur-amt small { max-width: 100%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .cur-amt span { font-size: 20px; font-weight: 500; }
+  /* A long amount, whole rather than cut off, where the row is narrow */
+  @media (max-width: 400px), (orientation: landscape) and (max-width: 700px) {
+    .cur-amt.long span { font-size: 15px; line-height: 24px; }
+    .cur-amt.longer span { font-size: 12px; }
+  }
+  @media (orientation: landscape) and (max-width: 700px) { .cur-row { grid-template-columns: minmax(0, .75fr) minmax(0, 1.5fr) auto; } .cur-amt { padding-right: 4px; } }
   .cur-row.on .cur-amt span { color: var(--accent); }
   .cur-amt small { font-size: 12px; color: var(--muted); }
   .cur-x { width: 40px; border: 0; border-radius: 16px; background: none; color: var(--muted); font-size: 20px; cursor: pointer; }
@@ -593,6 +599,36 @@ FORM: Restore the established rounded calculator surface while keeping the recen
     :is([data-mode="cur"], [data-mode="con"]) .keys .key.fn { font-size: 22px; }
     :is([data-mode="cur"], [data-mode="con"]) .keys .key.op, :is([data-mode="cur"], [data-mode="con"]) .keys .key.eq { font-size: 32px; }
     :is([data-mode="cur"], [data-mode="con"]) .keys .key.zero { padding-left: calc((100% - 10px) / 4 - .3em); }
+  }
+  /* A long sum may take so much height and no more: its start fades out, and the list and
+     the keypad keep their places */
+  @media (max-width: 520px) and (orientation: portrait) {
+    :is([data-mode="cur"], [data-mode="con"]) .display { max-height: 130px; }
+  }
+  @media (max-width: 520px) and (max-height: 700px) and (orientation: portrait) {
+    :is([data-mode="cur"], [data-mode="con"]) .display { max-height: 96px; padding-bottom: 6px; }
+  }
+  @media (max-width: 520px) and (max-height: 600px) and (orientation: portrait) {
+    [data-mode="cur"] #cur, [data-mode="con"] #con { min-height: 0; }
+    :is([data-mode="cur"], [data-mode="con"]) .display { max-height: 76px; }
+    :is([data-mode="cur"], [data-mode="con"]) #prev { height: 0; min-height: 0; overflow: hidden; } /* the lit row says it already */
+    :is([data-mode="cur"], [data-mode="con"]) .keys { gap: 7px; }
+  }
+  @media (max-width: 520px) and (max-height: 530px) and (orientation: portrait) {
+    :is([data-mode="sci"], [data-mode="cur"], [data-mode="con"]) .keys { gap: 6px; }
+    :is([data-mode="sci"], [data-mode="cur"], [data-mode="con"]) .keys .key { aspect-ratio: auto; height: 33px; font-size: 22px; }
+    [data-mode="sci"] .display { min-height: 60px; padding-bottom: 6px; }
+    [data-mode="sci"] #prev { height: 0; min-height: 0; overflow: hidden; }
+    [data-mode="sci"] #preview { font-size: 16px; min-height: 20px; margin-top: 0; }
+    [data-mode="sci"] .tags { top: 0; }
+  }
+  @media (orientation: landscape) and (max-height: 540px) {
+    :is([data-mode="cur"], [data-mode="con"]) .display { max-height: 76px; }
+    :is([data-mode="cur"], [data-mode="con"]) #prev { height: 0; min-height: 0; overflow: hidden; }
+  }
+  /* Narrow and sideways, the digits switch left no room for the mode's name; it's in Settings too */
+  @media (orientation: landscape) and (max-height: 540px) and (max-width: 660px) {
+    :is([data-mode="sci"], [data-mode="cur"], [data-mode="con"]) :is(.digit-pill, .cap-sep) { display: none; }
   }
   @media (orientation: landscape) { [data-mode="cur"] #cur, [data-mode="con"] #con { grid-area: tape; min-height: 0; } }
   /* The trend, in its sheet */
@@ -899,6 +935,10 @@ FORM: Restore the established rounded calculator surface while keeping the recen
   #out-lap dl { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
   #out-lap dd { white-space: normal; }
   #out-lap .big { font-size: clamp(26px, 8vw, 38px); }
+  /* On a narrow phone the label wraps first, then the result, and neither runs off the side */
+  @media (max-width: 374px) { .fin-out dl { grid-template-columns: fit-content(46%) minmax(0, 1fr); } .fin-out dd { white-space: normal; overflow-wrap: break-word; } }
+  /* A small phone on its side has half its width for the boxes: one to a row, so amounts fit */
+  @media (orientation: landscape) and (max-width: 700px) { .row2, .row2.wide2, .row3 { grid-template-columns: minmax(0, 1fr); } }
   .fin-out .bridge-h { margin: 12px 0 0; font-weight: 600; }
   .fin-out .bridge { margin: 6px 0 0; padding-left: 18px; font-size: 14px; }
   .fin-out .bridge li { margin: 3px 0; }
@@ -1811,7 +1851,7 @@ FORM: Restore the established rounded calculator surface while keeping the recen
   // Shown at the foot of Settings. VERSION follows package.json; BUILD goes up with every
   // deploy and must match CACHE in offline.js (calculator-v + BUILD): npm test checks both.
   const VERSION = '3.5.2';
-  const BUILD = 64;
+  const BUILD = 65;
   const MAX_DIGITS = 15;
   const MAX_TOKENS = 120;
   const HIST_KEY = 'calculator-history';
@@ -6438,7 +6478,7 @@ FORM: Restore the established rounded calculator surface while keeping the recen
         const text = Number.isFinite(out) ? fmtRaw(on ? String(out) : o.text(out, c)) : '—';
         row.classList.toggle('on', on);
         checkRadio(amt, on);
-        amt.children[0].textContent = text;
+        amt.children[0].textContent = text; amt.classList.toggle('long', text.length > 8); amt.classList.toggle('longer', text.length > 11);
         amt.children[1].textContent = on ? 'Typing here' : o.rate(st.active, c);
         amt.setAttribute('aria-label', `${o.name(c)}, ${text === '—' ? 'no amount' : text}`);
       });
