@@ -13,7 +13,7 @@ Add each change under **Unreleased** as you make it. When you release, rename th
 ## [Unreleased]
 
 ### Added
-- **Length mode**, after Currency. Up to 8 units in a list, each with its own drop-down: type a length or a sum into any of them and the others follow each key. It has mm, cm, metre, km, inch, foot, gaj (yard), mile, nautical mile, hath, link and chain, and always gives feet and inches too. It works offline.
+- **Convert mode**, after Currency. A drop-down chooses what to convert: length, area, weight, temperature, volume, speed, time, data, fuel, power, energy, pressure, angle or force. Each shows up to 8 units at once, each with its own drop-down: type an amount or a sum into any of them and the others follow each key. It has gaj, hath, chain, decimal, bigha, quintal and tola beside the usual units, says lengths in feet and inches, and works offline.
 
 ## [3.4.1] - 2026-12-27
 

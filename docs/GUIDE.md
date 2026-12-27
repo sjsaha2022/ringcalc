@@ -13,7 +13,7 @@ ringcalc is a calculator for everyday sums, loans and land. It speaks English an
 - [Use scientific keys](#use-scientific-keys)
 - [Draw a graph](#draw-a-graph)
 - [Convert currencies](#convert-currencies)
-- [Convert lengths](#convert-lengths)
+- [Convert units](#convert-units)
 - [Work out a loan](#work-out-a-loan)
 - [Turn a value instead of typing it](#turn-a-value-instead-of-typing-it)
 - [Convert land, weight and yield](#convert-land-weight-and-yield)
@@ -43,7 +43,7 @@ Everything starts from the bar at the top.
 | | |
 |---|---|
 | **History** (clock, left) | Your last 30 sums. Tap one to use its answer again. |
-| **Mode** (middle) | Basic, Scientific, Graph, Currency, Length, Finance, Agri or Appraise. |
+| **Mode** (middle) | Basic, Scientific, Graph, Currency, Convert, Finance, Agri or Appraise. |
 | **123 · १२३** (beside Mode) | Western digits or your language's own. |
 | **Settings** (gear, right) | Theme, language and how numbers look. |
 
@@ -118,13 +118,22 @@ Choose **Currency** from the Mode menu. Type an amount, or a sum such as 250 × 
 
 **They are mid-market rates.** A bank, card or money changer adds its own margin and charges, so you'll pay more or get less. Don't quote them to a customer or use them to book a deal.
 
-## Convert lengths
+## Convert units
 
-Choose **Length** from the Mode menu. It works like Currency: type a length, or a sum such as 12 + 7.5, and every unit in the list follows.
+Choose **Convert** from the Mode menu, then what to convert from the drop-down at the top left: **length, area, weight, temperature, volume, speed, time, data, fuel, power, energy, pressure, angle** or **force**. Each remembers its own units and amount.
 
-- **Convert the other way.** Tap any other amount and type there.
+Type an amount, or a sum such as 12 + 7.5, and every unit in the list follows.
+
+- **Convert the other way.** Tap any other amount and type there. For a temperature below zero, use **±**.
 - **Change the units.** Each unit is a drop-down. **+ Add** puts in more (up to 8), and **×** removes one.
-- **Feet and inches** are always shown under the list, so 1.75 m is also 5 ft 8.9 in.
+- **Mixed units** are shown beside the drop-down: 1.75 m is 5 ft 8.9 in, and 90 minutes is 1 h 30 min.
+
+**Check these before you rely on them:**
+
+- **Bigha, katha and chatak** are West Bengal's. For other states, or your own area's size, use [Agri](#convert-land-weight-and-yield).
+- **Horsepower** comes in two sizes: hp is 745.7 W, and metric hp (PS) is 735.5 W. A brochure may mean either.
+- **A year** is 365 days and a month a twelfth of it. For interest between two dates, use Finance.
+- **Data:** 1 KB is 1,000 bytes and 1 KiB is 1,024. Some computers write KB for both.
 
 A hath is taken as 18 inches and a chain as 66 feet, or 100 links. Some places use others, such as a 33-foot chain, so check which one your land record or surveyor means.
 
