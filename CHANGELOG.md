@@ -12,6 +12,8 @@ Add each change under **Unreleased** as you make it. When you release, rename th
 
 ## [Unreleased]
 
+## [3.3.1] - 2026-12-27
+
 ### Fixed
 - Graph: typing a polar curve that starts with a number, such as 2 sin(3θ), no longer stops with an error, a wrong line under the sum and the last keys not saved.
 - Loan charts: after finding a tenure, **By tenure** and **By rate** now mark the EMI you typed as this loan. Before, they showed the slightly smaller EMI for the rounded-up tenure (₹14,971.86 for an EMI of ₹15,000).
