@@ -2016,3 +2016,178 @@ describe('graph: equations, polar curves and sliders', () => {
     assert.equal(st.fns[0].length, 3); assert.equal(st.fns[1].length, 0);
   });
 });
+
+describe('graph mode, with time passing between keys and fingers on the glass', () => {
+  const X = 'const:x', Y = 'const:y', T = 'const:θ';
+  const graph = (opt = {}) => { const c = makeCalc(opt); c.raw.setMode('grf'); return c.wait(); };
+  const slowly = (c, ks) => { ks.forEach(k => c.keys(k).wait()); return c; };
+  const types = c => JSON.parse(c.storage.get('calculator-graph')).fns[0].map(t => t.v || t.fn || t.t).join(' ');
+
+  test('a polar curve typed after a number: no error, the right words, every key saved', () => {
+    const c = slowly(graph(), ['2', 'fn:sin', '3', T, ')']);
+    assert.match(c.preview, /^polar, θ from 0 to 360° · through the origin .* · farthest r = 2 at θ = 30°$/);
+    assert.equal(types(c), '2 sin 3 θ )');
+  });
+  test('changing a curve from one kind to another at any speed never stops with an error', () => {
+    const kinds = [[X, 'post:²'], [Y, 'rel', X], ['2', T], ['5']];
+    for (const a of kinds) for (const b of kinds) {
+      const c = slowly(graph(), a);
+      c.keys('clear', ...b);
+      assert.doesNotMatch(c.preview, /NaN|undefined/);
+      c.wait();
+      assert.notEqual(c.preview, '');
+    }
+  });
+  test('the line under the sum never describes the curve as it was before the last key', () => {
+    const c = slowly(graph(), ['2']);
+    assert.equal(c.preview, 'a level line at 2');
+    c.keys('5');
+    assert.equal(c.preview, '');
+    assert.equal(c.wait().preview, 'a level line at 25');
+  });
+  test('going back to a curve before its points were worked out still works them out', () => {
+    const c = slowly(graph(), ['2']);
+    c.keys('5', 'back').wait();
+    assert.equal(c.preview, 'a level line at 2');
+  });
+
+  const finger = (c, type, id, x, y = 200) => c.send('gCanvas', type, { pointerId: id, clientX: x, clientY: y });
+  const pinched = () => {
+    const c = slowly(graph(), [X]), start = c.raw.graph.state().view.ux;
+    finger(c, 'pointerdown', 1, 280); finger(c, 'pointerdown', 2, 320);
+    finger(c, 'pointermove', 1, 200); finger(c, 'pointermove', 2, 400);
+    const v = c.raw.graph.state().view;
+    assert.ok(Math.abs(start / v.ux - 5) < 1e-9);
+    return { c, v };
+  };
+  test('either finger can lift first after a pinch: the zoom stays, and the other drags from there', () => {
+    for (const [up, stays, x] of [[2, 1, 200], [1, 2, 400]]) {
+      const { c, v } = pinched();
+      finger(c, 'pointerup', up, up === 2 ? 400 : 200);
+      finger(c, 'pointermove', stays, x - 10);
+      const w = c.raw.graph.state().view;
+      assert.equal(w.ux, v.ux);
+      assert.ok(Math.abs(w.cx - (v.cx + 10 * v.ux)) < 1e-9);
+      finger(c, 'pointerup', stays, x - 10);
+      assert.equal(c.raw.graph.state().view.ux, v.ux);
+    }
+  });
+  test('a finger put back after a pinch starts a new pinch from the view as it is', () => {
+    const { c, v } = pinched();
+    finger(c, 'pointerup', 2, 400); finger(c, 'pointerdown', 2, 300); finger(c, 'pointermove', 2, 400);
+    assert.ok(Math.abs(c.raw.graph.state().view.ux - v.ux / 2) < 1e-12);
+  });
+
+  test('a past answer goes into the curve as Ans does; the curve is kept, and so are the others', () => {
+    const c = makeCalc(); c.type('12×3=');
+    c.raw.setMode('grf'); c.keys(X, '+');
+    c.el('histBtn').click();
+    c.el('histList').children[0].children[0].click();
+    assert.equal(c.display, 'x + 36');
+    assert.equal(c.state.justEvaluated, false);
+    c.el('gFns').children[1].click();
+    c.keys(X); c.el('gFns').children[0].click(); c.keys('+', '1');
+    assert.equal(c.display, 'x + 36 + 1');
+    c.raw.setMode('basic');
+    assert.equal(c.display, '36');
+  });
+
+  test('after a click on the graph + − 0 = type; reached with Tab, they zoom and reset', () => {
+    const c = slowly(graph(), [X]);
+    c.pointAt('gCanvas');
+    const before = c.raw.graph.state().view;
+    ['+', '-', '0', '=', 'Enter'].forEach(key => assert.equal(c.send('gCanvas', 'keydown', { key }), false, key));
+    assert.deepEqual(c.raw.graph.state().view, before);
+    assert.equal(c.send('gCanvas', 'keydown', { key: 'ArrowLeft' }), true); // arrows type nothing, so they still move it
+    c.keydown('Tab');
+    const ux = c.raw.graph.state().view.ux;
+    assert.equal(c.send('gCanvas', 'keydown', { key: '+' }), true);
+    assert.ok(c.raw.graph.state().view.ux < ux);
+  });
+
+  test("leaving Graph mode ends a slider's sweep, and one press starts it again", () => {
+    const c = graph({ frames: true }); c.keys('const:a', X).wait();
+    const a = () => c.raw.graph.state().params.a.v, play = () => c.el('gParams').children[0].children[3].click();
+    play(); c.frame(100).frame(100);
+    assert.notEqual(a(), 1);
+    c.raw.setMode('basic'); const kept = a(); c.frame(500);
+    assert.equal(a(), kept);
+    assert.equal(kept, Math.round(kept * 10) / 10); // ends on a value that reads cleanly
+    c.raw.setMode('grf'); play(); c.frame(300).frame(300);
+    assert.notEqual(a(), kept);
+  });
+
+  // An equation typed key by key: its line under the sum, and the points drawn
+  const eq = ks => {
+    const c = slowly(graph(), ks), g = c.raw.graph;
+    const { lines } = g.implicit(g.fn(g.state().fns[0]), { x0: -10, x1: 10, y0: -6.7, y1: 6.63 }, 600, 400);
+    const pts = []; for (let k = 0; k < lines.length; k += 2) pts.push([lines[k], lines[k + 1]]);
+    return { c, pts };
+  };
+  test('(x − y)² = 0 is the line y = x, though the two sides never cross', () => {
+    for (const lead of [[], ['0', '-']]) {
+      const { c, pts } = eq([...lead, '(', X, '-', Y, ')', 'post:²', 'rel', '0']);
+      assert.ok(pts.length > 100);
+      pts.forEach(([x, y]) => assert.ok(Math.abs(x - y) < 1e-3, `${x}, ${y}`));
+      assert.ok(Math.min(...pts.map(p => p[1])) < -6.6 && Math.max(...pts.map(p => p[1])) > 6.5);
+      assert.equal(c.preview, 'the x-axis at 0 · the y-axis at 0');
+    }
+  });
+  test('(x² + y² − 25)² = 0 and ∛(x² + y² − 25) = 0 are the whole circle', () => {
+    const circle = [X, 'post:²', '+', Y, 'post:²', '-', '2', '5', ')'];
+    for (const ks of [['(', ...circle, 'post:²', 'rel', '0'], ['fn:cbrt', ...circle, 'rel', '0']]) {
+      const { c, pts } = eq(ks);
+      // Within a pixel of the circle, and in every 5° of it
+      pts.forEach(([x, y]) => assert.ok(Math.abs(Math.hypot(x, y) - 5) < 0.034, `${x}, ${y}`));
+      assert.equal(new Set(pts.map(([x, y]) => Math.floor((Math.atan2(y, x) + Math.PI) / (Math.PI / 36)) % 72)).size, 72);
+      assert.equal(c.preview, 'the x-axis at −5 and 5 · the y-axis at −5 and 5');
+    }
+  });
+  test('coming close to 0 is not touching it, and a break is still not drawn', () => {
+    assert.equal(eq(['(', X, '-', Y, ')', 'post:²', '+', '.', '0', '1', 'rel', '0']).pts.length, 0);
+    const near = eq([X, 'post:²', '+', ...'.000000001', 'rel', '0']); // x² + 0.000000001 = 0 has no points
+    assert.equal(near.pts.length, 0); assert.equal(near.c.preview, 'no points in view');
+    const { pts } = eq([Y, 'rel', '1', '÷', X]);
+    pts.forEach(([x, y]) => assert.ok(Math.abs(x * y - 1) < 0.05, `${x}, ${y}`));
+  });
+  test('touching without crossing is found however it is written', () => {
+    const forms = [[X, 'post:²', '-', '2', X, Y, '+', Y, 'post:²', 'rel', '0'], ['fn:sqrt', '(', X, '-', Y, ')', 'post:²', ')', 'rel', '0']];
+    for (const ks of forms) { const { pts } = eq(ks); assert.ok(pts.length > 100); pts.forEach(([x, y]) => assert.ok(Math.abs(x - y) < 1e-3, `${x}, ${y}`)); }
+  });
+  test('a curve that is level along the grid is not searched all the way across', () => {
+    const c = slowly(graph(), [X, 'post:²', 'rel', '0']), g = c.raw.graph;
+    const { evals } = g.implicit(g.fn(g.state().fns[0]), { x0: -10, x1: 10, y0: -6.7, y1: 6.63 }, 600, 400);
+    assert.ok(evals < 20000, String(evals));
+  });
+  test('xy = 0 runs along both axes, x² = 0 along one', () => {
+    assert.equal(eq([X, Y, 'rel', '0']).c.preview, 'runs along the x-axis and the y-axis');
+    const { c, pts } = eq([X, 'post:²', 'rel', '0']);
+    assert.equal(c.preview, 'runs along the y-axis · the x-axis at 0');
+    assert.ok(pts.length > 50 && pts.every(([x]) => Math.abs(x) < 1e-3));
+  });
+});
+
+describe('loan charts after finding a tenure', () => {
+  const F = makeCalc().raw.fin;
+  const chart = (view, P, R, E, every = 1) => {
+    const r = F.compute('emi', { P: String(P), R: String(R), E: String(E), N: '' }, { find: 'tenure', every }), x = r.chart;
+    return { r, d: F.chartData(view, x.P, x.R, x.E, x.k, x.p, x.schedule) };
+  };
+  const plain = s => s.replace(/[\u200e\u200f]/g, '');
+  test('this loan is the EMI that was typed, with the interest in the answer', () => {
+    for (const [P, R, E, every] of [[1000000, 10, 15000], [500000, 12, 40000], [100000, 0, 9000], [1000000, 9, 60000, 3]]) for (const view of ['tenure', 'rate']) {
+      const { r, d } = chart(view, P, R, E, every), i = d.mark.i;
+      assert.equal(d.series[0].ys[i], E);
+      const interest = r.rows.find(([k]) => k === 'Total interest')[1];
+      assert.equal(d.tip(i)[2][1], interest);
+      assert.match(plain(d.summary), new RegExp(`^₹ ${E.toFixed(2).replace(/\B(?=(\d{3})+(?!\d))/g, ',')} a `));
+    }
+  });
+  test('it sits on the curve: more time or a lower rate is always a smaller EMI', () => {
+    for (const [P, R, E] of [[1000000, 10, 15000], [500000, 12, 40000]]) {
+      const t = chart('tenure', P, R, E).d, q = chart('rate', P, R, E).d;
+      t.xs.forEach((x, j) => { if (j) { assert.ok(x > t.xs[j - 1]); assert.ok(t.series[0].ys[j] < t.series[0].ys[j - 1]); } });
+      q.xs.forEach((x, j) => { if (j) assert.ok(q.series[0].ys[j] > q.series[0].ys[j - 1]); });
+    }
+  });
+});
