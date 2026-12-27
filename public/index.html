@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <!-- Content Security Policy: only this page's own scripts and styles may run. Written by tools/csp.mjs (npm run csp) -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-Yc99JagmFP5r+ktDWrYvDq5rgbq1x3Mqi1durwrPSHw=' 'sha256-QmqzzGcg0j8Hs1wIPzebxt5DUW2xDmWjh4NZNSajDiU='; style-src 'sha256-5eH2pgNZprKK+fWpr4QbdnQPD1RVvgo+SbvWbTOq+es='; img-src 'self' data:; font-src 'self'; connect-src 'self' https://open.er-api.com https://cdn.jsdelivr.net https://api.frankfurter.dev; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-Yc99JagmFP5r+ktDWrYvDq5rgbq1x3Mqi1durwrPSHw=' 'sha256-TBGXUaG/NwjdRnu6PH43pBtG7G3axotIYhk9egXMjVE='; style-src 'sha256-5eH2pgNZprKK+fWpr4QbdnQPD1RVvgo+SbvWbTOq+es='; img-src 'self' data:; font-src 'self'; connect-src 'self' https://open.er-api.com https://cdn.jsdelivr.net https://api.frankfurter.dev; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
 <title>ringcalc</title>
 <!--
 THESIS: A tactile, native-feeling calculator that makes precise work feel effortless.
@@ -1734,7 +1734,7 @@ FORM: Restore the established rounded calculator surface while keeping the recen
 (() => {
   // Shown at the foot of Settings. VERSION follows package.json; BUILD goes up with every
   // deploy and must match CACHE in offline.js (calculator-v + BUILD): npm test checks both.
-  const VERSION = '3.4.1';
+  const VERSION = '3.5.0';
   const BUILD = 62;
   const MAX_DIGITS = 15;
   const MAX_TOKENS = 120;
