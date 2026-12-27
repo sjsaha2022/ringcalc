@@ -12,6 +12,9 @@ Add each change under **Unreleased** as you make it. When you release, rename th
 
 ## [Unreleased]
 
+### Fixed
+- Graph: on small phones held upright, the a, b and c sliders no longer cover the sum. The sliders scroll when there isn't room for them all, a new one comes into view by itself, and the curves' names sit in a row when the graph is short.
+
 ## [3.5.1] - 2026-12-27
 
 ### Fixed
