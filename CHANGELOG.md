@@ -12,6 +12,8 @@ Add each change under **Unreleased** as you make it. When you release, rename th
 
 ## [Unreleased]
 
+## [3.5.1] - 2026-12-27
+
 ### Fixed
 - Graph: on a phone turned sideways, the graph no longer sits under the sum and the scientific keys. It has the left side to itself, with the sum and both sets of keys on the right.
 - Graph: on a phone held upright, the bottom row of keys (0, the decimal point and =) is no longer pushed off the screen.
