@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <!-- Content Security Policy: only this page's own scripts and styles may run. Written by tools/csp.mjs (npm run csp) -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-jK9mXy2DdAWU4G4olSyYiTKquwHAq8jVUdx1eCT5niM=' 'sha256-mnTrDVnCgMGVIMjPzBqLueq9DaTeORSjMrNH6/7pbU4='; style-src 'sha256-JA8tk9Lowsucf3vS2wYnynHEsmFmorphfIY6d3E5wzI='; img-src 'self' data:; font-src 'self'; connect-src 'self'; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-vMlaR1unrHRQiQfudCuILhQG91S7Vl5ToJ3aXBbq7tY=' 'sha256-GdNNxeMxZXfB0c4F4orwa5Hlx2Olk1icpZWAs7K6vAM='; style-src 'sha256-4FxecDEnpfyPCrsJ1op+XZPI0W4gmVxnwm4XrAzS0UM='; img-src 'self' data:; font-src 'self'; connect-src 'self' https://open.er-api.com https://cdn.jsdelivr.net https://api.frankfurter.dev; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
 <title>ringcalc</title>
 <!--
 THESIS: A tactile, native-feeling calculator that makes precise work feel effortless.
@@ -43,7 +43,7 @@ FORM: Restore the established rounded calculator surface while keeping the recen
 <script>
   // Apply the saved theme and mode before the page paints, so neither flashes the default
   try { const t = localStorage.getItem('calculator-theme'); if (t) document.documentElement.dataset.theme = t; } catch (e) {}
-  try { const m = JSON.parse(localStorage.getItem('calculator-mode')); const d = document.documentElement; d.dataset.mode = m && ['sci', 'grf', 'fin', 'land', 'apr'].includes(m.mode) ? m.mode : 'basic'; d.toggleAttribute('data-sci', d.dataset.mode === 'sci' || d.dataset.mode === 'grf'); } catch (e) {}
+  try { const m = JSON.parse(localStorage.getItem('calculator-mode')); const d = document.documentElement; d.dataset.mode = m && ['sci', 'grf', 'cur', 'fin', 'land', 'apr'].includes(m.mode) ? m.mode : 'basic'; d.toggleAttribute('data-sci', d.dataset.mode === 'sci' || d.dataset.mode === 'grf'); } catch (e) {}
 </script>
 <link rel="preload" href="fonts/inter-latin.woff2" as="font" type="font/woff2" crossorigin>
 <style>
@@ -549,6 +549,63 @@ FORM: Restore the established rounded calculator surface while keeping the recen
   @media (orientation: landscape) and (min-height: 541px) and (pointer: fine) {
     .keys, [data-sci] .keys { --kcap: 128px; }
   }
+
+  /* ================= Currency mode ================= */
+  /* A list of currencies where the tape goes; the display and keypad type into the chosen one */
+  .cur { display: none; min-height: 0; }
+  [data-mode="cur"] .cur { display: flex; flex-direction: column; gap: 6px; flex: 1 1 0; min-height: 150px; margin: 4px 0 6px; font-family: var(--sys); }
+  [data-mode="cur"] .tape { display: none !important; }
+  [data-mode="cur"] .display { flex: 0 0 auto; min-height: 0; padding-bottom: 8px; }
+  [data-mode="cur"] #prev { font-size: 16px; min-height: 20px; }
+  [data-mode="cur"] #preview { font-size: 16px; min-height: 22px; margin-top: 2px; }
+  .cur-list { flex: 0 1 auto; min-height: 0; overflow-y: auto; overscroll-behavior: contain; display: grid; gap: 6px; padding: 3px; }
+  .cur-row { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.35fr) auto; align-items: stretch; min-height: 50px; border-radius: 16px; background: var(--fill); }
+  .cur-row.on { box-shadow: 0 0 0 2px var(--accent); }
+  /* The code and name, with the real list of currencies lying invisibly on top */
+  .cur-pick { position: relative; display: grid; align-content: center; padding: 6px 4px 6px 14px; min-width: 0; border-radius: 16px; }
+  .cur-pick select { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; font-size: 16px; }
+  .cur-pick:focus-within { outline: 2px solid var(--op); outline-offset: -2px; }
+  .cur-pick b { font-size: 16px; font-weight: 600; color: var(--ink); }
+  .cur-pick b::after { content: ""; display: inline-block; width: 6px; height: 6px; margin: 0 0 3px 7px; border: solid var(--muted); border-width: 0 1.5px 1.5px 0; transform: rotate(45deg); }
+  .cur-pick small { font-size: 12px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .cur-amt { display: grid; align-content: center; justify-items: end; padding: 6px 12px 6px 4px; min-width: 0; border: 0; border-radius: 16px; background: none; color: var(--ink); cursor: pointer; font-family: var(--sys); font-variant-numeric: tabular-nums; }
+  .cur-amt span, .cur-amt small { max-width: 100%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .cur-amt span { font-size: 20px; font-weight: 500; }
+  .cur-row.on .cur-amt span { color: var(--accent); }
+  .cur-amt small { font-size: 12px; color: var(--muted); }
+  .cur-x { width: 40px; border: 0; border-radius: 16px; background: none; color: var(--muted); font-size: 20px; cursor: pointer; }
+  .cur-amt:focus-visible, .cur-x:focus-visible, .cur-tool:focus-visible, .cur-foot a:focus-visible { outline: 2px solid var(--op); outline-offset: -2px; }
+  .cur-foot { display: flex; align-items: center; gap: 6px; flex-shrink: 0; }
+  .cur-foot p { flex: 1; min-width: 0; margin: 0 0 0 6px; font-size: 12px; line-height: 1.35; color: var(--muted); }
+  .cur-foot p.old { color: var(--ink); font-weight: 600; }
+  .cur-foot a { color: inherit; }
+  .cur-tool { position: relative; height: 40px; min-width: 40px; padding: 0 12px; display: inline-flex; align-items: center; border: 0; border-radius: 20px; background: var(--fill); color: var(--accent); font: 600 13px var(--sys); cursor: pointer; }
+  .cur-tool[hidden] { display: none; }
+  .cur-tool:focus-within { outline: 2px solid var(--op); }
+  .cur-tool:disabled { opacity: .5; }
+  .cur-tool svg { width: 18px; height: 18px; }
+  .cur-tool select { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; font-size: 16px; }
+  @media (max-width: 520px) and (orientation: portrait) {
+    [data-mode="cur"] .keys { gap: 10px; }
+    [data-mode="cur"] .keys .key { aspect-ratio: auto; height: clamp(40px, 7vh, 62px); font-size: 28px; }
+    [data-mode="cur"] .keys .key.fn { font-size: 22px; }
+    [data-mode="cur"] .keys .key.op, [data-mode="cur"] .keys .key.eq { font-size: 32px; }
+    [data-mode="cur"] .keys .key.zero { padding-left: calc((100% - 10px) / 4 - .3em); }
+  }
+  @media (orientation: landscape) { [data-mode="cur"] .cur { grid-area: tape; min-height: 0; } }
+  /* The trend, in its sheet */
+  .cur-plot { position: relative; margin: 10px 0 4px; touch-action: pan-y; cursor: crosshair; border-radius: 10px; }
+  .cur-plot:focus-visible { outline: 2px solid var(--op); outline-offset: 2px; }
+  .cur-plot svg { display: block; width: 100%; height: 190px; overflow: visible; }
+  .cur-plot .ln { fill: none; stroke: var(--g1); stroke-width: 2.5; stroke-linejoin: round; vector-effect: non-scaling-stroke; }
+  .cur-plot .ar { fill: var(--g1); opacity: .16; }
+  .cur-plot .at { stroke: var(--ink); stroke-width: 1; opacity: .5; vector-effect: non-scaling-stroke; }
+  .cur-ends { display: flex; justify-content: space-between; font-size: 12px; color: var(--muted); }
+  .cur-read { margin: 12px 0 0; font: 600 20px var(--sys); font-variant-numeric: tabular-nums; color: var(--ink); }
+  .cur-say { margin: 10px 0 0; font-size: 14px; line-height: 1.5; color: var(--ink); }
+  .cur-src { margin: 8px 0 0; font-size: 12px; color: var(--muted); }
+  #curTrend { background: var(--shell); } /* solid: the sum showing through made the chart hard to read */
+  #curTrend .chips { margin-top: 8px; }
 
   /* ================= Graph mode ================= */
   /* The graph takes the room the tape of recent sums has elsewhere: above the sum on a phone,
@@ -1071,6 +1128,7 @@ FORM: Restore the established rounded calculator surface while keeping the recen
               <option value="basic">Basic</option>
               <option value="sci">Scientific</option>
               <option value="grf">Graph</option>
+              <option value="cur">Currency</option>
               <option value="fin">Finance</option>
               <option value="land">Agri</option>
               <option value="apr" lang="en">Appraise</option>
@@ -1105,6 +1163,15 @@ FORM: Restore the established rounded calculator surface while keeping the recen
         </div>
         <div class="g-params" id="gParams" role="group" aria-label="Sliders" hidden></div>
         <div class="sr" id="gLive" aria-live="polite"></div>
+      </section>
+      <section class="cur" id="cur" aria-label="Currency" lang="en" dir="ltr" inert>
+        <div class="cur-list" id="curList" role="radiogroup" aria-label="Currency to type into"></div>
+        <div class="cur-foot">
+          <p id="curStatus" aria-live="polite"></p>
+          <label class="cur-tool" id="curAddBox"><span aria-hidden="true">+ Add</span><select id="curAdd" aria-label="Add a currency"></select></label>
+          <button type="button" class="cur-tool" id="curTrendBtn" aria-label="Trend: how the rate has moved" title="Trend"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 17l5-6 4 3 7-8M15 6h5v5"/></svg></button>
+          <button type="button" class="cur-tool" id="curRefresh" aria-label="Get the latest rates" title="Get the latest rates"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.4-5.7L20 8.5M20 4v4.5h-4.5"/></svg></button>
+        </div>
       </section>
       <div class="display" id="display" title="Swipe sideways to delete · click to copy">
         <div class="tags" aria-hidden="true">
@@ -1591,6 +1658,16 @@ FORM: Restore the established rounded calculator surface while keeping the recen
   <div class="sheet-body"><table class="g-table" id="gTableBody"></table></div>
 </section>
 
+<section class="sheet" id="curTrend" role="dialog" aria-modal="true" aria-labelledby="curTrendTitle" lang="en" dir="ltr" hidden>
+  <div class="grabber" aria-hidden="true"></div>
+  <header class="sheet-head">
+    <span></span>
+    <h2 id="curTrendTitle">Trend</h2>
+    <button class="textbtn strong" id="curTrendClose">Done</button>
+  </header>
+  <div class="sheet-body" id="curTrendBody"></div>
+</section>
+
 <section class="sheet" id="themeView" role="dialog" aria-modal="true" aria-labelledby="themeTitle" hidden>
   <div class="grabber" aria-hidden="true"></div>
   <header class="sheet-head">
@@ -1646,8 +1723,8 @@ FORM: Restore the established rounded calculator surface while keeping the recen
 (() => {
   // Shown at the foot of Settings. VERSION follows package.json; BUILD goes up with every
   // deploy and must match CACHE in offline.js (calculator-v + BUILD): npm test checks both.
-  const VERSION = '3.3.1';
-  const BUILD = 59;
+  const VERSION = '3.4.0';
+  const BUILD = 60;
   const MAX_DIGITS = 15;
   const MAX_TOKENS = 120;
   const HIST_KEY = 'calculator-history';
@@ -1738,18 +1815,18 @@ FORM: Restore the established rounded calculator surface while keeping the recen
   const SCRIPT_LANG = { deva: 'hi', beng: 'bn', gujr: 'gu', telu: 'te', guru: 'pa', knda: 'kn', orya: 'or', mlym: 'ml', taml: 'ta', arabext: 'ur' };
   // The mode names (Basic, Scientific, Finance, Agri) in each language
   const MODE_NAMES = {
-    hi: ['सामान्य', 'वैज्ञानिक', 'ग्राफ़', 'वित्तीय', 'कृषि', 'मूल्यांकन'],
-    bn: ['সাধারণ', 'বৈজ্ঞানিক', 'গ্রাফ', 'আর্থিক', 'কৃষি', 'মূল্যায়ন'],
-    mr: ['साधा', 'शास्त्रीय', 'आलेख', 'आर्थिक', 'कृषी', 'मूल्यमापन'],
-    te: ['సాధారణ', 'శాస్త్రీయ', 'గ్రాఫ్', 'ఆర్థిక', 'వ్యవసాయం', 'మూల్యాంకనం'],
-    ta: ['அடிப்படை', 'அறிவியல்', 'வரைபடம்', 'நிதி', 'வேளாண்மை', 'மதிப்பீடு'],
-    gu: ['સામાન્ય', 'વૈજ્ઞાનિક', 'આલેખ', 'નાણાકીય', 'કૃષિ', 'મૂલ્યાંકન'],
-    ur: ['بنیادی', 'سائنسی', 'گراف', 'مالیاتی', 'زراعت', 'تشخیص'],
-    kn: ['ಸಾಮಾನ್ಯ', 'ವೈಜ್ಞಾನಿಕ', 'ಗ್ರಾಫ್', 'ಆರ್ಥಿಕ', 'ಕೃಷಿ', 'ಮೌಲ್ಯಮಾಪನ'],
-    or: ['ସାଧାରଣ', 'ବୈଜ୍ଞାନିକ', 'ଗ୍ରାଫ୍', 'ଆର୍ଥିକ', 'କୃଷି', 'ମୂଲ୍ୟାଙ୍କନ'],
-    ml: ['സാധారణ', 'ശാസ്ത്രീയ', 'ഗ്രാഫ്', 'സാമ്പത്തിക', 'കൃഷി', 'വിലയിരുത്തൽ'],
-    pa: ['ਸਧਾਰਨ', 'ਵਿਗਿਆਨਕ', 'ਗ੍ਰਾਫ਼', 'ਵਿੱਤੀ', 'ਖੇਤੀ', 'ਮੁਲਾਂਕਣ'],
-    as: ['সাধাৰণ', 'বৈজ্ঞানিক', 'গ্ৰাফ', 'বিত্তীয়', 'কৃষি', 'মূল্যায়ন'],
+    hi: ['सामान्य', 'वैज्ञानिक', 'ग्राफ़', 'मुद्रा', 'वित्तीय', 'कृषि', 'मूल्यांकन'],
+    bn: ['সাধারণ', 'বৈজ্ঞানিক', 'গ্রাফ', 'মুদ্রা', 'আর্থিক', 'কৃষি', 'মূল্যায়ন'],
+    mr: ['साधा', 'शास्त्रीय', 'आलेख', 'चलन', 'आर्थिक', 'कृषी', 'मूल्यमापन'],
+    te: ['సాధారణ', 'శాస్త్రీయ', 'గ్రాఫ్', 'కరెన్సీ', 'ఆర్థిక', 'వ్యవసాయం', 'మూల్యాంకనం'],
+    ta: ['அடிப்படை', 'அறிவியல்', 'வரைபடம்', 'நாணயம்', 'நிதி', 'வேளாண்மை', 'மதிப்பீடு'],
+    gu: ['સામાન્ય', 'વૈજ્ઞાનિક', 'આલેખ', 'ચલણ', 'નાણાકીય', 'કૃષિ', 'મૂલ્યાંકન'],
+    ur: ['بنیادی', 'سائنسی', 'گراف', 'کرنسی', 'مالیاتی', 'زراعت', 'تشخیص'],
+    kn: ['ಸಾಮಾನ್ಯ', 'ವೈಜ್ಞಾನಿಕ', 'ಗ್ರಾಫ್', 'ಕರೆನ್ಸಿ', 'ಆರ್ಥಿಕ', 'ಕೃಷಿ', 'ಮೌಲ್ಯಮಾಪನ'],
+    or: ['ସାଧାରଣ', 'ବୈଜ୍ଞାନିକ', 'ଗ୍ରାଫ୍', 'ମୁଦ୍ରା', 'ଆର୍ଥିକ', 'କୃଷି', 'ମୂଲ୍ୟାଙ୍କନ'],
+    ml: ['സാധారణ', 'ശാസ്ത്രീയ', 'ഗ്രാഫ്', 'കറൻസി', 'സാമ്പത്തിക', 'കൃഷി', 'വിലയിരുത്തൽ'],
+    pa: ['ਸਧਾਰਨ', 'ਵਿਗਿਆਨਕ', 'ਗ੍ਰਾਫ਼', 'ਮੁਦਰਾ', 'ਵਿੱਤੀ', 'ਖੇਤੀ', 'ਮੁਲਾਂਕਣ'],
+    as: ['সাধাৰণ', 'বৈজ্ঞানিক', 'গ্ৰাফ', 'মুদ্ৰা', 'বিত্তীয়', 'কৃষি', 'মূল্যায়ন'],
   };
   NUMERALS.forEach(n => {
     n.digits = n.digits ? [...n.digits] : Array.from({ length: 10 }, (_, d) => String.fromCodePoint(n.zero + d));
@@ -1796,6 +1873,8 @@ FORM: Restore the established rounded calculator surface while keeping the recen
   // own sum waits in calcSaved.
   let graph = { fns: [[], [], []], active: 0, view: null };
   let tokensOwner = 'calc', calcSaved = null;
+  // Currency mode's list, the one typed into and what's typed. fresh: the next digit starts again
+  let cur = { list: ['USD', 'INR', 'EUR', 'GBP', 'AED'], active: 'USD', tokens: [{ t: 'num', v: '1' }], fresh: true };
 
   const BASIC_OPS = ['+', '-', '×', '÷'];
   const num = v => ({ t: 'num', v });
@@ -2196,7 +2275,7 @@ FORM: Restore the established rounded calculator surface while keeping the recen
   const tooTall = () => prevBox.getBoundingClientRect().top < limitTop(prevEl.getBoundingClientRect());
 
   function fit() {
-    const max = mode === 'grf' ? (TABLET.matches ? 52 : 34) : TABLET.matches ? (mode === 'sci' ? 96 : 120) : mode === 'sci' ? 60 : window.innerHeight < 700 ? 60 : 76;
+    const max = mode === 'grf' ? (TABLET.matches ? 52 : 34) : mode === 'cur' ? (TABLET.matches ? 64 : 38) : TABLET.matches ? (mode === 'sci' ? 96 : 120) : mode === 'sci' ? 60 : window.innerHeight < 700 ? 60 : 76;
     exprEl.classList.remove('wrap', 'cut');
     const fits = size => { exprEl.style.fontSize = size + 'px'; return !tooWide() && !tooTall(); };
     // The largest even size from 30px up that fits, found by halving the range: a handful of
@@ -2221,6 +2300,7 @@ FORM: Restore the established rounded calculator surface while keeping the recen
 
   function render() {
     if (tokensOwner === 'graph') graph.fns[graph.active] = tokens;
+    if (tokensOwner === 'cur') { cur.tokens = tokens; cur.fresh = justEvaluated; }
     let html = tokens.length ? listHTML(tokens) : '0';
     const open = openCount(tokens);
     if (open > 0) html += `<span class="ghost" aria-hidden="true">${')'.repeat(open)}</span>`; // brackets = will close for you
@@ -2262,6 +2342,8 @@ FORM: Restore the established rounded calculator surface while keeping the recen
     previewEl.lang = previewEl.classList.contains('err') || previewEl.classList.contains('roman') ? ''
       : previewEl.classList.contains('amount') ? (amountLang() === 'en' ? 'en-IN' : amountLang()) : wordsLang();
     }
+
+    if (mode === 'cur') renderCur();
 
     // M on the display while memory holds a number
     const memTag = $('memTag');
@@ -2569,7 +2651,7 @@ FORM: Restore the established rounded calculator surface while keeping the recen
   }
 
   // ---------- Mode: Basic, Scientific, Finance or Land (kept in this browser) ----------
-  const MODES = ['basic', 'sci', 'grf', 'fin', 'land', 'apr'];
+  const MODES = ['basic', 'sci', 'grf', 'cur', 'fin', 'land', 'apr'];
   try {
     const s = JSON.parse(localStorage.getItem(MODE_KEY));
     if (s) { mode = MODES.includes(s.mode) ? s.mode : 'basic'; angle = s.angle === 'rad' ? 'rad' : 'deg'; }
@@ -2591,16 +2673,15 @@ FORM: Restore the established rounded calculator surface while keeping the recen
 
   function setMode(m) {
     mode = MODES.includes(m) ? m : 'basic';
-    // Graph mode types into its curves: the calculator's sum is put aside until it's left
-    if (mode === 'grf' && tokensOwner !== 'graph') {
-      calcSaved = { tokens, justEvaluated, prevTokens, prevLegacy };
-      tokens = graph.fns[graph.active]; justEvaluated = false; prevTokens = null; prevLegacy = '';
-      tokensOwner = 'graph';
-    } else if (mode !== 'grf' && tokensOwner === 'graph') {
-      stopPlay(); // a sweep ends here, so its button is ready to press again
-      graph.fns[graph.active] = tokens;
-      ({ tokens, justEvaluated, prevTokens, prevLegacy } = calcSaved || { tokens: [], justEvaluated: false, prevTokens: null, prevLegacy: '' });
-      tokensOwner = 'calc';
+    // Graph and Currency type into their own lists: the calculator's sum is put aside meanwhile
+    const owner = mode === 'grf' ? 'graph' : mode === 'cur' ? 'cur' : 'calc';
+    if (owner !== tokensOwner) {
+      if (tokensOwner === 'graph') { stopPlay(); graph.fns[graph.active] = tokens; } // a sweep ends here, so its button is ready to press again
+      else if (tokensOwner === 'cur') { cur.tokens = tokens; cur.fresh = justEvaluated; }
+      else calcSaved = { tokens, justEvaluated, prevTokens, prevLegacy };
+      if (owner === 'calc') ({ tokens, justEvaluated, prevTokens, prevLegacy } = calcSaved || { tokens: [], justEvaluated: false, prevTokens: null, prevLegacy: '' });
+      else { tokens = owner === 'graph' ? graph.fns[graph.active] : cur.tokens; justEvaluated = owner === 'cur' && cur.fresh; prevTokens = null; prevLegacy = ''; }
+      tokensOwner = owner;
     }
     const sci = mode === 'sci' || mode === 'grf'; // Graph mode uses the scientific keys too
     document.documentElement.dataset.mode = mode;
@@ -2608,12 +2689,14 @@ FORM: Restore the established rounded calculator surface while keeping the recen
     $('modeSelect').value = mode;
     $('sciWrap').inert = !sci;
     $('graph').inert = mode !== 'grf';
+    $('cur').inert = mode !== 'cur';
     renderSci();
     render();
     $('finance').inert = mode !== 'fin';
     $('land').inert = mode !== 'land';
     $('appraise').inert = mode !== 'apr';
     saveMode();
+    if (mode === 'cur') loadRates();
     fit(); setTimeout(fit, 400); // again once the panel has finished opening
   }
   $('modeSelect').addEventListener('change', e => { setMode(e.target.value); e.target.blur(); });
@@ -2930,7 +3013,7 @@ FORM: Restore the established rounded calculator surface while keeping the recen
     const own = NUMERALS.find(n => n.id === language.script) || NUMERALS[0];
     $('nativeSub').textContent = `Shows ${own.digits.slice(1, 4).join('')} instead of 123`;
     // The mode names in the language
-    const names = MODE_NAMES[language.id] || ['Basic', 'Scientific', 'Graph', 'Finance', 'Agri'];
+    const names = MODE_NAMES[language.id] || ['Basic', 'Scientific', 'Graph', 'Currency', 'Finance', 'Agri'];
     const lang = MODE_NAMES[language.id] ? language.id : '';
     document.querySelectorAll('#modeSelect option').forEach(o => { const own = names[MODES.indexOf(o.value)]; o.textContent = own || 'Appraise'; o.lang = own ? lang : 'en'; });
     $('modeSelect').lang = lang;
@@ -2938,6 +3021,7 @@ FORM: Restore the established rounded calculator surface while keeping the recen
     render();
     renderFinance(); renderLand(); renderAppraise(); // their numbers follow the digit set, grouping and decimal sign
     if (openSheet === $('histView')) renderHistory();
+    if (openSheet === $('curTrend')) drawTrend();
   }
 
   LANGUAGES.forEach(l => {
@@ -6118,6 +6202,279 @@ FORM: Restore the established rounded calculator surface while keeping the recen
     } else tip.hidden = true;
   }
 
+
+  // ================= Currency: several at once, at the latest daily rates =================
+  // Tap a currency and type, or do a sum: the others follow. The app asks for one whole table of
+  // rates against the US dollar, so no amount, and not even which currencies, leaves the phone.
+  // The last table is kept for when there's no network, and its date is always shown.
+  // Nothing comes with the app: an old built-in rate could be taken for today's.
+  const CUR_KEY = 'calculator-currency', RATES_KEY = 'calculator-rates', HOUR = 3600e3;
+  // Countries' currencies only. A source's list also has metals and crypto, which aren't offered
+  const CUR_CODES = ('AED AFN ALL AMD AOA ARS AUD AWG AZN BAM BBD BDT BHD BIF BMD BND BOB BRL BSD BTN BWP BYN BZD CAD CDF CHF CLP CNY COP CRC CUP CVE CZK '
+    + 'DJF DKK DOP DZD EGP ERN ETB EUR FJD FKP GBP GEL GHS GIP GMD GNF GTQ GYD HKD HNL HTG HUF IDR ILS INR IQD IRR ISK JMD JOD JPY KES KGS KHR KMF KRW KWD KYD KZT '
+    + 'LAK LBP LKR LRD LSL LYD MAD MDL MGA MKD MMK MNT MOP MRU MUR MVR MWK MXN MYR MZN NAD NGN NIO NOK NPR NZD OMR PAB PEN PGK PHP PKR PLN PYG QAR RON RSD RUB RWF '
+    + 'SAR SBD SCR SDG SEK SGD SHP SLE SOS SRD SSP STN SYP SZL THB TJS TMT TND TOP TRY TTD TWD TZS UAH UGX USD UYU UZS VES VND VUV WST XAF XCD XCG XOF XPF YER ZAR ZMW ZWG').split(' ');
+  const CUR_MAX = 8;
+  let rates = null; // { t: when they're from, next: when newer ones are due, src, r: { INR: 88.1, … } per US dollar }
+  let ratesBusy = null, ratesTried = 0, ratesFailed = false;
+
+  // A table fit to use, or null: every rate a positive number, the dollar 1 and the rupee there
+  function goodRates(t, next, src, table) {
+    if (!table || typeof table !== 'object' || !Number.isFinite(t) || t <= 0 || t > Date.now() + 24 * HOUR) return null;
+    const r = {};
+    for (const c of CUR_CODES) { const v = table[c] ?? table[c.toLowerCase()]; if (typeof v === 'number' && Number.isFinite(v) && v > 0) r[c] = v; }
+    return Math.abs(r.USD - 1) < 1e-6 && r.INR && Object.keys(r).length >= 20 ? { t, next, src, r } : null;
+  }
+  // Two free sources that need no key, each updated once a day. The second is asked when the
+  // first can't be reached or has gone stale
+  const RATE_SOURCES = [
+    { id: 'er', name: 'Rates by Exchange Rate API', link: 'https://www.exchangerate-api.com', url: 'https://open.er-api.com/v6/latest/USD',
+      read: j => (j && j.result === 'success' && j.base_code === 'USD' ? goodRates(j.time_last_update_unix * 1000, j.time_next_update_unix * 1000, 'er', j.rates) : null) },
+    { id: 'ca', name: 'Rates by currency-api', link: 'https://github.com/fawazahmed0/exchange-api', url: 'https://cdn.jsdelivr.net/npm/@fawazahmed0/currency-api@latest/v1/currencies/usd.min.json',
+      read: j => (j && typeof j.date === 'string' ? goodRates(Date.parse(j.date + 'T00:00:00Z'), Date.parse(j.date + 'T00:00:00Z') + 25 * HOUR, 'ca', j.usd) : null) },
+  ];
+  async function getJSON(url) {
+    const stop = typeof AbortController === 'function' ? new AbortController() : null, timer = setTimeout(() => stop && stop.abort(), 10000);
+    try {
+      const res = await fetch(url, { credentials: 'omit', referrerPolicy: 'no-referrer', cache: 'no-cache', ...(stop ? { signal: stop.signal } : {}) });
+      if (!res.ok) throw new Error('HTTP ' + res.status);
+      return await res.json();
+    } finally { clearTimeout(timer); }
+  }
+  // Opening the mode asks only when newer rates are due, and not again within 10 minutes
+  function loadRates(byHand) {
+    if (ratesBusy || typeof fetch !== 'function') return ratesBusy || Promise.resolve();
+    const now = Date.now();
+    if (!byHand && ((rates && now < rates.next) || now - ratesTried < HOUR / 6)) return Promise.resolve();
+    ratesTried = now;
+    const before = rates && rates.t;
+    ratesBusy = (async () => {
+      let best = null;
+      for (const s of RATE_SOURCES) {
+        try { const got = s.read(await getJSON(s.url)); if (got && (!best || got.t > best.t)) best = got; } catch (e) {}
+        if (best && now - best.t < 36 * HOUR) break;
+      }
+      ratesFailed = !best;
+      if (best && (!rates || best.t >= rates.t)) { rates = best; try { localStorage.setItem(RATES_KEY, JSON.stringify(rates)); } catch (e) {} }
+      ratesBusy = null;
+      if (mode === 'cur') renderCur();
+      if (byHand) hud(!best ? "Couldn't get new rates" : rates.t === before ? 'These are the latest: they change once a day' : 'Rates updated');
+    })();
+    renderCur();
+    return ratesBusy;
+  }
+
+  // ---------- Numbers ----------
+  const curDigits = {};
+  // How many decimals a currency has: 2 for most, 0 for yen, 3 for Kuwaiti dinar
+  function decimalsOf(c) {
+    if (!(c in curDigits)) { try { curDigits[c] = new Intl.NumberFormat('en', { style: 'currency', currency: c }).resolvedOptions().maximumFractionDigits; } catch (e) { curDigits[c] = 2; } }
+    return curDigits[c];
+  }
+  // As plain digits: a currency's own decimals, or 4 figures when it's under 1, so 1 Indonesian
+  // rupiah isn't $0.00
+  function curText(v, c) {
+    const d = decimalsOf(c), a = Math.abs(v);
+    if (!a || a >= 1) return v.toFixed(d);
+    const s = v.toFixed(Math.min(20, Math.max(d, 3 - Math.floor(Math.log10(a)))));
+    const cut = s.replace(/0+$/, ''), dot = cut.indexOf('.');
+    return dot < 0 || cut.length - dot - 1 < d ? v.toFixed(d) : cut;
+  }
+  const rateText = v => fmtRaw(String(Number(v >= 1 ? v.toFixed(4) : v.toPrecision(5))).replace(/^(.*e.*)$/, x => Number(x).toFixed(12)));
+  const convert = (v, from, to) => (from === to ? v : rates && rates.r[from] && rates.r[to] ? v * rates.r[to] / rates.r[from] : NaN);
+  // One unit's rate, said the way round that's above 1: 1 USD = 92.95 INR, never 1 INR = 0.01076 USD
+  const wayRound = (a, b, v) => (v < 1 ? [b, a, 1 / v] : [a, b, v]);
+  let curNames = null, curNamesFor = '';
+  function curName(c) {
+    if (curNamesFor !== language.id) { curNamesFor = language.id; try { curNames = new Intl.DisplayNames([language.id, 'en'], { type: 'currency' }); } catch (e) { curNames = null; } }
+    try { return curNames.of(c); } catch (e) { return c; }
+  }
+  const dayText = t => new Date(t).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' });
+
+  // ---------- The list ----------
+  try {
+    const s = JSON.parse(localStorage.getItem(CUR_KEY));
+    if (s && Array.isArray(s.list)) {
+      const list = [...new Set(s.list.filter(c => CUR_CODES.includes(c)))].slice(0, CUR_MAX);
+      if (list.length >= 2) {
+        cur.list = list; cur.active = list.includes(s.active) ? s.active : list[0];
+        if (Array.isArray(s.tokens) && s.tokens.length <= MAX_TOKENS && s.tokens.every(goodToken)) { cur.tokens = s.tokens; cur.fresh = !!s.fresh; }
+      }
+    }
+  } catch (e) {}
+  try { const s = JSON.parse(localStorage.getItem(RATES_KEY)); if (s && Number.isFinite(s.next) && RATE_SOURCES.some(x => x.id === s.src)) rates = goodRates(s.t, s.next, s.src, s.r); } catch (e) {}
+  const saveCur = () => { try { localStorage.setItem(CUR_KEY, JSON.stringify(cur)); } catch (e) {} };
+
+  const curOption = (c, text) => { const o = mk('option', '', text); o.value = c; return o; };
+  const offered = () => CUR_CODES.filter(c => !rates || rates.r[c]);
+  let curDrawn = '';
+  // Each row: the currency (a list to change it), its amount (tap to type into it) and ×
+  function buildCurRows() {
+    const codes = offered();
+    $('curList').replaceChildren(...cur.list.map((c, i) => {
+      const row = mk('div', 'cur-row'), pick = mk('label', 'cur-pick'), sel = mk('select'), amt = mk('button', 'cur-amt'), x = mk('button', 'cur-x', '×');
+      sel.append(...(codes.includes(c) ? codes : [c, ...codes]).map(k => curOption(k, `${k} · ${curName(k)}`)));
+      sel.value = c; sel.setAttribute('aria-label', `Currency ${i + 1}`);
+      sel.addEventListener('change', () => { changeCur(i, sel.value); $('curList').children[i].children[0].children[2].focus(); });
+      pick.append(mk('b', '', c), mk('small', '', curName(c)), sel);
+      amt.type = 'button'; amt.setAttribute('role', 'radio'); amt.append(mk('span'), mk('small'));
+      amt.addEventListener('click', () => pickCur(c));
+      x.type = 'button'; x.setAttribute('aria-label', `Remove ${c}`); x.hidden = cur.list.length <= 2;
+      x.addEventListener('click', () => removeCur(c));
+      row.append(pick, amt, x);
+      return row;
+    }));
+    const add = $('curAdd'), first = curOption('', 'Add a currency');
+    add.replaceChildren(first, ...codes.filter(c => !cur.list.includes(c)).map(c => curOption(c, `${c} · ${curName(c)}`)));
+    add.value = '';
+    $('curAddBox').hidden = cur.list.length >= CUR_MAX;
+  }
+  // What's typed, as a number; NaN when it can't be worked out (÷ 0)
+  const curAmount = () => { const e = evaluate(tokensOwner === 'cur' ? tokens : cur.tokens); return e.error ? NaN : e.value; };
+  function renderCur() {
+    const key = [cur.list.join(), language.id, offered().length].join('|');
+    if (key !== curDrawn) { curDrawn = key; buildCurRows(); }
+    const v = curAmount();
+    if (!prevTokens && !prevLegacy) prevEl.textContent = `${cur.active} · ${curName(cur.active)}`;
+    [...$('curList').children].forEach((row, i) => {
+      const c = cur.list[i], on = c === cur.active, amt = row.children[1], out = convert(v, cur.active, c), one = convert(1, cur.active, c);
+      const text = Number.isFinite(out) ? fmtRaw(on ? String(out) : curText(out, c)) : '—';
+      row.classList.toggle('on', on);
+      checkRadio(amt, on);
+      amt.children[0].textContent = text;
+      amt.children[1].textContent = on ? 'Typing here' : Number.isFinite(one) ? (([x, , v]) => `1 ${x} = ${rateText(v)}`)(wayRound(cur.active, c, one)) : 'No rate';
+      amt.setAttribute('aria-label', `${curName(c)}, ${text === '—' ? 'no amount' : text}`);
+    });
+    renderCurStatus();
+    saveCur();
+  }
+  function renderCurStatus() {
+    const p = $('curStatus'), src = rates && RATE_SOURCES.find(s => s.id === rates.src);
+    const days = rates ? Math.floor((Date.now() - rates.t) / (24 * HOUR)) : 0, old = !!rates && days >= 3;
+    const text = !rates ? (ratesBusy ? 'Getting the latest rates…' : 'No rates yet. Connect to the internet, then press ↻.')
+      : `${old ? `${days} days old: mid-market rates` : 'Mid-market rates'} of ${dayText(rates.t)}${ratesBusy ? ', updating…' : ratesFailed ? ", couldn't update" : ''} · `;
+    const now = text + (src ? src.id : '');
+    p.classList.toggle('old', old || (!rates && !ratesBusy));
+    $('curRefresh').disabled = !!ratesBusy;
+    if (p.dataset.now === now) return; // unchanged: not read out again at every key
+    p.dataset.now = now;
+    p.replaceChildren(text);
+    if (src) { const a = mk('a', '', src.name); a.href = src.link; a.target = '_blank'; a.rel = 'noopener noreferrer'; p.append(a); }
+  }
+  // Typing moves to another currency, starting from the amount it already shows
+  function pickCur(c) {
+    if (c === cur.active) return;
+    const v = convert(curAmount(), cur.active, c);
+    cur.active = c;
+    tokens = Number.isFinite(v) && Math.abs(v) < 1e15 ? [num(curText(v, c))] : [];
+    if (tokens.length && tokens[0].v.includes('.')) tokens[0].v = tokens[0].v.replace(/\.?0+$/, '');
+    justEvaluated = tokens.length > 0; prevTokens = null; prevLegacy = '';
+    render();
+  }
+  // Another currency in this row. One already in the list changes places with it
+  function changeCur(i, c) {
+    const was = cur.list[i], j = cur.list.indexOf(c);
+    if (!CUR_CODES.includes(c) || c === was) return;
+    cur.list[i] = c;
+    if (j >= 0) cur.list[j] = was; else if (cur.active === was) cur.active = c; // what's typed is now in the new one
+    prevTokens = null; prevLegacy = ''; render();
+  }
+  function removeCur(c) {
+    if (cur.list.length <= 2) return;
+    const i = cur.list.indexOf(c);
+    if (c === cur.active) pickCur(cur.list[i ? 0 : 1]);
+    cur.list.splice(i, 1);
+    render();
+    $('curList').children[Math.min(i, cur.list.length - 1)].children[1].focus();
+  }
+  arrowRadios($('curList'));
+  $('curAdd').addEventListener('change', () => {
+    const c = $('curAdd').value;
+    if (CUR_CODES.includes(c) && !cur.list.includes(c) && cur.list.length < CUR_MAX) { cur.list.push(c); render(); $('curList').scrollTop = 1e6; }
+    $('curAdd').blur();
+  });
+  $('curRefresh').addEventListener('click', () => loadRates(true));
+  window.addEventListener('online', () => { if (mode === 'cur') { ratesTried = 0; loadRates(); } });
+  document.addEventListener('visibilitychange', () => { if (mode === 'cur' && !document.hidden) loadRates(); });
+
+  // ---------- Trend ----------
+  // The last 3 months, from the European Central Bank's daily rates. Again the whole table is
+  // asked for, never the pair. About 30 currencies have one
+  let trend = null, trendTo = null, trendSpan = 30, trendAt = null; // trend: [{ d: '2026-12-24', r: { INR: … } }]
+  function readTrend(j) {
+    if (!j || j.base !== 'USD' || !j.rates || typeof j.rates !== 'object') return null;
+    const days = Object.keys(j.rates).filter(d => /^\d{4}-\d\d-\d\d$/.test(d) && j.rates[d] && typeof j.rates[d] === 'object').sort().map(d => ({ d, r: { ...j.rates[d], USD: 1 } }));
+    return days.length >= 2 ? days : null;
+  }
+  // One pair's points over the last span days: [{ d, v }], v being b for 1 a
+  function trendOf(days, a, b, span) {
+    const end = days.length ? Date.parse(days[days.length - 1].d) : 0;
+    return days.filter(x => Date.parse(x.d) >= end - span * 24 * HOUR && x.r[a] > 0 && x.r[b] > 0).map(x => ({ d: x.d, v: x.r[b] / x.r[a] }));
+  }
+  function trendSummary(pts, a, b) {
+    const first = pts[0], end = pts[pts.length - 1], hi = pts.reduce((m, p) => (p.v > m.v ? p : m)), lo = pts.reduce((m, p) => (p.v < m.v ? p : m));
+    const ch = (end.v / first.v - 1) * 100, size = Math.abs(ch).toFixed(2), day = p => dayText(Date.parse(p.d));
+    return `${size === '0.00' ? `${a} is unchanged against ${b}` : `${a} is ${ch > 0 ? 'up' : 'down'} ${fmtRaw(size)}% against ${b}`} since ${day(first)}. `
+      + `Highest ${rateText(hi.v)} on ${day(hi)}, lowest ${rateText(lo.v)} on ${day(lo)}.`;
+  }
+  async function openTrend() {
+    if (!cur.list.includes(trendTo) || trendTo === cur.active) trendTo = cur.list.find(c => c !== cur.active);
+    trendAt = null;
+    drawTrend(trend ? '' : 'Getting the last 3 months…');
+    showSheet($('curTrend'), $('curTrendClose'));
+    if (trend && Date.now() - trend.at < 6 * HOUR) return;
+    try {
+      const got = readTrend(await getJSON(`https://api.frankfurter.dev/v1/${new Date(Date.now() - 92 * 24 * HOUR).toISOString().slice(0, 10)}..?base=USD`));
+      if (got) trend = { days: got, at: Date.now() };
+    } catch (e) {}
+    drawTrend();
+  }
+  function trendChips(label, items, on, pick) {
+    const box = mk('div', 'chips'); box.setAttribute('role', 'radiogroup'); box.setAttribute('aria-label', label);
+    items.forEach(([v, name]) => { const b = mk('button', '', name); b.type = 'button'; b.setAttribute('role', 'radio'); checkRadio(b, v === on); b.addEventListener('click', () => { if (v === on) return; pick(v); trendAt = null; drawTrend(); const now = $('curTrendBody').querySelector(`[aria-label="${label}"] [aria-checked="true"]`); if (now) now.focus(); }); box.append(b); });
+    arrowRadios(box);
+    return box;
+  }
+  function drawTrend(wait) {
+    const from = cur.active, one = convert(1, from, trendTo), body = $('curTrendBody');
+    const [a, b] = Number.isFinite(one) ? wayRound(from, trendTo, one) : [from, trendTo];
+    $('curTrendTitle').textContent = `${a} to ${b}`;
+    const parts = [trendChips('Against', cur.list.filter(c => c !== from).map(c => [c, c]), trendTo, v => { trendTo = v; }), trendChips('How far back', [[30, '1 month'], [92, '3 months']], trendSpan, v => { trendSpan = v; })];
+    const pts = trend ? trendOf(trend.days, a, b, trendSpan) : [];
+    if (wait || pts.length < 2) {
+      const none = trend && [a, b].filter(c => !trend.days.some(x => x.r[c]));
+      parts.push(mk('p', 'cur-say', wait || (!trend ? "Couldn't get the trend. Check the internet connection, then open this again." : `The European Central Bank, which this comes from, has no rates for ${none.join(' or ') || b}.`)));
+      body.replaceChildren(...parts); return;
+    }
+    const lo = Math.min(...pts.map(p => p.v)), hi = Math.max(...pts.map(p => p.v)), t0 = Date.parse(pts[0].d), t1 = Date.parse(pts[pts.length - 1].d);
+    const X = p => (Date.parse(p.d) - t0) / (t1 - t0) * 1000, Y = p => (hi === lo ? 100 : 190 - (p.v - lo) / (hi - lo) * 180);
+    const line = pts.map(p => `${X(p).toFixed(1)} ${Y(p).toFixed(1)}`).join('L');
+    const read = mk('p', 'cur-read'), plot = mk('div', 'cur-plot'), ends = mk('div', 'cur-ends');
+    plot.innerHTML = `<svg viewBox="0 0 1000 200" preserveAspectRatio="none" aria-hidden="true"><path class="ar" d="M0 200L${line}L1000 200Z"/><path class="ln" d="M${line}"/><path class="at"/></svg>`;
+    plot.tabIndex = 0; plot.setAttribute('role', 'slider'); plot.setAttribute('aria-label', 'Day'); plot.setAttribute('aria-valuemin', '1'); plot.setAttribute('aria-valuemax', String(pts.length));
+    const show = i => {
+      trendAt = i;
+      const p = pts[i ?? pts.length - 1], text = `1 ${a} = ${rateText(p.v)} ${b} on ${dayText(Date.parse(p.d))}`;
+      read.textContent = text;
+      plot.querySelector('.at').setAttribute('d', `M${X(p).toFixed(1)} 0V200`);
+      plot.setAttribute('aria-valuenow', String((i ?? pts.length - 1) + 1)); plot.setAttribute('aria-valuetext', text);
+    };
+    const at = e => { const r = plot.getBoundingClientRect(), x = (e.clientX - r.left) / r.width * 1000; show(pts.reduce((m, p, i) => (Math.abs(X(p) - x) < Math.abs(X(pts[m]) - x) ? i : m), 0)); };
+    plot.addEventListener('pointermove', e => { if (e.pointerType === 'mouse' || e.buttons) at(e); });
+    plot.addEventListener('pointerdown', at);
+    plot.addEventListener('keydown', e => {
+      const i = trendAt ?? pts.length - 1, to = { ArrowLeft: i - 1, ArrowDown: i - 1, ArrowRight: i + 1, ArrowUp: i + 1, Home: 0, End: pts.length - 1 }[e.key];
+      if (to === undefined) return;
+      e.preventDefault(); show(Math.max(0, Math.min(pts.length - 1, to)));
+    });
+    ends.append(mk('span', '', dayText(t0)), mk('span', '', dayText(t1)));
+    show(trendAt === null ? null : Math.min(trendAt, pts.length - 1));
+    parts.push(read, plot, ends, mk('p', 'cur-say', trendSummary(pts, a, b)), mk('p', 'cur-src', 'European Central Bank reference rates for working days, by way of Frankfurter. They can differ a little from the rates used for converting.'));
+    body.replaceChildren(...parts);
+  }
+  $('curTrendBtn').addEventListener('click', openTrend);
+  $('curTrendClose').addEventListener('click', () => closeSheet());
+
   $('version').textContent = `ringcalc ${VERSION} · build ${BUILD}`;
   applyLanguage();
   applyTheme(theme, false);
@@ -6141,6 +6498,7 @@ FORM: Restore the established rounded calculator surface while keeping the recen
     graph: { fn: graphFn, plot: plotCurve, features: graphFeatures, crossings: graphCrossings, ticks: graphTicks, num: graphNum, piText,
       kind: graphKind, implicit: plotImplicit, implicitAxes, polar: plotPolar, polarFeatures, polarTurns, env: GENV,
       state: () => JSON.parse(JSON.stringify(graph)), marks: () => graphMarks(), summary: () => { graphMarks(); return graphSummary(); }, fit: graphFit, home: graphHome },
+    cur: { load: loadRates, sources: RATE_SOURCES, text: curText, convert, readTrend, trendOf, trendSummary, openTrend, codes: CUR_CODES, state: () => JSON.parse(JSON.stringify({ ...cur, rates })) },
     state: () => ({ tokens: JSON.parse(JSON.stringify(tokens)), justEvaluated, mode, angle, second, memory }),
   };
 

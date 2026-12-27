@@ -12,6 +12,7 @@ ringcalc is a calculator for everyday sums, loans and land. It speaks English an
 - [Do everyday sums](#do-everyday-sums)
 - [Use scientific keys](#use-scientific-keys)
 - [Draw a graph](#draw-a-graph)
+- [Convert currencies](#convert-currencies)
 - [Work out a loan](#work-out-a-loan)
 - [Turn a value instead of typing it](#turn-a-value-instead-of-typing-it)
 - [Convert land, weight and yield](#convert-land-weight-and-yield)
@@ -41,7 +42,7 @@ Everything starts from the bar at the top.
 | | |
 |---|---|
 | **History** (clock, left) | Your last 30 sums. Tap one to use its answer again. |
-| **Mode** (middle) | Basic, Scientific, Graph, Finance, Agri or Appraise. |
+| **Mode** (middle) | Basic, Scientific, Graph, Currency, Finance, Agri or Appraise. |
 | **123 · १२३** (beside Mode) | Western digits or your language's own. |
 | **Settings** (gear, right) | Theme, language and how numbers look. |
 
@@ -103,6 +104,18 @@ Loops smaller than a few pixels, and single points such as x² + y² = 0, may no
 Numbers are shown only to the digits the graph can be sure of, and the curve isn't joined across a gap, as in 1 ÷ x at 0 or tan 90°. Choosing a past answer from History adds it to the curve you're typing. Your sum on the calculator is kept while you draw and is back when you change mode. Your curves are kept between visits.
 
 ---
+
+## Convert currencies
+
+Choose **Currency** from the Mode menu. Type an amount, or a sum such as 250 × 4, and every currency in the list follows as you type.
+
+- **Convert the other way.** Tap any other amount and type: the rest follow that one.
+- **Change the list.** Tap a currency's name to pick another, **+ Add** for more (up to 8), or **×** to remove one.
+- **See the trend.** The chart button shows how a pair has moved over 1 or 3 months. Drag across it to read a day. It covers about 30 currencies, not AED or BDT.
+
+**How new the rates are.** They change once a day, not minute by minute, and their date is always shown. Without internet the last ones are used, and the line says so when they're 3 days old or more. **↻** checks for newer ones.
+
+**They are mid-market rates.** A bank, card or money changer adds its own margin and charges, so you'll pay more or get less. Don't quote them to a customer or use them to book a deal.
 
 ## Work out a loan
 
@@ -313,6 +326,8 @@ On a computer you can type your sums.
 ## Your privacy
 
 Nothing you type leaves your phone. Your sums, history and settings stay in your own browser, and ringcalc has no account, no tracking and no ads.
+
+Only Currency mode uses the internet. When you open it, it downloads a whole table of rates from Exchange Rate API (or jsDelivr, if that fails), and from Frankfurter when you open a trend. They see your internet address, as any website does, but never your amounts or which currencies you chose.
 
 ---
 

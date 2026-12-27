@@ -24,7 +24,8 @@ The app is used in mobile and tablet browsers, with a desktop layout also suppor
 
 ## Capabilities and Constraints
 
-- Basic, Scientific, Finance, Agri, and Appraise modes.
+- Basic, Scientific, Graph, Currency, Finance, Agri, and Appraise modes.
+- Currency mode alone uses outside services: it downloads whole rate tables, and never sends an amount or a chosen currency.
 - English and 12 Indian languages, including right-to-left Urdu, with an option for native digits.
 - Seven selectable themes and offline use.
 - The app is a dependency-free static PWA; its HTML, CSS, and JavaScript are inline in `public/index.html`.

@@ -33,7 +33,7 @@ Please give a fix a reasonable chance to ship before you talk about the problem 
 
 ## Scope
 
-ringcalc has no accounts, no server code and no dependencies. Everything it stores (history, theme, mode and digit set) stays in the visitor's own browser. Useful reports include:
+ringcalc has no accounts, no server code and no dependencies. Everything it stores (history, theme, mode and digit set) stays in the visitor's own browser. Currency mode downloads exchange rates from three outside services, the only ones the Content Security Policy allows, and treats what they send as data to check, never as markup. Useful reports include:
 
 - Running script in someone's browser through anything ringcalc displays, such as history, pasted input or saved settings.
 - Getting the offline cache (service worker) to serve content that isn't ringcalc's.
