@@ -47,11 +47,15 @@ class FakeEl {
 
 // A fresh calculator. saved is what this browser kept from earlier visits, by storage key;
 // languages is the phone's language list, as navigator.languages gives it.
-export function makeCalc({ saved = {}, languages = ['en-US'] } = {}) {
+// Timers wait until a test calls wait(), as they do between a person's key presses. With frames,
+// animation frames wait for frame() too; without, they run at once.
+export function makeCalc({ saved = {}, languages = ['en-US'], frames = false } = {}) {
   const byId = new Map();
   const getEl = id => { if (!byId.has(id)) byId.set(id, new FakeEl(id)); return byId.get(id); };
   const store = new Map(Object.entries(saved));
   const listeners = {};
+  const timers = new Map(), queue = [];
+  let timerId = 0, clock = 0;
   // The mode dropdown's choices, so tests can read their labels
   const modeOptions = ['basic', 'sci', 'grf', 'fin', 'land', 'apr'].map(m => Object.assign(new FakeEl(), { value: m }));
   const document = {
@@ -74,8 +78,9 @@ export function makeCalc({ saved = {}, languages = ['en-US'] } = {}) {
     location: { protocol: 'http:' },
     matchMedia: () => ({ matches: false, addEventListener() {} }),
     getComputedStyle: () => ({ getPropertyValue: () => '' }),
-    requestAnimationFrame: fn => fn(),
-    setTimeout: () => 0, clearTimeout() {},
+    requestAnimationFrame: fn => { if (frames) queue.push(fn); else fn(); },
+    performance: { now: () => clock },
+    setTimeout: fn => { timers.set(++timerId, fn); return timerId; }, clearTimeout: id => { timers.delete(id); },
     CSS: { escape: s => s },
     Math, JSON, Number, String, Object, Array, Set, Map, Intl, Date, Error, RegExp, console,
     TextEncoder, TextDecoder, Blob, Response, DecompressionStream,
@@ -110,6 +115,19 @@ export function makeCalc({ saved = {}, languages = ['en-US'] } = {}) {
       (listeners.keydown || []).forEach(fn => fn(e));
       return handled;
     },
+    // Long enough for every waiting timer to run
+    wait() { const due = [...timers.values()]; timers.clear(); due.forEach(fn => fn()); return this; },
+    // One animation frame, ms after the last
+    frame(ms = 16) { clock += ms; queue.splice(0).forEach(fn => fn(clock)); return this; },
+    // An event sent straight to an element's own listeners. Returns true if it was handled
+    send(id, type, props = {}) {
+      let handled = false;
+      const e = { pointerType: 'touch', pointerId: 1, ctrlKey: false, metaKey: false, altKey: false, shiftKey: false, target: getEl(id), stopPropagation() {}, ...props, preventDefault: () => { handled = true; } };
+      (getEl(id).listeners?.[type] || []).forEach(fn => fn(e));
+      return handled;
+    },
+    // A press on an element, as the page's own listeners see it
+    pointAt(id) { const t = { closest: sel => (sel.includes('#' + id) ? getEl(id) : null) }; (listeners.pointerdown || []).forEach(fn => fn({ target: t })); return this; },
     // The mode dropdown's labels and their language
     get modeLabels() { return modeOptions.map(o => o.textContent); },
     get modeLang() { return modeOptions[0].lang; },

@@ -12,6 +12,15 @@ Add each change under **Unreleased** as you make it. When you release, rename th
 
 ## [Unreleased]
 
+### Fixed
+- Graph: typing a polar curve that starts with a number, such as 2 sin(3θ), no longer stops with an error, a wrong line under the sum and the last keys not saved.
+- Loan charts: after finding a tenure, **By tenure** and **By rate** now mark the EMI you typed as this loan. Before, they showed the slightly smaller EMI for the rounded-up tenure (₹14,971.86 for an EMI of ₹15,000).
+- Graph: lifting one finger before the other after a pinch no longer undoes the zoom.
+- Graph: choosing a past answer from History adds it to the curve, as Ans does, instead of replacing the curve.
+- Graph: after clicking the graph, + − 0 and = type into the curve again. They zoom and reset the view when the graph is selected with Tab.
+- Graph: equations that touch 0 without crossing it, such as (x − y)² = 0, and those inside a cube root are now drawn. An equation that includes an axis, such as xy = 0, says it runs along it, instead of crossing it hundreds of times.
+- Graph: a slider's sweep now stops when you leave Graph mode, so its ▶ button works when you come back.
+
 ## [3.3.0] - 2026-12-15
 
 ### Added

@@ -98,9 +98,9 @@ Choose **Graph** from the Mode menu. The keys are the scientific ones, with **x*
 - **Sliders:** use a, b or c in any curve and a slider appears for it. Drag it, type a value, or press ▶ to sweep it to and fro and watch the curve change.
 - With a polar curve or an equation on the graph, = fits everything at the same scale across and up, so circles stay round.
 
-Some equations can't be found by the drawing: ones that touch 0 without crossing it everywhere, such as (x − y)² = 0, and loops smaller than a few pixels. The table of values lists y = f(x) curves only.
+Loops smaller than a few pixels, and single points such as x² + y² = 0, may not be drawn: zoom in on a loop to see it. The table of values lists y = f(x) curves only.
 
-Numbers are shown only to the digits the graph can be sure of, and the curve isn't joined across a gap, as in 1 ÷ x at 0 or tan 90°. Your sum on the calculator is kept while you draw and is back when you change mode. Your curves are kept between visits.
+Numbers are shown only to the digits the graph can be sure of, and the curve isn't joined across a gap, as in 1 ÷ x at 0 or tan 90°. Choosing a past answer from History adds it to the curve you're typing. Your sum on the calculator is kept while you draw and is back when you change mode. Your curves are kept between visits.
 
 ---
 
@@ -304,8 +304,8 @@ On a computer you can type your sums.
 | ( ) ^ ! P E | Brackets, power, factorial, π and e, in Scientific and Graph |
 | X, Y, A, B, C | x, y, a, b and c, in Graph (X is × everywhere else) |
 | = | =, in an equation, in Graph (Enter fits the view) |
-| Arrows, + −, 0 | With the graph selected: move, zoom, back to the start |
-| Enter, then ← → | With the graph selected: read the curve, and move along it |
+| Arrows, + −, 0 | With the graph selected with Tab: move, zoom, back to the start. After a click, + − 0 type into the curve |
+| Enter, then ← → | With the graph selected with Tab: read the curve, and move along it |
 | ← → Home End | With a loan chart selected: read its values |
 
 ---
