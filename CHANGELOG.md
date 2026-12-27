@@ -12,6 +12,14 @@ Add each change under **Unreleased** as you make it. When you release, rename th
 
 ## [Unreleased]
 
+## [3.5.3] - 2026-12-27
+
+### Fixed
+- Currency and Convert: on small phones, a long sum no longer pushes the bottom rows of keys off the screen. The start of the sum fades out instead.
+- Currency, Convert and Scientific: every key shows on the smallest phones, and long amounts show whole on narrow screens instead of being cut off.
+- Scientific, Currency and Convert: on a small phone turned sideways, the mode's name is no longer cut to a letter or two.
+- Finance, Agri and Appraise: DSCR results no longer run off the side of a narrow phone. On a small phone turned sideways, boxes go one to a row, so amounts in lakhs and crores show whole.
+
 ## [3.5.2] - 2026-12-27
 
 ### Fixed
