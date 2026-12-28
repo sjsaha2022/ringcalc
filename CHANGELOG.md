@@ -12,6 +12,18 @@ Add each change under **Unreleased** as you make it. When you release, rename th
 
 ## [Unreleased]
 
+### Added
+- Finance: **Clear** empties the calculator you have open, and removes its figures from the phone.
+
+### Changed
+- Finance no longer saves what is typed under Age, or a project's figures under DSCR. They go when ringcalc is closed, and any that an earlier version saved are deleted. DSCR's norms and subvention terms are kept, as are the other calculators' figures.
+- Every pull request is now checked in a real browser too, in Chrome's engine and in Safari's.
+
+### Fixed
+- Age: in languages with long words, such as Tamil, the dates and the age no longer run off the side of the card.
+- In languages that show English beneath their words, the English on Share and on the chosen tab is easy to read in every theme.
+- The loan chart's buttons and DSCR's warnings are a little brighter, so they are easy to read in every theme.
+
 ## [3.5.4] - 2026-12-27
 
 ### Fixed
