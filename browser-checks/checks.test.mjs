@@ -125,7 +125,10 @@ const faults = page => page.evaluate(() => {
   // Contents wider than a box that can't be scrolled are cut off. Long sums fade out at the start on purpose.
   for (const e of document.querySelectorAll('section, div')) {
     if (e.closest('.display, .sr') || !e.checkVisibility() || !/hidden|clip/.test(getComputedStyle(e).overflowX)) continue;
-    if (e.scrollWidth > e.clientWidth + 1) out.push(`${name(e)} cuts off ${e.scrollWidth - e.clientWidth}px of its contents`);
+    if (e.scrollWidth > e.clientWidth + 1) {
+      const edge = e.getBoundingClientRect(), sticksOut = [...e.querySelectorAll('*')].filter(x => x.checkVisibility() && x.getBoundingClientRect().right > edge.right + 1).map(x => `${x.tagName.toLowerCase()}${x.id ? '#' + x.id : ''}.${x.getAttribute('class') || ''}`);
+      out.push(`${e.id || e.className} cuts off ${e.scrollWidth - e.clientWidth}px of its contents: ${sticksOut.slice(0, 4).join(', ')}`);
+    }
   }
   const rect = id => { const e = document.getElementById(id); return e?.checkVisibility() ? e.getBoundingClientRect() : null; };
   for (const [a, b] of [['gParams', 'display'], ['display', 'keys']]) {
