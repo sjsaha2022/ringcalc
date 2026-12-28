@@ -30,6 +30,8 @@ npm start     # serves the app at http://localhost:5175
 npm test      # runs the test suite
 ```
 
+If your change affects how anything looks or responds to touch, run the browser checks too: see [Browser checks](README.md#browser-checks). They are the only part that needs anything installed.
+
 The whole app is `public/index.html`: its CSS, its markup and one script. The README has a map of the other files.
 
 ### Ground rules

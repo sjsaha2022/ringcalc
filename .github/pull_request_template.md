@@ -17,6 +17,7 @@ Fixes #<!-- issue number, if there is one -->
 - [ ] If a cached file changed, `CACHE` in `public/offline.js` and `BUILD` in `public/index.html` are updated to the same number.
 - [ ] If the `<script>` or `<style>` blocks changed, `npm run csp` has been run.
 - [ ] There's a line about this change under **Unreleased** in `CHANGELOG.md`.
+- [ ] `npm run check:browser` passes, if anything looks or responds differently.
 - [ ] No new dependencies, build step or `eval`.
 
 <!-- Not sure about something? Say so here. It's fine to open a draft pull request and ask. -->

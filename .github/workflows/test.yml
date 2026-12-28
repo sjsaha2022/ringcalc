@@ -28,3 +28,24 @@ jobs:
           node-version: ${{ matrix.node }}
       # No dependencies to install: the tests use Node's built-in runner
       - run: npm test
+
+  # Opens the app in a real browser: Chrome's engine, and Safari's as on an iPhone
+  browser:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        engine: [chromium, webkit]
+    name: Browser ${{ matrix.engine }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+      - run: npm ci --prefix browser-checks
+      - run: npx playwright install --with-deps ${{ matrix.engine }}
+        working-directory: browser-checks
+      - run: npm run check:browser
+        env:
+          ENGINE: ${{ matrix.engine }}
