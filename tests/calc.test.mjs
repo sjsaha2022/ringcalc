@@ -1373,6 +1373,54 @@ describe('sharing a result', () => {
   });
 });
 
+describe('what Finance keeps on the phone', () => {
+  const type = (c, o) => { for (const [id, v] of Object.entries(o)) { c.el(id).value = v; c.el('finance').listeners.input.forEach(fn => fn({ target: c.el(id) })); } };
+  const click = (c, id, data = {}) => { const b = c.el(id); Object.assign(b.dataset, data); b.closest = () => b; c.el('finance').listeners.click.forEach(fn => fn({ target: b })); };
+  const kept = c => c.storage.get('calculator-finance');
+  const person = { aDob: '1985-04-12', aAt: '2026-12-01', aStart: '2025-06-30', aN: '777' }, project = { xL: '15100000', xR: '9.35', xM: '13', xN: '83', xI: '9200000', xC: '14', xV: '36', xF: '1230000', xU1: '61', xU2: '76', xU3: '86', xDep: '1110000', xT: '26' };
+  const norms = { xS: '2.5', xSC: '10000000', xSY: '5', xMin: '1.15', xAvg: '1.35' }, sums = { fP: '550000', fR: '8.5', fN: '180', flR: '9', flN: '36', dP: '100000', dD: '45', gA: '999', gG: '5' };
+  test('a date of birth and a project\'s figures are never written down; norms and ordinary sums are', () => {
+    const c = makeCalc(); type(c, { ...person, ...project, ...norms, ...sums });
+    assert.deepEqual(JSON.parse(kept(c)).values, { ...norms, ...sums, dFrom: '', dTo: '' });
+    const again = makeCalc({ saved: Object.fromEntries(c.storage) });
+    for (const id of Object.keys({ ...person, ...project })) assert.equal(again.el(id).value, '', id);
+    for (const [id, v] of Object.entries({ ...norms, ...sums })) assert.equal(again.el(id).value, v, id);
+  });
+  test('they stay in the boxes while the app is open, whichever calculator is in front', () => {
+    const c = makeCalc(); type(c, { ...person, ...project }); click(c, 'tab-gst', { tab: 'gst' }); click(c, 'tab-age', { tab: 'age' });
+    assert.equal(c.el('aDob').value, '1985-04-12'); assert.equal(c.el('xL').value, '15100000');
+  });
+  test('what an earlier version kept is deleted as soon as this one opens', () => {
+    const c = makeCalc({ saved: { 'calculator-finance': JSON.stringify({ tab: 'dscr', every: 3, values: { ...person, ...project, ...norms, ...sums, old: 'x' } }) } });
+    assert.deepEqual(JSON.parse(kept(c)).values, { ...norms, ...sums });
+    assert.equal(c.el('aDob').value, ''); assert.equal(c.el('xL').value, '');
+    assert.deepEqual([JSON.parse(kept(c)).tab, JSON.parse(kept(c)).every], ['dscr', 3]);
+  });
+  test('Use today, a changed choice and the decimal comma write nothing down either', () => {
+    const c = makeCalc(); type(c, { ...person, ...project }); click(c, 'aToday'); click(c, 'x', { xevery: '3' }); c.raw.setComma(true);
+    assert.deepEqual(Object.keys(JSON.parse(kept(c)).values).filter(id => id in person || id in project), []);
+  });
+  test('Clear empties the calculator in front, on the phone too, and leaves the others', () => {
+    const c = makeCalc(); type(c, { ...sums, ...person }); assert.equal(c.el('finClear').hidden, false);
+    click(c, 'finClear');
+    assert.deepEqual(['fP', 'fR', 'fN', 'gA', 'aDob'].map(id => c.el(id).value), ['', '', '', '999', '1985-04-12']);
+    assert.ok(!/550000/.test(kept(c))); assert.equal(c.el('finClear').hidden, true);
+    click(c, 'tab-age', { tab: 'age' }); assert.equal(c.el('finClear').hidden, false); click(c, 'finClear');
+    assert.deepEqual(Object.keys(person).map(id => c.el(id).value), ['', '', '', '']);
+  });
+  test('in DSCR, Clear leaves the subvention terms and the norms, and is not offered for those alone', () => {
+    const c = makeCalc(); click(c, 'tab-dscr', { tab: 'dscr' }); type(c, norms); assert.equal(c.el('finClear').hidden, true);
+    type(c, project); assert.equal(c.el('finClear').hidden, false); click(c, 'finClear');
+    for (const id of Object.keys(project)) assert.equal(c.el(id).value, '', id);
+    for (const [id, v] of Object.entries(norms)) assert.equal(c.el(id).value, v, id);
+  });
+  test('the browser is told not to remember any Finance box itself', () => {
+    const page = readFileSync(new URL('../public/index.html', import.meta.url), 'utf8');
+    const boxes = page.match(/<section class="finance"[\s\S]*?<\/section>/)[0].match(/<input[^>]*>/g);
+    assert.ok(boxes.length > 30); assert.deepEqual(boxes.filter(b => !b.includes('autocomplete="off"')), []);
+  });
+});
+
 describe('the bar of tabs on a narrow phone', () => {
   // DSCR, last of six, starts where the bar's right edge cuts it off
   const setup = (bar, tab) => {

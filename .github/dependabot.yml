@@ -1,5 +1,5 @@
 # Keeps the actions used in .github/workflows up to date.
-# ringcalc has no npm dependencies, so GitHub Actions is the only thing to watch.
+# The app has no npm dependencies. The browser checks do, in a folder of their own.
 version: 2
 updates:
   - package-ecosystem: github-actions
@@ -9,6 +9,17 @@ updates:
     # All action updates arrive together in one pull request
     groups:
       actions:
+        patterns: ["*"]
+    commit-message:
+      prefix: "ci"
+    labels: ["dependencies"]
+    open-pull-requests-limit: 5
+  - package-ecosystem: npm
+    directory: /browser-checks
+    schedule:
+      interval: monthly
+    groups:
+      browser-checks:
         patterns: ["*"]
     commit-message:
       prefix: "ci"

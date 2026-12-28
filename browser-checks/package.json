@@ -1,0 +1,12 @@
+{
+  "name": "ringcalc-browser-checks",
+  "private": true,
+  "description": "Opens ringcalc in a real browser and looks at it. Only for checking: nothing here is part of the site.",
+  "scripts": {
+    "test": "node --test --test-timeout=180000 checks.test.mjs"
+  },
+  "devDependencies": {
+    "axe-core": "4.14.1",
+    "playwright": "1.63.0"
+  }
+}

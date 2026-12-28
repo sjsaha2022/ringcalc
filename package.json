@@ -1,11 +1,12 @@
 {
   "name": "ringcalc",
-  "version": "3.5.4",
+  "version": "3.6.0",
   "private": true,
   "description": "A calculator PWA. No build step and no dependencies; public/ is the site.",
   "license": "MIT",
   "scripts": {
     "test": "node --test tests/*.test.mjs",
+    "check:browser": "npm test --prefix browser-checks",
     "start": "python3 -m http.server 5175 --directory public",
     "csp": "node tools/csp.mjs"
   },

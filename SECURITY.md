@@ -33,7 +33,7 @@ Please give a fix a reasonable chance to ship before you talk about the problem 
 
 ## Scope
 
-ringcalc has no accounts, no server code and no dependencies. Everything it stores stays in the visitor's own browser: history, memory and settings, what is typed into Finance, Agri, Graph, Currency and Convert, and the bank norms (not the cases) typed into Appraise. Currency mode downloads exchange rates from three outside services, the only ones the Content Security Policy allows, and treats what they send as data to check, never as markup. Useful reports include:
+ringcalc has no accounts, no server code and no dependencies. Everything it stores stays in the visitor's own browser: history, memory and settings, what is typed into Finance, Agri, Graph, Currency and Convert, and the bank norms (not the cases) typed into Appraise. In Finance, dates of birth and the other Age boxes, and a DSCR project's figures, are never stored: only its norms and subvention terms are. Currency mode downloads exchange rates from three outside services, the only ones the Content Security Policy allows, and treats what they send as data to check, never as markup. Useful reports include:
 
 - Running script in someone's browser through anything ringcalc displays, such as history, pasted input or saved settings.
 - Getting the offline cache (service worker) to serve content that isn't ringcalc's.

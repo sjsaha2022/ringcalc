@@ -46,6 +46,7 @@ public/              the site, served as-is
   fonts/             Inter (SIL Open Font License, see Inter-LICENSE.txt)
   og.png, icon-*.png made by tools/make_images.py
 tests/               test suite (Node's built-in test runner)
+browser-checks/      opens the app in a real browser and checks how it looks and responds
 tools/make_images.py draws the share image and app icons
 amplify.jsonc        AWS Amplify Gen 3 deploy settings
 ```
@@ -67,6 +68,18 @@ npm test
 The test suite needs Node 20 or later and nothing else. It runs the app's own script from `public/index.html` against a small fake page and presses keys the way a person would. It covers sums, percent, errors, editing, scientific functions, digit sets, Roman numerals, what's saved in the browser, the Finance and Agri calculators, repayment schedules, sharing, the scroll wheels and every language's words.
 
 GitHub Actions runs them on Node 20 and 22 for every push to `main` and every pull request (`.github/workflows/test.yml`). Run them before every deploy too.
+
+### Browser checks
+
+The tests above can't see the screen. These open the app in a real browser and check that every control can be seen and touched in every mode, at five phone sizes and in 13 languages, that text is easy to read in all seven themes, that Finance keeps no date of birth or project figures, and that the app opens offline.
+
+```bash
+npm ci --prefix browser-checks
+npx --prefix browser-checks playwright install chromium
+npm run check:browser
+```
+
+GitHub Actions runs them on every pull request in Chrome's engine and in Safari's. They need two packages, kept in `browser-checks/`; the app itself still has none.
 
 ## Deploy
 

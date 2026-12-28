@@ -186,7 +186,11 @@ Under **GST**, choose **Add GST** or **Remove GST**, then enter the amount and t
 
 ### Check your age at the last instalment
 
-Under **Age**, enter your date of birth and the tenure. Leave **Loan start** blank to start from today. Lenders often have an age limit, so this is worth checking before you apply.
+Under **Age**, enter your date of birth and the tenure. Leave **Loan start** blank to start from today. Lenders often have an age limit, so this is worth checking before you apply. What you type under Age isn't saved: it goes when you close ringcalc.
+
+### Clear a calculator
+
+**Clear**, below the answer, empties the calculator you have open and removes its figures from your phone. The other calculators keep theirs. In DSCR it asks first, and leaves your bank's norms and the subvention terms.
 
 > **Note:** Finance gives figures for your own reference. Your bank's figures are the official ones.
 
@@ -240,7 +244,7 @@ Under **Yield**, enter the yield and choose its unit, such as quintals per acre 
 
 The **DSCR** tab in Finance checks a project loan's debt service coverage, such as one under the Agriculture Infrastructure Fund (a warehouse, cold storage, pack house or custom hiring centre). It is a cross-check of the project's own projections, not the appraisal figure: use your bank's approved format for that.
 
-Fill in the loan, the moratorium and how often instalments fall due, then the project: its income at full use, running costs as a share of income, fixed costs, and how much of it is used in years 1, 2 and 3 on. The subvention boxes start with AIF's terms (3% on up to ₹2 crore, for up to 7 years); check them against your bank's circular. If you type your bank's lowest and average DSCR, the answer flags the years that miss them.
+Fill in the loan, the moratorium and how often instalments fall due, then the project: its income at full use, running costs as a share of income, fixed costs, and how much of it is used in years 1, 2 and 3 on. The subvention boxes start with AIF's terms (3% on up to ₹2 crore, for up to 7 years); check them against your bank's circular. If you type your bank's lowest and average DSCR, the answer flags the years that miss them. Those norms and the subvention terms are kept on your phone. The project's figures aren't: they go when you close ringcalc.
 
 The answer leads with the average DSCR **without** subvention, the safer figure, and the lowest year. Beneath are the same with subvention, the use needed every year for a DSCR of 1.00 (the break-even), and warnings: a project that meets the average only with subvention, one that's back-ended, and the drop when the subvention ends before the loan does. **Year by year** opens the table. **Share** sends the figures, the warnings and each year's DSCR, with a line saying it is a cross-check and the bank's approved appraisal is final. It carries the project's figures, so share it only within the bank.
 
