@@ -52,7 +52,8 @@ async function phone(t, [width, height] = [390, 844], options = {}) {
   const context = await browser.newContext({ viewport: { width, height }, hasTouch: true, isMobile: true, serviceWorkers: 'block', reducedMotion: 'reduce', ...options });
   context.setDefaultTimeout(15000);
   const page = await context.newPage(), errors = [];
-  page.on('pageerror', e => errors.push(e.message));
+  // "ResizeObserver loop" only says the browser finished a resize one frame later
+  page.on('pageerror', e => { if (!/ResizeObserver loop/.test(e.message)) errors.push(e.message); });
   page.on('console', m => { if (m.type() === 'error') errors.push(m.text()); });
   await context.route(u => u.hostname !== 'localhost', r => (/er-api/.test(r.request().url())
     ? r.fulfill({ status: 200, contentType: 'application/json', headers: { 'access-control-allow-origin': '*' }, body: JSON.stringify(rates()) }) : r.abort()));
@@ -126,8 +127,11 @@ const faults = page => page.evaluate(() => {
   for (const e of document.querySelectorAll('section, div')) {
     if (e.closest('.display, .sr') || !e.checkVisibility() || !/hidden|clip/.test(getComputedStyle(e).overflowX)) continue;
     if (e.scrollWidth > e.clientWidth + 1) {
-      const edge = e.getBoundingClientRect(), sticksOut = [...e.querySelectorAll('*')].filter(x => x.checkVisibility() && x.getBoundingClientRect().right > edge.right + 1).map(x => `${x.tagName.toLowerCase()}${x.id ? '#' + x.id : ''}.${x.getAttribute('class') || ''}`);
-      out.push(`${e.id || e.className} cuts off ${e.scrollWidth - e.clientWidth}px of its contents: ${sticksOut.slice(0, 4).join(', ')}`);
+      // Only drawn things count: Safari reserves room inside a see-through drop-down, and nothing is lost there
+      const edge = e.getBoundingClientRect(), past = r => r.width > 0 && (r.right > edge.right + 1 || r.left < edge.left - 1);
+      const words = x => [...x.childNodes].some(n => { if (n.nodeType !== 3 || !n.data.trim()) return false; const g = document.createRange(); g.selectNodeContents(n); return [...g.getClientRects()].some(past); });
+      const sticksOut = [...e.querySelectorAll('*')].filter(x => x.tagName !== 'OPTION' && !x.closest('.sr') && x.checkVisibility({ opacityProperty: true, visibilityProperty: true }) && (past(x.getBoundingClientRect()) || words(x))).map(x => `${x.tagName.toLowerCase()}${x.id ? '#' + x.id : ''}.${x.getAttribute('class') || ''}`);
+      if (sticksOut.length) out.push(`${e.id || e.className} cuts off ${e.scrollWidth - e.clientWidth}px of its contents: ${sticksOut.slice(0, 4).join(', ')}`);
     }
   }
   const rect = id => { const e = document.getElementById(id); return e?.checkVisibility() ? e.getBoundingClientRect() : null; };
