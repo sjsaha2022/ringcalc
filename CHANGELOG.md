@@ -12,6 +12,8 @@ Add each change under **Unreleased** as you make it. When you release, rename th
 
 ## [Unreleased]
 
+## [3.6.0] - 2026-12-28
+
 ### Added
 - Finance: **Clear** empties the calculator you have open, and removes its figures from the phone.
 
